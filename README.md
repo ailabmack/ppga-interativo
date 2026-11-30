@@ -12,6 +12,10 @@ sobre/                página "Sobre o projeto"
 en/                   versão em inglês, espelhando a mesma estrutura (en/index.html, en/sobre/, en/teses/...)
 assets/               motor compartilhado das apresentações (motor.css, motor.js)
 dados/linhas.json     linhas de pesquisa e docentes do PPGA
+dados/grafo.json      dados do mapa 3D (gerado, não editar à mão)
+dados/embeddings.json cache dos vetores do mapa (gerado)
+mapa/                 mapa 3D das pesquisas (en/mapa/ em inglês)
+scripts/              atualizar_grafo.py, que gera o mapa
 teses/                uma pasta por tese de doutorado
 dissertacoes/         uma pasta por dissertação de mestrado
 ```
@@ -38,6 +42,30 @@ Cada trabalho fica em sua própria pasta, nomeada `ANO-sobrenome-tema`, com:
 | `en` | textos em inglês: `titulo`, `titulo_curto`, `chamada`, `resumo`, `palavras_chave`, `ods_motivo` (um por item de `ods`) |
 | `pdf` | caminho relativo do PDF, ex. `tese.pdf`, ou `null` |
 | `link` | URL externa do texto completo, ou `null` |
+
+## Mapa 3D das pesquisas
+
+Em `mapa/` (e `en/mapa/`), cada trabalho é uma esfera, ligada aos de conteúdo mais parecido. O mapa pode ser organizado por tema, ODS, orientador(a), linha de pesquisa ou ano.
+
+A semelhança vem de *embeddings*, vetores que resumem o sentido do texto (título, palavras-chave e resumo em português). Eles são calculados no próprio computador pelo modelo aberto `BAAI/bge-m3`, sem chave de API nem custo. Os temas são grupos de trabalhos parecidos (k-means sobre os vetores).
+
+Cada tema tem:
+- **palavras do tema** (automáticas, PT e EN): as 7 palavras ou expressões mais típicas do tema, frequentes nos seus trabalhos e raras nos outros temas (c-TF-IDF);
+- **um título** de até 7 palavras, escrito por uma pessoa a partir dessas palavras, em `dados/temas_nomes.json`:
+  `{"3": {"pt": "ESG nas empresas de países emergentes", "en": "...", "palavras": [as palavras do tema quando o título foi escrito]}}`.
+  Sem título, o mapa usa as 3 primeiras palavras do tema.
+
+**Depois de publicar um trabalho novo** (ou alterar um resumo), atualize o mapa na raiz do repositório:
+
+```
+uv run scripts/atualizar_grafo.py
+```
+
+- Só os trabalhos novos ou alterados são recalculados (cache em `dados/embeddings.json`). Na primeira vez, o modelo (cerca de 2 GB) é baixado.
+- Quem já estava no mapa quase não se mexe: o trabalho novo nasce perto dos seus vizinhos e se acomoda. Os temas mantêm número e cores.
+- Para recalcular tudo do zero (posições e temas), use `--refazer`. Faça isso de vez em quando, por exemplo depois de muitos trabalhos novos.
+- Se um tema mudar muito (menos de 4 das 7 palavras em comum com as que estavam em `palavras` quando o título foi escrito), o script avisa para revisar o título. Ele também avisa se um título passar de 7 palavras ou se o número de temas mudar (por exemplo, depois de um `--refazer`).
+- Não troque o modelo sem recalcular: vetores de modelos diferentes não se misturam (o script detecta e recalcula tudo).
 
 ## Visualizar localmente
 
