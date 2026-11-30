@@ -1,0 +1,757 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gamification in a software company · PPGA Interactive</title>
+<meta name="description" content="Fabiano Damin’s master’s dissertation (PPGA Mackenzie) on what, inside a software company, helped teams adopt a points scoreboard at work, explained in 12 interactive screens.">
+<link rel="alternate" hreflang="pt-BR" href="../../../dissertacoes/2017-damin-gamificacao-fatores-internos/">
+<link rel="alternate" hreflang="en" href="./">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%23e80734%22/><text x=%2216%22 y=%2222%22 font-family=%22Georgia%22 font-size=%2214%22 font-weight=%22700%22 fill=%22white%22 text-anchor=%22middle%22>GP</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:ital,wght@0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/motor.css">
+<link rel="stylesheet" href="../../../assets/ods.css">
+<style>
+  /* Motor compartilhado em assets/motor.css. Aqui: cores de conceito e componentes desta dissertação. */
+  :root{
+    --alta:var(--red);     /* importância alta */
+    --media:var(--navy);   /* importância média */
+    --baixa:#94a3b8;       /* importância baixa */
+    --off:#e2e8f0;
+  }
+  .note{font-size:.78rem; color:var(--muted); border-left:3px solid var(--neutral); padding:4px 0 4px 12px; margin-top:14px;}
+  .note b{color:var(--ink-2);}
+  .dot{display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:6px; vertical-align:-1px;}
+  .ill{display:inline-block; font-size:.66rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#b45309; border:1px solid #f3c99a; border-radius:999px; padding:2px 9px; margin-bottom:6px;}
+  .panel{background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px 18px; box-shadow:var(--shadow);}
+  .panel h3{font-size:1.05rem; margin-bottom:6px; color:var(--ink);}
+  .panel .tag{font-size:.72rem; letter-spacing:.12em; text-transform:uppercase; font-weight:700; color:var(--muted); margin-bottom:6px;}
+  .panel p{margin:0 0 8px; font-size:.9rem;}
+  .panel p:last-child{margin-bottom:0;}
+  q.fala{display:block; font-style:italic; color:var(--ink-2); font-size:.86rem; margin:4px 0 6px; padding-left:10px; border-left:3px solid var(--neutral); quotes:none;}
+  q.fala small{font-style:normal; font-size:.72rem; color:var(--muted); font-weight:600;}
+  .seg{display:inline-flex; flex-wrap:wrap; border:1px solid var(--border); border-radius:999px; padding:3px; background:var(--card); gap:2px;}
+  .seg button{border:0; background:transparent; border-radius:999px; padding:7px 14px; font-size:.84rem; cursor:pointer; color:var(--ink-2);}
+  .seg button[aria-pressed="true"]{background:var(--ink); color:#fff;}
+  .big{font-family:var(--serif); font-size:2.4rem; font-weight:900; line-height:1; color:var(--ink);}
+  .bignums{display:flex; gap:22px; flex-wrap:wrap; margin-top:12px;}
+  .bignums small{display:block; font-size:.76rem; color:var(--muted); max-width:150px; margin-top:3px;}
+  .legend{display:flex; gap:6px 14px; flex-wrap:wrap; font-size:.76rem; color:var(--muted); margin-top:8px;}
+
+  /* ---------- 01 · Capa ---------- */
+  #capa h1{font-size:clamp(2rem, 4vw, 2.6rem);}
+  .meta{display:grid; gap:2px; margin-top:18px; font-size:.88rem; color:var(--muted);}
+  .meta b{color:var(--ink); font-weight:600;}
+  .cap-legend{display:flex; gap:6px 14px; justify-content:center; flex-wrap:wrap; font-size:.76rem; color:var(--muted); margin-top:6px;}
+  #hero-scene .face-label{font-size:9px; letter-spacing:0;}
+  #hero-scene .top-label{font-size:13px; font-weight:800;}
+  #hero-scene .floor-label{font-size:13px; font-weight:700; line-height:1.1;}
+
+  /* ---------- 02 · Commit ---------- */
+  .commit{display:grid; grid-template-columns:minmax(0,1fr) 170px; gap:14px; align-items:stretch;}
+  @media (max-width:600px){ .commit{grid-template-columns:1fr;} }
+  .checks{display:grid; gap:7px;}
+  .checks button{display:flex; gap:10px; align-items:center; text-align:left; border:1px solid var(--border); background:var(--card); border-radius:10px; padding:9px 12px; font-size:.86rem; color:var(--ink-2); cursor:pointer; box-shadow:var(--shadow); min-width:0;}
+  .checks button i{width:22px; height:22px; border-radius:6px; border:2px solid var(--neutral); flex:none; display:flex; align-items:center; justify-content:center; font-style:normal; font-weight:800; color:#fff; font-size:.8rem; transition:all .2s;}
+  .checks button[aria-pressed="true"]{color:var(--ink); border-color:var(--ink);}
+  .checks button[aria-pressed="true"] i{background:var(--red); border-color:var(--red);}
+  .board{background:#0f172a; border-radius:14px; padding:14px; color:#e2e8f0; display:flex; flex-direction:column; justify-content:space-between; gap:10px; box-shadow:var(--shadow);}
+  .board .lbl{font-size:.66rem; letter-spacing:.14em; text-transform:uppercase; color:#94a3b8; font-weight:700;}
+  .board .pts{font-family:'Courier New', monospace; font-size:3rem; font-weight:700; color:#fb7185; line-height:1; text-align:center; letter-spacing:.04em;}
+  .board .bar{height:10px; background:#1e293b; border-radius:5px; overflow:hidden;}
+  .board .bar i{display:block; height:100%; width:0; background:var(--red); transition:width .5s cubic-bezier(.2,.8,.2,1);}
+  .board .msg{font-size:.78rem; color:#cbd5e1; min-height:3.4em; line-height:1.35;}
+
+  /* ---------- 03 · Duas lentes ---------- */
+  .lens{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px;}
+  @media (max-width:600px){ .lens{grid-template-columns:1fr;} }
+  .lens .side{border-radius:14px; padding:14px 16px; border:2px solid var(--c); background:var(--card); transition:opacity .35s, transform .35s; box-shadow:var(--shadow);}
+  .lens .side h3{font-size:1rem; color:var(--c); margin-bottom:6px;}
+  .lens .side ul{margin:0; padding-left:18px; font-size:.84rem; color:var(--ink-2); line-height:1.5;}
+  .lens .side p{font-size:.8rem; margin:8px 0 0;}
+  .lens .side.dim{opacity:.3; transform:scale(.97);}
+
+  /* ---------- 04 · Funil ---------- */
+  .funnel{display:grid; gap:8px; margin-top:12px;}
+  .funnel button{border:0; cursor:pointer; margin:0 auto; border-radius:10px; padding:11px 14px; color:#fff; font-size:.86rem; text-align:center; transition:transform .25s, box-shadow .25s; background:var(--c); width:var(--w); max-width:100%; line-height:1.25;}
+  .funnel button b{font-family:var(--serif); font-size:1.15rem; margin-right:6px;}
+  .funnel button[aria-pressed="true"]{transform:scale(1.03); box-shadow:0 0 0 3px var(--card), 0 0 0 5px var(--c);}
+  #fn-panel{min-height:110px; margin-top:12px;}
+  .people{display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;}
+  .people div{text-align:center; font-size:.7rem; color:var(--muted); width:64px;}
+  .people svg{width:40px; height:52px; display:block; margin:0 auto 2px;}
+
+  /* ---------- 05 · Grade 7 × 6 ---------- */
+  .grid76{display:grid; grid-template-columns:minmax(0,1.8fr) repeat(6, minmax(0, 34px)); gap:5px 6px; align-items:center; margin-top:10px;}
+  .grid76 .h{font-size:.68rem; font-weight:700; color:var(--muted); text-align:center;}
+  .grid76 .n{font-size:.82rem; color:var(--ink-2); line-height:1.2;}
+  .grid76 i{display:block; height:24px; border-radius:6px; background:var(--off); transition:background .3s, transform .3s; display:flex; align-items:center; justify-content:center; color:#fff; font-style:normal; font-size:.8rem; font-weight:800;}
+  .grid76 i.on{background:var(--ink);}
+  .grid76 .other i{background:repeating-linear-gradient(45deg, #f1f5f9 0 4px, #e2e8f0 4px 8px);}
+
+  /* ---------- 06 · Pesos ---------- */
+  .wrows{display:grid; gap:8px; margin-top:12px;}
+  .wrow{display:grid; grid-template-columns:minmax(0, 1.5fr) minmax(0, 1.2fr) 36px; gap:10px; align-items:center; transition:transform .5s; font-size:.82rem; color:var(--ink-2);}
+  .wrow .sq{display:grid; grid-template-columns:repeat(6, 1fr); gap:3px;}
+  .wrow .sq i{height:22px; border-radius:4px;}
+  .wrow b{font-family:var(--serif); color:var(--alta); text-align:right;}
+  .wrow.hl .nm{color:var(--ink); font-weight:700;}
+  #wt-panel{margin-top:12px; min-height:90px;}
+
+  /* ---------- 07 · Por dentro ---------- */
+  .tiles{display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px;}
+  .tiles button{border:1px solid var(--border); background:var(--card); border-radius:10px; padding:9px 9px; font-size:.78rem; line-height:1.2; cursor:pointer; color:var(--ink); text-align:left; min-height:58px; box-shadow:var(--shadow); min-width:0;}
+  .tiles button small{display:block; font-size:.64rem; color:var(--muted); font-weight:700; margin-bottom:2px;}
+  .tiles button[aria-pressed="true"]{background:var(--ink); color:#fff; border-color:var(--ink);}
+  .tiles button[aria-pressed="true"] small{color:#cbd5e1;}
+  @media (max-width:600px){ .tiles{grid-template-columns:repeat(2, minmax(0, 1fr));} }
+  #fx-panel{min-height:230px; margin-top:12px;}
+  .mini{display:inline-flex; gap:2px; vertical-align:-3px; margin-left:4px;}
+  .mini i{width:11px; height:11px; border-radius:2px; display:inline-block;}
+
+  /* ---------- 08 · Preparo ---------- */
+  .six{display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); gap:8px; margin:14px 0 6px;}
+  .six button{border:1px solid var(--border); background:var(--card); border-radius:12px; padding:8px 4px 6px; cursor:pointer; text-align:center; font-size:.72rem; color:var(--muted); box-shadow:var(--shadow); min-width:0;}
+  .six button svg{width:34px; height:44px; display:block; margin:0 auto 4px;}
+  .six button .tg{display:block; margin-top:4px; border-radius:6px; padding:3px 2px; color:#fff; font-weight:700; font-size:.64rem; line-height:1.15;}
+  .six button[aria-pressed="true"]{outline:2px solid var(--ink); border-color:var(--ink);}
+  @media (max-width:600px){ .six{grid-template-columns:repeat(3, minmax(0, 1fr));} }
+  #pp-panel{min-height:120px; margin-top:10px;}
+
+  /* ---------- 09 · Pontes ---------- */
+  .hops{width:100%; max-width:520px; display:block; margin:10px auto 0;}
+  .hops .lvl{fill:#f1f5f9; stroke:var(--border);}
+  .hops text{font-family:Inter, sans-serif; font-size:12px; fill:var(--ink-2);}
+  .hops .msg{fill:var(--red);}
+  .hops .path{fill:none; stroke:var(--red); stroke-width:2.5; stroke-dasharray:6 5;}
+  #hp-count{font-family:var(--serif); font-weight:900; font-size:1.6rem; color:var(--red);}
+
+  /* ---------- 10 · No trabalho ---------- */
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 12px;}
+  .chip{border:1px solid var(--border); background:var(--card); border-radius:999px; padding:7px 15px; font-size:.84rem; cursor:pointer; color:var(--ink-2);}
+  .chip[aria-pressed="true"]{background:var(--ink); color:#fff; border-color:var(--ink);}
+  #tb-panel{min-height:240px;}
+  .six-dots{display:flex; gap:8px; margin:8px 0;}
+  .six-dots span{width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:.7rem; font-weight:700; color:#fff;}
+
+  /* ---------- 11 e 12 · Prática, limites e créditos ---------- */
+  .cards2{display:grid; grid-template-columns:1fr; gap:12px; margin-top:12px;}
+  @media (min-width:760px){ .cards2{grid-template-columns:repeat(2, 1fr);} }
+  .pcard{background:var(--card); border-radius:12px; padding:13px 16px; box-shadow:var(--shadow); border-top:5px solid var(--pc, var(--ink));}
+  .pcard h3{font-size:.98rem; margin-bottom:5px; color:var(--ink);}
+  .pcard p{margin:0; font-size:.84rem; line-height:1.5; color:var(--ink-2);}
+  .pcard em{font-style:normal; font-size:.72rem; color:var(--muted);}
+  .end{display:grid; grid-template-columns:1fr; gap:20px; margin-top:8px;}
+  @media (min-width:920px){ .end{grid-template-columns:1.1fr .9fr; gap:36px;} }
+  .end h3{font-size:1.02rem; margin-bottom:4px;}
+  .limits{display:grid; gap:6px; margin:6px 0 0; padding:0; list-style:none;}
+  .limits li{padding:7px 11px; background:var(--card); border:1px solid var(--border); border-radius:10px; font-size:.8rem; color:var(--ink-2);}
+  .limits li b{color:var(--ink);}
+  .limits li em{font-style:normal; font-size:.7rem; color:var(--muted); white-space:nowrap;}
+  .cite{font-size:.78rem; color:var(--muted); background:var(--card); border:1px solid var(--border); border-radius:12px; padding:11px 13px; line-height:1.5; margin-top:6px;}
+  .cite b{color:var(--ink);}
+</style>
+<script data-goatcounter="https://ppga-interativo.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body data-meta="../../../dissertacoes/2017-damin-gamificacao-fatores-internos/meta.json">
+
+<header class="topbar">
+  <a class="brand" href="../../"><span class="sq">PPGA</span><span>PPGA<br>Interactive</span></a>
+  <div class="counter">
+    <a class="lang" href="../../../dissertacoes/2017-damin-gamificacao-fatores-internos/" hreflang="pt-BR" lang="pt-BR" title="Ler em português"><img class="lang-flag" src="../../../assets/bandeira-br.svg" width="17" height="12" alt="">PT</a>
+    <span id="count">01 / 12</span>
+    <button class="nav-btn" id="prev" aria-label="Previous screen">↑</button>
+    <button class="nav-btn" id="next" aria-label="Next screen">↓</button>
+  </div>
+</header>
+<div class="progress" id="progress"></div>
+<nav class="dots" id="dots" aria-label="Screen navigation"></nav>
+
+<main>
+
+<!-- 01 · CAPA -->
+<section class="slide" id="capa" data-label="Start">
+  <div class="inner grid2 wide-right">
+    <div>
+      <div class="kicker rv">Master’s dissertation · PPGA Mackenzie · 2017</div>
+      <h1 class="rv" style="--d:.1s">What helped a software company adopt a points scoreboard at work</h1>
+      <p class="sub rv" style="--d:.2s">A software company in Foz do Iguaçu, Brazil, began awarding points for every delivery done the right way. Its <strong>six team leaders</strong> described how the novelty took hold: the seven factors inside the company that theory points to came up in every interview, and two of them got the top rating from everyone. Explained in 12 screens.</p>
+      <div class="meta rv" style="--d:.3s">
+        <span><b>Author:</b> Fabiano Damin</span>
+        <span><b>Advisor:</b> Prof. Dr. Gilberto Perez</span>
+        <span><b>Program:</b> Graduate Program in Business Administration (PPGA) · Mackenzie Presbyterian University</span>
+      </div>
+      <div class="ctas rv" style="--d:.4s">
+        <a class="btn" href="#commit">Start →</a>
+        <a class="btn ghost" href="#pesos">Skip to the result</a>
+      </div>
+    </div>
+    <div class="rv" style="--d:.3s">
+      <div class="fit-wrap"><div class="scene draggable" id="hero-scene" data-fit="540x330" role="img" aria-label="Seven towers, one per internal factor, each six storeys tall, one per leader: red for those who rated it high, blue for medium and grey for low. The decision to innovate and preparing the environment are entirely red; the organizational structure has only one red storey."></div></div>
+      <div class="cap-legend">
+        <span><i class="dot" style="background:var(--alta)"></i>High importance</span>
+        <span><i class="dot" style="background:var(--media)"></i>Medium</span>
+        <span><i class="dot" style="background:var(--baixa)"></i>Low</span>
+      </div>
+      <p class="cap-legend" style="margin-top:2px">Each storey is one of the six leaders (Table 18). Drag to rotate.</p>
+      <div class="ods-wrap rv" style="--d:.45s">
+        <span class="ods-h">Closest UN Sustainable Development Goals</span>
+        <ul class="ods">
+          <li class="ods-8"><a href="https://sdgs.un.org/goals/goal8" target="_blank" rel="noopener" title="SDG 8 · Decent Work and Economic Growth: Shows what, inside a company, helps teams accept an innovation in the work process, a route to productivity gains through innovation."><b>8</b>Decent Work and Economic Growth</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-cue">scroll<span></span></div>
+</section>
+
+<!-- 02 · COMMIT -->
+<section class="slide" id="commit" data-label="Every delivery scores">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">02</span> The novelty</div>
+      <h2 class="rv" style="--d:.1s">Every delivery done the right way scores points</h2>
+      <p class="lede rv" style="--d:.15s">Gamification means bringing game elements (points, a scoreboard, rewards) into something that is not a game. At the company studied, a set of programs checks every new version a programmer publishes and gives a score, which they follow in real time on a portal. Those who score more can be rewarded.</p>
+      <p class="rv" style="--d:.2s">Tick what your delivery got right and watch the scoreboard.</p>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <span class="ill">Illustration</span>
+      <div class="commit">
+        <div class="checks" id="ck"></div>
+        <div class="board" aria-live="polite">
+          <div class="lbl">Delivery score</div>
+          <div class="pts" id="ck-pts">0/5</div>
+          <div class="bar"><i id="ck-bar"></i></div>
+          <div class="msg" id="ck-msg"></div>
+        </div>
+      </div>
+      <p class="note">The five checks are those described in the dissertation (chapter 3). <b>How many points each is worth is not reported</b>: here the scoreboard only counts how many passed.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 03 · DUAS LENTES -->
+<section class="slide" id="lentes" data-label="The question">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">03</span> The question</div>
+      <h2 class="rv" style="--d:.1s">Theory has looked hard at the novelty and little at the company receiving it</h2>
+      <p class="lede rv" style="--d:.15s">Why does an innovation take hold? Everett Rogers, the most cited author on the subject, mostly studied what people see in the novelty itself. He listed four factors inside the organization and said they had been little studied; other Brazilian authors added three more.</p>
+      <p class="rv" style="--d:.2s">The dissertation asks: <strong>do these inside factors influence the adoption of gamification in software development?</strong></p>
+      <div class="seg rv" style="--d:.25s" id="ln-seg">
+        <button aria-pressed="false" data-k="0">The novelty itself</button>
+        <button aria-pressed="true" data-k="1">Inside the company</button>
+      </div>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <div class="lens" id="ln">
+        <div class="side dim" style="--c:var(--navy)">
+          <h3>What people see in the novelty</h3>
+          <ul>
+            <li>Advantage over what came before</li>
+            <li>Fits the way people work</li>
+            <li>Can be tried out first</li>
+            <li>Simple or complicated</li>
+            <li>Results are visible</li>
+          </ul>
+          <p>According to Rogers, these attributes explain 49% to 87% of the variation in how fast an innovation is adopted. Widely studied.</p>
+        </div>
+        <div class="side" style="--c:var(--red)">
+          <h3>What comes from the company</h3>
+          <ul>
+            <li>How the decision to adopt was made</li>
+            <li>How the news arrived</li>
+            <li>The social fabric</li>
+            <li>Who leads the change</li>
+            <li>Other areas taking part</li>
+            <li>Preparing for the change</li>
+            <li>The levels of hierarchy</li>
+          </ul>
+          <p>The seven internal factors (Table 13): the first four from Rogers, the others from Perez, Vasconcellos and Hemsley, and Zilber and colleagues. Little studied.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 04 · COMO OLHOU -->
+<section class="slide" id="metodo" data-label="How it looked">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">04</span> Case study · 6 interviews</div>
+      <h2 class="rv" style="--d:.1s">Six team leaders described how the novelty arrived</h2>
+      <p class="lede rv" style="--d:.15s">The company, EITS, is based at the Itaipu Technology Park and had 28 people at its head office, with production in six teams of three. The author interviewed each team’s leader, one at a time, in April and May 2017: 16 open questions, 45 to 60 minutes each.</p>
+      <div class="people rv" style="--d:.2s" id="ppl"></div>
+      <p class="note rv" style="--d:.25s">All are software engineers, with 2.5 to 5.5 years at the company; four have postgraduate degrees. On this page each appears only by the dissertation’s code (E1 to E6).</p>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <p style="margin-bottom:6px">From what was said to categories, using Bardin’s content analysis. Tap each step.</p>
+      <div class="funnel" id="fn"></div>
+      <div class="panel" id="fn-panel" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 · OS SETE APARECERAM -->
+<section class="slide" id="sete" data-label="All seven appeared">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">05</span> Question 16 · Table 18</div>
+      <h2 class="rv" style="--d:.1s">All six leaders said the seven factors were present</h2>
+      <p class="lede rv" style="--d:.15s">At the end of the interview, each leader was shown the list of seven factors and asked: did this happen when gamification was adopted? The grid has one square per answer.</p>
+      <button class="btn rv" style="--d:.2s; margin-bottom:14px" id="g-run">Show the answers</button>
+      <div class="bignums rv" style="--d:.25s">
+        <div><span class="big" id="g-n">0</span><small>of 42 answers were “yes”</small></div>
+        <div><span class="big">0</span><small>leaders named another factor beyond the seven</small></div>
+      </div>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <div class="grid76" id="g76"></div>
+      <p class="note">In the interview, the list already named the seven factors with a description: the “yes” confirms what was asked, and the accounts on the next screens show how each one showed up.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 06 · PESOS -->
+<section class="slide" id="pesos" data-label="What weight each gave">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">06</span> The result · Table 18</div>
+      <h2 class="rv" style="--d:.1s">Deciding together and preparing the ground got the top rating from everyone</h2>
+      <p class="lede rv" style="--d:.15s">Each leader also rated each factor’s importance as low, medium or high. Almost everything landed between medium and high. At the top, two factors got “high” from all six; at the bottom, the flat hierarchy, which almost everyone rated medium.</p>
+      <div class="seg rv" style="--d:.2s" id="wt-seg">
+        <button aria-pressed="true" data-k="alta">Most “high” first</button>
+        <button aria-pressed="false" data-k="teo">Theory order</button>
+      </div>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <div class="wrows" id="wt"></div>
+      <div class="legend">
+        <span><i class="dot" style="background:var(--alta)"></i>High</span>
+        <span><i class="dot" style="background:var(--media)"></i>Medium</span>
+        <span><i class="dot" style="background:var(--baixa)"></i>Low</span>
+        <span>number: how many rated it “high”</span>
+      </div>
+      <div class="panel" id="wt-panel" aria-live="polite"></div>
+      <p class="note">Table 18 gives percentages of 6 answers (16.67% = 1 leader); here, in people. On the change agent, the text says “all six” rated it high, but the table shows 3 high and 3 medium: we follow the table.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 07 · POR DENTRO -->
+<section class="slide" id="fatores" data-label="Factor by factor">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">07</span> Categories C3 to C9</div>
+      <h2 class="rv" style="--d:.1s">The novelty was decided with the leaders and explained in conversation</h2>
+      <p class="lede rv" style="--d:.15s">For each factor, the author grouped the interview excerpts into a category. Pick a factor to read what the leaders said.</p>
+      <div class="tiles rv" style="--d:.2s" id="fx"></div>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <div class="panel" id="fx-panel" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 08 · PREPARO -->
+<section class="slide" id="preparo" data-label="The preparation">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">08</span> The unexpected</div>
+      <h2 class="rv" style="--d:.1s">Preparation got the top rating from all, and half wanted more of it</h2>
+      <p class="lede rv" style="--d:.15s">Before the start, there was a meeting with the leaders and a document (for one of them, “a spreadsheet”) explaining points and rewards. All six rated preparation as highly important. But in their accounts, three said something was missing: more detail, more publicity or a training session.</p>
+      <div class="seg rv" style="--d:.2s" id="pp-seg">
+        <button aria-pressed="true" data-k="nota">The rating they gave</button>
+        <button aria-pressed="false" data-k="fala">What they said</button>
+      </div>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <div class="six" id="pp"></div>
+      <div class="panel" id="pp-panel" aria-live="polite"></div>
+      <p class="note">The classification of accounts (found it enough, with a caveat, wanted more) is our reading of Appendix IV. The author only says opinions “diverged”. One possible reading: the factor weighs heavily precisely because its absence was felt.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 09 · PONTES -->
+<section class="slide" id="pontes" data-label="No go-betweens">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">09</span> Structure and social fabric · C5 and C9</div>
+      <h2 class="rv" style="--d:.1s">Questions about the novelty went straight to the director</h2>
+      <p class="lede rv" style="--d:.15s">All six describe a company with few levels and people who help each other. For them, this made adoption more natural: anyone with a question knew whom to ask and got an answer on the spot.</p>
+      <q class="fala rv" style="--d:.2s">when I have questions I don’t need to ask someone, who asks someone, who asks someone <small>E6</small></q>
+      <div class="seg rv" style="--d:.25s" id="hp-seg">
+        <button aria-pressed="false" data-k="0">With go-betweens</button>
+        <button aria-pressed="true" data-k="1">As they described it</button>
+      </div>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <span class="ill">Illustration</span>
+      <svg class="hops" id="hp" viewBox="0 0 520 300" role="img" aria-label="A leader’s question going up to the directors: with go-betweens it passes through three people; as the leaders described it, it goes straight there."></svg>
+      <p style="text-align:center; margin:4px 0 0"><span id="hp-count">1</span> <span id="hp-txt"></span></p>
+      <p class="note">The levels in the illustration are generic. The dissertation mentions directors, project managers and teams; as for importance, structure got “high” from 1 leader and “medium” from 5.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 · NO TRABALHO -->
+<section class="slide" id="trabalho" data-label="At work">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">10</span> Categories C1 and C2</div>
+      <h2 class="rv" style="--d:.1s">The leaders saw more care with code, and the team stayed the same</h2>
+      <p class="lede rv" style="--d:.15s">What the leaders noticed after the scoreboard arrived: competition and wanting the reward, attention to tests and checklists that used to be skipped. Team rapport, already good, barely changed.</p>
+      <div class="chips rv" style="--d:.2s" id="tb-chips"></div>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <div class="panel" id="tb-panel" aria-live="polite"></div>
+      <p class="note">These are the leaders’ perceptions in interviews; the dissertation does not measure productivity or quality in numbers. According to the author, other promises of gamification in the literature (collaboration, group learning) did not show up strongly.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 11 · NA PRÁTICA -->
+<section class="slide" id="pratica" data-label="In practice">
+  <div class="inner">
+    <div class="kicker rv"><span class="n">11</span> So what?</div>
+    <h2 class="rv" style="--d:.1s">Before launching a scoreboard, look after how the company will receive it</h2>
+    <p class="lede rv" style="--d:.15s">For the author, companies that want to innovate can use internal factors in their favour and soften the impact of change. The cards below translate this for people in each role.</p>
+    <div class="cards2">
+      <div class="pcard rv" style="--d:.2s; --pc:var(--red)"><h3>Those rolling out gamification</h3><p>Take the idea to the leaders first, discuss it in a meeting and start as a trial that can be undone: that is how it went at the company, and the leaders liked having a say. <em>· C3, from the accounts</em></p></div>
+      <div class="pcard rv" style="--d:.25s; --pc:var(--navy)"><h3>Those in charge of communication</h3><p>Face-to-face conversation first, paperwork afterwards. One leader summed it up: “Sent out en masse it wouldn’t have got us to adopt it”. <em>· C4</em></p></div>
+      <div class="pcard rv" style="--d:.3s; --pc:var(--red)"><h3>Those who train teams</h3><p>Preparation got the top rating and was the factor where most people asked for “more”. A document may not be enough: half the leaders wanted more detail or a training session. <em>· our reading of screen 8</em></p></div>
+      <div class="pcard rv" style="--d:.35s; --pc:var(--navy)"><h3>Project managers</h3><p>Having someone nearby to answer questions was “essential” for the leaders. The company had two managers, each with three teams; the author thinks they did not act the same way, which would explain the split ratings. <em>· C6 and Table 18</em></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 · LIMITES E CRÉDITOS -->
+<section class="slide" id="creditos" data-label="Limits and credits">
+  <div class="inner">
+    <div class="kicker rv"><span class="n">12</span> Limits and credits</div>
+    <h2 class="rv" style="--d:.1s">What this research does not say</h2>
+    <div class="end">
+      <div class="rv" style="--d:.15s">
+        <ul class="limits">
+          <li><b>One company, six people.</b> It is a case study: it shows how adoption was experienced there and is not a rule for other companies. <em>· according to the author</em></li>
+          <li><b>Only the leaders spoke.</b> The other team members and the management were not heard. <em>· our observation</em></li>
+          <li><b>The list came ready-made.</b> The questions and the final table already named the seven factors; the research confirms that they appear, it does not look for others. <em>· our observation</em></li>
+          <li><b>Perception, not measurement.</b> More quality and productivity are what the leaders report; there are no before-and-after performance figures. <em>· our observation</em></li>
+          <li><b>Next steps.</b> The author suggests studying companies that planned their rollout with the factors in mind, and using focus groups or the Delphi technique. <em>· according to the author</em></li>
+        </ul>
+      </div>
+      <div class="rv" style="--d:.2s">
+        <h3>Credits</h3>
+        <div class="cite">
+          <b>How to cite</b><br>
+          DAMIN, Fabiano. <em>Fatores organizacionais internos que influenciam a adoção da gamificação como inovação: um estudo de caso.</em> Master’s dissertation (Business Administration), Mackenzie Presbyterian University, São Paulo, 2017. Advisor: Prof. Dr. Gilberto Perez.
+        </div>
+        <p style="margin-top:8px; font-size:.78rem">Qualitative, exploratory and descriptive research; a single case study with in-depth interviews (structured script, pilot interview with no changes) and content analysis (Bardin), following Perez’s (2006) scheme. The quotes come from Appendix IV and were translated by us. This version simplifies the work for a general audience.</p>
+        <div class="ctas" style="margin-top:10px">
+          <a class="btn" id="full-text" href="#" target="_blank" rel="noopener" style="display:none">Read the full dissertation (in Portuguese)</a>
+          <a class="btn ghost" href="#capa">↑ Back to start</a>
+          <a class="btn ghost" href="../../">More research</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script src="../../../assets/motor.js"></script>
+<script>
+(function(){
+  "use strict";
+  var M = Motor, reduce = M.reduce, $ = M.$, each = M.each, fmt = M.fmt;
+  var box = M.box, makeStage = M.makeStage, flatLabel = M.flatLabel, rotatable = M.rotatable;
+  var EN = M.lang === 'en';
+  function L(p, e){ return EN ? e : p; }
+  function pressGroup(el, btn){ each(el.children, function(x){ x.setAttribute('aria-pressed', x === btn); }); }
+  var COL = {A:'var(--alta)', M:'var(--media)', B:'var(--baixa)'};
+
+  /* ================= DADOS DA DISSERTAÇÃO ================= */
+  // Sete fatores (Quadro 13) e importância dada pelos 6 líderes (Quadro 18: % de 6 → pessoas)
+  var F = [
+    {k:'dec', c:'C3', s:L("Decisão", "Decision"), n:L("Tipo de decisão pela inovação", "Type of decision to innovate"), au:"Rogers (1995)", A:6, M:0, B:0,
+     d:L("Se a adoção é opcional, coletiva ou imposta. Para Rogers, quanto menos gente decide, mais rápida a adoção.", "Whether adoption is optional, collective or imposed. For Rogers, the fewer people decide, the faster the adoption."),
+     t:L("A ideia foi levada a uma reunião de estratégia com os líderes dos times e começou como teste: se não desse certo, voltava a ser como antes. Cinco dos seis descrevem a decisão como coletiva; um a chamou de “coletivo autoritário”, e achou bom assim (contagem nossa).", "The idea was taken to a strategy meeting with the team leaders and began as a trial: if it didn’t work, things would go back to how they were. Five of the six describe the decision as collective; one called it “collective-authoritarian”, and thought that was fine (our count)."),
+     q:[[L("Foi sugerido e a gente adotou espontaneamente, de forma coletiva...", "It was suggested and we adopted it spontaneously, collectively..."), "E2"], [L("É muito legal ter essa possibilidade de opinar e participar das decisões", "It’s really nice to be able to give your opinion and take part in decisions"), "E2"], [L("se não desse certo iria voltar como estava antes, sem gamificação", "if it didn’t work it would go back to how it was before, without gamification"), "E6"]]},
+    {k:'can', c:'C4', s:L("Comunicação", "Communication"), n:L("Natureza dos canais de comunicação", "Nature of communication channels"), au:"Rogers (1995)", A:5, M:1, B:0,
+     d:L("Por onde a notícia da novidade chega: de pessoa a pessoa ou em massa (e-mail, comunicado geral).", "How news of the novelty arrives: person to person or en masse (email, general announcement)."),
+     t:L("Primeiro, uma conversa com os líderes; depois, com as equipes. Dois líderes lembram de um e-mail que formalizou o que foi dito. Para eles, a conversa de perto pesou mais do que o papel.", "First, a conversation with the leaders; then with the teams. Two leaders recall an email that formalized what had been said. For them, the close conversation mattered more than the paperwork."),
+     q:[[L("Em massa não ia estimular a gente a adotar", "Sent out en masse it wouldn’t have got us to adopt it"), "E2"], [L("sempre conversar frente à frente é muito mais é muito mais benéfico", "talking face to face is always much, much more beneficial"), "E1"], [L("É bom ter as duas formas, o escrito e a apresentação formal", "It’s good to have both, the written version and the formal presentation"), "E4"]]},
+    {k:'soc', c:'C5', s:L("Clima", "Social fabric"), n:L("Natureza do sistema social", "Nature of the social system"), au:"Rogers (1995)", A:3, M:2, B:1,
+     d:L("As regras internas, quem são os líderes e a rede de conversas da empresa.", "Internal guidelines, who the leaders are and the company’s network of conversations."),
+     t:L("Os líderes descrevem uma empresa em que todos se ajudam e conversam. Para eles, a gamificação entrou de forma natural por causa disso.", "The leaders describe a company where everyone helps and talks to each other. For them, that is why gamification came in naturally."),
+     q:[[L("Na hora de colocar a gamificação foi meio que natural, a galera é muito enturmada", "When gamification was brought in it was kind of natural, people here are really close-knit"), "E3"], [L("Se fosse algo mais sério, mais frio... Sei lá, atrapalharia eu acho", "If it were something more serious, colder... I don’t know, I think it would get in the way"), "E3"], [L("Ninguém se isola, todo mundo conversa", "Nobody isolates themselves, everybody talks"), "E6"]]},
+    {k:'age', c:'C6', s:L("Agente de mudança", "Change agent"), n:L("Atuação do agente de mudança", "Role of the change agent"), au:"Rogers (1995)", A:3, M:3, B:0,
+     d:L("Quem conduz a mudança e dá segurança a quem vai adotar. Na empresa, os gerentes de projeto “puxaram a bandeira”.", "Who leads the change and reassures those adopting it. At the company, the project managers “carried the flag”."),
+     t:L("Os seis disseram que ter alguém por perto foi importante. Mas as notas se dividiram (3 alta, 3 média) e uma fala diz que “podia ter sido um pouco melhor”. Para o autor, os dois gerentes, cada um com três times, não agiram do mesmo jeito.", "All six said having someone close by mattered. But ratings split (3 high, 3 medium) and one account says it “could have been a bit better”. For the author, the two managers, each with three teams, did not act the same way."),
+     q:[[L("tinha alguém lá pra toda hora tá em cima, ajudando, tirando dúvidas", "there was someone there all the time keeping an eye, helping, answering questions"), "E3"], [L("Se não tiver, já era, dá problema", "Without it, forget it, there’s trouble"), "E4"], [L("Podia ter sido um pouco melhor", "It could have been a bit better"), "E5"]]},
+    {k:'par', c:'C7', s:L("Outras áreas", "Other areas"), n:L("Processo participativo", "Participatory process"), au:"Perez (2006)", A:3, M:3, B:0,
+     d:L("Gente de várias áreas da empresa participando da adoção, não só quem vai usar a novidade.", "People from several areas of the company taking part in adoption, not only those who will use the novelty."),
+     t:L("A equipe de apoio, os gerentes e os times participaram, e os líderes podiam apontar o que estava errado. Para eles, ver os outros aderindo deu credibilidade.", "The support staff, the managers and the teams took part, and the leaders could point out what was wrong. For them, seeing others sign up gave it credibility."),
+     q:[[L("é do tipo “Maria vai com as outras”... se eles tão aceitando então é porque é uma coisa boa", "it’s a follow-the-crowd thing... if they’re accepting it then it must be a good thing"), "E1"], [L("Toda hora a gente falava, não, tá errado essa parte aqui, tem que colocar um passo antes", "We kept saying, no, this part here is wrong, you need to add a step before it"), "E3"], [L("seria difícil fazer sem o pessoal do suporte", "it would be hard to do without the support people"), "E4"]]},
+    {k:'pre', c:'C8', s:L("Preparo", "Preparation"), n:L("Preparo do ambiente para mudança", "Preparing the environment for change"), au:"Perez (2006)", A:6, M:0, B:0,
+     d:L("Planejar a mudança e preparar as pessoas e o ambiente antes de a novidade chegar.", "Planning the change and preparing people and the setting before the novelty arrives."),
+     t:L("Houve reunião e documento explicando as regras; alguns falam em treinamento. Os seis deram importância alta, mas as opiniões sobre o preparo feito divergiram (veja a próxima tela).", "There was a meeting and a document explaining the rules; some mention training. All six rated it highly important, but opinions on the preparation actually done diverged (see the next screen)."),
+     q:[[L("a preparação serviu para exatamente saber como funciona todas as regras. E isso foi bom", "the preparation was exactly for knowing how all the rules work. And that was good"), "E2"], [L("só teve a explicação mesmo, uma planilha explicando os pontos, as recompensas", "there was only the explanation, a spreadsheet explaining the points, the rewards"), "E3"], [L("Se tivesse sido diferente teria sido melhor, com um treinamento", "If it had been different it would have been better, with a training session"), "E6"]]},
+    {k:'est', c:'C9', s:L("Hierarquia", "Hierarchy"), n:L("Estrutura organizacional", "Organizational structure"), au:L("Vasconcellos e Hemsley (2002); Zilber et al. (2008)", "Vasconcellos and Hemsley (2002); Zilber et al. (2008)"), A:1, M:5, B:0,
+     d:L("Como os níveis da hierarquia se relacionam. Estruturas mais tradicionais e verticais tendem a resistir mais à mudança.", "How the levels of the hierarchy relate. More traditional, vertical structures tend to resist change more."),
+     t:L("Poucos níveis e diretores acessíveis: os líderes falam direto com quem decide. Os seis veem isso como ajuda, mas cinco deram só importância média.", "Few levels and accessible directors: the leaders talk directly with whoever decides. All six see this as helpful, but five rated it only medium."),
+     q:[[L("Posso chegar direto em um Diretor para falar ao invés de utilizar pontes", "I can go straight to a director instead of using go-betweens"), "E4"], [L("Contribui pelo fato de não ser burocrático você consegue ter acesso a informação mais rápido", "It helps because it isn’t bureaucratic, you get information faster"), "E5"]]}
+  ];
+
+  /* ================= 01 · CAPA ================= */
+  (function(){
+    var sc = $('hero-scene'), st = makeStage(sc, 520, 220, {ay:'60%'});
+    var W = 42, G = 32, x0 = (520 - (7 * W + 6 * G)) / 2, U = 17, tops = [];
+    F.forEach(function(f, i){
+      var z = 0, seq = [];
+      for (var a = 0; a < f.A; a++) seq.push('A');
+      for (var m = 0; m < f.M; m++) seq.push('M');
+      for (var b = 0; b < f.B; b++) seq.push('B');
+      seq.forEach(function(k, j){
+        var bx = box({w:W, d:W, x:x0 + i * (W + G), y:70, z:z, h:U - 2, c:COL[k], top:j === seq.length - 1 ? String(f.A) : ''});
+        st.appendChild(bx); z += U;
+        if (j === seq.length - 1) tops.push(bx);
+      });
+      flatLabel(st, f.s, x0 + i * (W + G) - 18, 70 + W + (i % 2 ? 26 : 6), W + 36, 'text-align:center; color:var(--ink-2)');
+    });
+    rotatable(sc, st, -18, 8);
+  })();
+
+  /* ================= 02 · COMMIT ================= */
+  (function(){
+    var C = [L("O código compila", "The code compiles"), L("Todos os casos de teste foram escritos", "All test cases were written"), L("Os testes rodaram com sucesso", "The tests ran successfully"), L("Poucos erros registrados pelos testes", "Few errors logged by the tests"), L("O código segue o padrão da empresa", "The code follows the company standard")];
+    var MSG = [L("Nenhuma conferência passou. Um líder lembra: ninguém queria publicar com teste quebrado, porque perdia ponto.", "No check passed. One leader recalls: nobody wanted to publish with a broken test, because they’d lose points."),
+               L("Ainda pouco. O placar mostra na hora o que falta.", "Still little. The scoreboard shows right away what is missing."),
+               L("Metade do caminho: o portal mostra o seu número e o do time.", "Halfway: the portal shows your number and your team’s."),
+               L("Quase lá. Para os líderes, “jogar bem tem relação com a qualidade do seu trabalho”.", "Nearly there. For the leaders, “playing well is related to the quality of your work”."),
+               L("Entrega completa: mais pontos e mais perto da recompensa.", "Complete delivery: more points and closer to the reward.")];
+    var el = $('ck'), on = [true, true, false, false, true];
+    C.forEach(function(t, i){
+      var b = document.createElement('button');
+      b.innerHTML = '<i>✓</i><span>' + t + '</span>';
+      b.setAttribute('aria-pressed', on[i]);
+      b.addEventListener('click', function(){ on[i] = !on[i]; b.setAttribute('aria-pressed', on[i]); draw(); });
+      el.appendChild(b);
+    });
+    function draw(){
+      var n = on.filter(Boolean).length;
+      $('ck-pts').textContent = n + '/5';
+      $('ck-bar').style.width = (n * 20) + '%';
+      $('ck-msg').textContent = MSG[n === 0 ? 0 : n <= 2 ? 1 : n === 3 ? 2 : n === 4 ? 3 : 4];
+    }
+    draw();
+  })();
+
+  /* ================= 03 · LENTES ================= */
+  (function(){
+    var seg = $('ln-seg'), sides = $('ln').children;
+    each(seg.children, function(b){ b.addEventListener('click', function(){ pressGroup(seg, b); var k = +b.dataset.k; sides[0].classList.toggle('dim', k !== 0); sides[1].classList.toggle('dim', k !== 1); }); });
+  })();
+
+  /* ================= 04 · FUNIL ================= */
+  (function(){
+    var P = $('ppl');
+    for (var i = 1; i <= 6; i++){
+      var d = document.createElement('div');
+      d.innerHTML = '<svg viewBox="0 0 40 52" aria-hidden="true"><circle cx="20" cy="11" r="9" fill="#94a3b8"/><path d="M4 52 V36 a16 16 0 0 1 32 0 V52 Z" fill="var(--navy)"/></svg>E' + i;
+      P.appendChild(d);
+    }
+    var S = [
+      {n:'6', w:'100%', c:'#334155', t:L("entrevistas transcritas", "transcribed interviews"), p:L("As seis entrevistas foram feitas pessoalmente e transcritas. Uma primeira serviu de piloto e o roteiro não precisou mudar. Quatro líderes pediram para receber as conclusões.", "All six interviews were done in person and transcribed. The first served as a pilot and the script didn’t need changing. Four leaders asked to receive the conclusions.")},
+      {n:'', w:'86%', c:'#475569', t:L("trechos-chave (unidades de registro)", "key excerpts (recording units)"), p:L("Em cada resposta, o autor grifou as expressões que mostravam a opinião do entrevistado. A lista completa está no Apêndice III.", "In each answer, the author highlighted the expressions that showed the interviewee’s opinion. The full list is in Appendix III.")},
+      {n:'14', w:'70%', c:'var(--navy)', t:L("unidades de significado", "units of meaning"), p:L("Os trechos parecidos foram agrupados em 14 unidades de significado, como “motivação e concentração”, “qualidade do trabalho” ou “comunicação da inovação” (Apêndice IV).", "Similar excerpts were grouped into 14 units of meaning, such as “motivation and focus”, “quality of work” or “communication of the innovation” (Appendix IV).")},
+      {n:'9', w:'54%', c:'var(--red)', t:L("categorias", "categories"), p:L("As 14 unidades viraram 9 categorias (Quadro 16): sete correspondem aos sete fatores internos (C3 a C9) e duas ao que os líderes perceberam da gamificação: motivação e recompensa (C1) e foco na produtividade (C2).", "The 14 units became 9 categories (Table 16): seven match the seven internal factors (C3 to C9) and two capture what the leaders noticed about gamification: motivation and rewards (C1) and focus on productivity (C2).")}
+    ];
+    var fn = $('fn'), pan = $('fn-panel');
+    S.forEach(function(s, i){
+      var b = document.createElement('button');
+      b.style.setProperty('--w', s.w); b.style.setProperty('--c', s.c);
+      b.innerHTML = (s.n ? '<b>' + s.n + '</b>' : '') + s.t;
+      b.setAttribute('aria-pressed', i === 3);
+      b.addEventListener('click', function(){ pressGroup(fn, b); pan.innerHTML = '<p>' + s.p + '</p>'; });
+      fn.appendChild(b);
+    });
+    pan.innerHTML = '<p>' + S[3].p + '</p>';
+  })();
+
+  /* ================= 05 · GRADE ================= */
+  (function(){
+    var g = $('g76'), cells = [];
+    g.innerHTML = '<span></span>' + [1,2,3,4,5,6].map(function(i){ return '<span class="h">E' + i + '</span>'; }).join('');
+    F.forEach(function(f){
+      var n = document.createElement('span'); n.className = 'n'; n.textContent = f.n; g.appendChild(n);
+      for (var i = 0; i < 6; i++){ var c = document.createElement('i'); g.appendChild(c); cells.push(c); }
+    });
+    var o = document.createElement('span'); o.className = 'n'; o.textContent = L("Outro fator? (“não” de todos)", "Another factor? (“no” from all)"); g.appendChild(o);
+    for (var j = 0; j < 6; j++){ var oc = document.createElement('i'); g.appendChild(oc); oc.style.background = 'repeating-linear-gradient(45deg, #f1f5f9 0 4px, #e2e8f0 4px 8px)'; }
+    var ran = false;
+    function run(){
+      if (ran) return; ran = true;
+      cells.forEach(function(c, k){
+        setTimeout(function(){ c.classList.add('on'); c.textContent = '✓'; $('g-n').textContent = k + 1; }, reduce ? 0 : k * 45);
+      });
+    }
+    $('g-run').addEventListener('click', run);
+  })();
+
+  /* ================= 06 · PESOS ================= */
+  (function(){
+    var wt = $('wt'), pan = $('wt-panel'), rows = [];
+    F.forEach(function(f, i){
+      var r = document.createElement('div'); r.className = 'wrow';
+      var sq = '';
+      for (var a = 0; a < f.A; a++) sq += '<i style="background:var(--alta)"></i>';
+      for (var m = 0; m < f.M; m++) sq += '<i style="background:var(--media)"></i>';
+      for (var b = 0; b < f.B; b++) sq += '<i style="background:var(--baixa)"></i>';
+      r.innerHTML = '<span class="nm">' + f.n + '</span><span class="sq">' + sq + '</span><b>' + f.A + '</b>';
+      r.setAttribute('role', 'img');
+      r.setAttribute('aria-label', f.n + ': ' + L("alta ", "high ") + f.A + L(", média ", ", medium ") + f.M + L(", baixa ", ", low ") + f.B);
+      wt.appendChild(r); rows.push({el:r, f:f, i:i});
+    });
+    function order(k){
+      var s = rows.slice().sort(function(a, b){ return k === 'alta' ? (b.f.A - a.f.A) || (b.f.M - a.f.M) || (a.i - b.i) : a.i - b.i; });
+      s.forEach(function(x){ wt.appendChild(x.el); });
+      pan.innerHTML = k === 'alta'
+        ? '<p>' + L("<b>Decisão pela inovação</b> e <b>preparo do ambiente</b>: “alta” dos seis. <b>Canais de comunicação</b>: cinco. No fim da fila, a <b>estrutura organizacional</b>: só um líder deu “alta”.", "<b>Decision to innovate</b> and <b>preparing the environment</b>: “high” from all six. <b>Communication channels</b>: five. At the end of the line, <b>organizational structure</b>: only one leader rated it “high”.") + '</p><p>' + L("Só uma resposta “baixa” em 42: o clima da empresa, de um líder.", "Only one “low” answer out of 42: the company’s social fabric, from one leader.") + '</p>'
+        : '<p>' + L("Na ordem em que a teoria apresenta: os quatro primeiros são de Rogers; processo participativo e preparo, de Perez (2006); estrutura, de Vasconcellos e Hemsley e de Zilber e colegas.", "In the order theory presents them: the first four are Rogers’; participatory process and preparation, Perez’s (2006); structure, Vasconcellos and Hemsley’s and Zilber and colleagues’.") + '</p>';
+    }
+    var seg = $('wt-seg');
+    each(seg.children, function(b){ b.addEventListener('click', function(){ pressGroup(seg, b); order(b.dataset.k); }); });
+    order('alta');
+  })();
+
+  /* ================= 07 · FATOR A FATOR ================= */
+  (function(){
+    var fx = $('fx'), pan = $('fx-panel');
+    function mini(f){
+      var s = '<span class="mini" aria-hidden="true">';
+      for (var a = 0; a < f.A; a++) s += '<i style="background:var(--alta)"></i>';
+      for (var m = 0; m < f.M; m++) s += '<i style="background:var(--media)"></i>';
+      for (var b = 0; b < f.B; b++) s += '<i style="background:var(--baixa)"></i>';
+      return s + '</span>';
+    }
+    function show(f){
+      pan.innerHTML = '<div class="tag">' + f.c + ' · ' + f.au + '</div><h3>' + f.n + '</h3><p>' + f.d + '</p><p><b style="color:var(--ink)">' + L("Na empresa: ", "At the company: ") + '</b>' + f.t + '</p>' +
+        f.q.map(function(q){ return '<q class="fala">' + q[0] + ' <small>' + q[1] + '</small></q>'; }).join('') +
+        '<p style="font-size:.78rem; margin-top:8px">' + L("Importância dada pelos seis: ", "Importance given by the six: ") + f.A + L(" alta, ", " high, ") + f.M + L(" média, ", " medium, ") + f.B + L(" baixa", " low") + mini(f) + '</p>';
+    }
+    F.forEach(function(f, i){
+      var b = document.createElement('button');
+      b.innerHTML = '<small>' + f.c + '</small>' + f.s;
+      b.setAttribute('aria-pressed', i === 0);
+      b.addEventListener('click', function(){ pressGroup(fx, b); show(f); });
+      fx.appendChild(b);
+    });
+    show(F[0]);
+  })();
+
+  /* ================= 08 · PREPARO ================= */
+  (function(){
+    // Leitura nossa do Apêndice IV (US13); nota: todos "alta" (Quadro 18)
+    var P = [
+      {k:'res', f:L("Em alguns fatores contribuiu sim", "In some respects it did help"), x:L("Lembra a reunião com os líderes e aponta uma dúvida que ficou: quantos cenários de teste é preciso fazer.", "Recalls the meeting with the leaders and points to a question left open: how many test scenarios need to be written.")},
+      {k:'ok', f:L("a preparação serviu para exatamente saber como funciona todas as regras. E isso foi bom", "the preparation was exactly for knowing how all the rules work. And that was good"), x:L("Diz que houve treinamentos.", "Says there were training sessions.")},
+      {k:'mais', f:L("Se tivesse algo mais detalhado, a gente teria mais uma noção do que que tava pra vir", "If there had been something more detailed, we’d have had more of an idea of what was coming"), x:L("Só houve a explicação e uma planilha com pontos e recompensas.", "There was only the explanation and a spreadsheet with points and rewards.")},
+      {k:'ok', f:L("A hora que você tem dúvida se algo pontua ou não pontua eu tenho um lugar para mim olhar", "Whenever you’re unsure whether something scores or not I have somewhere to look"), x:L("Houve apresentação aos líderes e depois um documento detalhado.", "There was a presentation to the leaders and then a detailed document.")},
+      {k:'mais', f:L("Eu boto fé que isso ai podia ter sido mais explorado sabe. Mais divulgado", "I really think that could have been explored more, you know. Publicized more"), x:L("Teve treinamento, mas a primeira experiência foi um teste quebrado e um e-mail avisando.", "There was training, but the first experience was a broken test and an email alert.")},
+      {k:'mais', f:L("Se tivesse sido diferente teria sido melhor, com um treinamento", "If it had been different it would have been better, with a training session"), x:L("Recebeu um documento para ler antes da implantação. “Só isso.”", "Received a document to read before the rollout. “That was all.”")}
+    ];
+    var TG = {ok:{c:'var(--navy)', t:L("achou suficiente", "found it enough")}, res:{c:'#64748b', t:L("com ressalva", "with a caveat")}, mais:{c:'#b45309', t:L("queria mais", "wanted more")}};
+    var el = $('pp'), pan = $('pp-panel'), mode = 'nota', sel = 2, btns = [];
+    P.forEach(function(p, i){
+      var b = document.createElement('button');
+      b.innerHTML = '<svg viewBox="0 0 34 44" aria-hidden="true"><circle cx="17" cy="9" r="8" fill="#94a3b8"/><path d="M3 44 V31 a14 14 0 0 1 28 0 V44 Z" fill="var(--navy)"/></svg>E' + (i + 1) + '<span class="tg"></span>';
+      b.addEventListener('click', function(){ sel = i; draw(); });
+      el.appendChild(b); btns.push(b);
+    });
+    function draw(){
+      btns.forEach(function(b, i){
+        var t = b.querySelector('.tg');
+        if (mode === 'nota'){ t.style.background = 'var(--alta)'; t.textContent = L("alta", "high"); }
+        else { t.style.background = TG[P[i].k].c; t.textContent = TG[P[i].k].t; }
+        b.setAttribute('aria-pressed', i === sel);
+      });
+      var p = P[sel];
+      pan.innerHTML = mode === 'nota'
+        ? '<p>' + L("Na pergunta 16, os seis deram importância <b>alta</b> ao preparo do ambiente para mudança. Troque para “O que contaram” e compare.", "In question 16, all six rated preparing the environment for change as <b>highly</b> important. Switch to “What they said” and compare.") + '</p>'
+        : '<div class="tag">E' + (sel + 1) + ' · ' + TG[p.k].t + '</div><q class="fala">' + p.f + '</q><p>' + p.x + '</p><p style="font-size:.78rem">' + L("No total: 2 acharam suficiente, 1 com ressalva, 3 queriam mais.", "In total: 2 found it enough, 1 with a caveat, 3 wanted more.") + '</p>';
+    }
+    var seg = $('pp-seg');
+    each(seg.children, function(b){ b.addEventListener('click', function(){ pressGroup(seg, b); mode = b.dataset.k; draw(); }); });
+    draw();
+  })();
+
+  /* ================= 09 · PONTES ================= */
+  (function(){
+    var svg = $('hp'), NS = 'http://www.w3.org/2000/svg';
+    var LV = [L("Diretoria", "Directors"), L("Gerência", "Management"), L("Coordenação", "Coordination"), L("Líder do time", "Team leader")];
+    function mk(t, a){ var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); return e; }
+    LV.forEach(function(l, i){
+      var y = 20 + i * 70;
+      svg.appendChild(mk('rect', {x:30, y:y, width:460, height:48, rx:10, 'class':'lvl'}));
+      var tx = mk('text', {x:46, y:y + 29}); tx.textContent = l; svg.appendChild(tx);
+    });
+    var path = mk('path', {'class':'path', d:''}); svg.appendChild(path);
+    var dot = mk('circle', {cx:380, cy:254, r:9, 'class':'msg'}); svg.appendChild(dot);
+    var q = mk('text', {x:376, y:258, fill:'#fff', 'font-size':'11', 'font-weight':'700'}); q.textContent = '?'; q.style.fill = '#fff'; svg.appendChild(q);
+    function set(k){
+      var pts = k ? [[380,254],[380,44]] : [[380,254],[300,184],[380,114],[300,44]];
+      path.setAttribute('d', 'M' + pts.map(function(p){ return p.join(','); }).join(' L'));
+      var hops = k ? 1 : 3;
+      $('hp-count').textContent = hops;
+      $('hp-txt').textContent = k ? L("passo até quem decide", "step to whoever decides") : L("passos até quem decide", "steps to whoever decides");
+      if (reduce) return;
+      var i = 0;
+      (function step(){
+        if (i >= pts.length) return;
+        dot.setAttribute('cx', pts[i][0]); dot.setAttribute('cy', pts[i][1]); q.setAttribute('x', pts[i][0] - 4); q.setAttribute('y', pts[i][1] + 4);
+        i++; setTimeout(step, 420);
+      })();
+    }
+    var seg = $('hp-seg');
+    each(seg.children, function(b){ b.addEventListener('click', function(){ pressGroup(seg, b); set(+b.dataset.k); }); });
+    set(1);
+  })();
+
+  /* ================= 10 · NO TRABALHO ================= */
+  (function(){
+    var T = [
+      {t:L("Motivação e prêmio", "Motivation and reward"), h:'C1', p:L("Destacar o time diante dos outros e ganhar uma recompensa no fim: os seis falam de competição ou de bonificação ligada ao desempenho.", "Standing out against other teams and earning a reward at the end: all six talk about competition or performance-linked bonuses."),
+       q:[[L("você tá no ambiente de trabalho e se anima um pouco para competir um com o outro, porque você quer ver teus pontos a mais que os outros", "you’re at work and you get a bit fired up to compete with each other, because you want to see your points above the others’"), "E4"], [L("Todo mundo gosta de bonificação, essa é a real, todo ser humano gosta de ser bonificado", "Everybody likes a bonus, that’s the truth, every human being likes getting a bonus"), "E5"], [L("Você tá aprendendo coisa nova e recebendo por aprender", "You’re learning new things and getting paid for learning"), "E5"]]},
+      {t:L("Cuidado com o código", "Care with code"), h:'C2', p:L("O ponto está amarrado à qualidade: testes, listas de conferência e padrão de código passaram a ser cuidados antes de publicar.", "Points are tied to quality: tests, checklists and coding standards started getting attention before publishing."),
+       q:[[L("ninguém queria comitar o negócio com o teste quebrado porque você iria perder ponto", "nobody wanted to commit stuff with a broken test because you’d lose points"), "E4"], [L("Mais atenção com certeza, alguns detalhes como sei lá, checklists que a gente deixava de lado...", "More attention for sure, some details like, I don’t know, checklists we used to skip..."), "E3"], [L("A quantidade de código não é mais... Relevante... Mas sim a quantidade de código certo que você faz", "The amount of code is no longer... Relevant... It’s the amount of correct code you write"), "E6"]]},
+      {t:L("Entrosamento", "Team rapport"), h:'C2', dots:true, p:L("Cinco dos seis disseram que o entrosamento não mudou, porque o time já era unido. Só um viu o time mais alinhado, para pontuar.", "Five of the six said rapport did not change, because the team was already close. Only one saw the team more aligned, in order to score."),
+       q:[[L("Não. Porque já era entrosado, acho que não tinha muito o que entrosar", "No. Because we already got on, I don’t think there was much left to bond over"), "E1"], [L("Sim, o time tem um melhor alinhamento para fazer a pontuação na gamificação", "Yes, the team is better aligned to score in the gamification"), "E2"]]},
+      {t:L("Visão da empresa", "View of the company"), h:'C2', p:L("O sentimento em relação à empresa pouco mudou: para quem respondeu, novidades já são esperadas ali.", "Feelings about the company barely changed: for those who answered, novelties are already expected there."),
+       q:[[L("estamos meio que acostumados a esperar novidades todos os semestres", "we’re kind of used to expecting something new every semester"), "E4"], [L("Ficou a mesma coisa. A gente já espera mudanças sempre", "It stayed the same. We always expect changes"), "E6"]]}
+    ];
+    var ch = $('tb-chips'), pan = $('tb-panel');
+    function show(x){
+      var d = '';
+      if (x.dots){
+        d = '<div class="six-dots" role="img" aria-label="' + L("5 de 6: não mudou; 1 de 6: mais alinhado", "5 of 6: no change; 1 of 6: more aligned") + '">' + [1,2,3,4,5,6].map(function(i){ return '<span style="background:' + (i === 2 ? 'var(--red)' : '#94a3b8') + '">E' + i + '</span>'; }).join('') + '</div><p style="font-size:.74rem">' + L("cinza: “não mudou” · vermelho: “mais alinhado” (contagem nossa, US05)", "grey: “no change” · red: “more aligned” (our count, US05)") + '</p>';
+      }
+      pan.innerHTML = '<div class="tag">' + x.h + '</div><h3>' + x.t + '</h3><p>' + x.p + '</p>' + d + x.q.map(function(q){ return '<q class="fala">' + q[0] + ' <small>' + q[1] + '</small></q>'; }).join('');
+    }
+    T.forEach(function(x, i){
+      var b = document.createElement('button'); b.className = 'chip'; b.textContent = x.t;
+      b.setAttribute('aria-pressed', i === 0);
+      b.addEventListener('click', function(){ pressGroup(ch, b); show(x); });
+      ch.appendChild(b);
+    });
+    show(T[0]);
+  })();
+
+  M.init();
+})();
+</script>
+</body>
+</html>
