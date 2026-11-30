@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gamificação e produtividade no software · PPGA Interativo</title>
+<meta name="description" content="A dissertação de mestrado de Rodrigo Pereira Fraga (PPGA Mackenzie) sobre um experimento que pôs pontos, níveis, moedas e ranking no trabalho de seis times de uma empresa de software, explicada em 11 telas interativas.">
+<link rel="alternate" hreflang="pt-BR" href="./">
+<link rel="alternate" hreflang="en" href="../../en/dissertacoes/2017-fraga-gamificacao-produtividade-software/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%23e80734%22/><text x=%2216%22 y=%2222%22 font-family=%22Georgia%22 font-size=%2214%22 font-weight=%22700%22 fill=%22white%22 text-anchor=%22middle%22>GP</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:ital,wght@0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/motor.css">
+<link rel="stylesheet" href="../../assets/ods.css">
+<style>
+  /* Motor compartilhado em assets/motor.css. Aqui: cores de conceito e componentes desta dissertação. */
+  :root{
+    --pre:var(--navy);   /* antes do jogo */
+    --pos:var(--red);    /* depois do jogo */
+    --off:#cbd5e1;       /* fora da análise */
+  }
+  .note{font-size:.78rem; color:var(--muted); border-left:3px solid var(--neutral); padding:4px 0 4px 12px; margin-top:14px;}
+  .note b{color:var(--ink-2);}
+  .dot{display:inline-block; width:11px; height:11px; border-radius:50%; margin-right:6px; vertical-align:-1px;}
+  .pre-t{color:var(--pre); font-weight:700;} .pos-t{color:var(--pos); font-weight:700;}
+  .ill{display:inline-block; font-size:.66rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#b45309; border:1px solid #f3c99a; border-radius:999px; padding:2px 9px; margin-bottom:6px;}
+
+  /* ---------- 01 · Capa ---------- */
+  #capa h1{font-size:clamp(2rem, 4.1vw, 2.7rem);}
+  .meta{display:grid; gap:2px; margin-top:18px; font-size:.88rem; color:var(--muted);}
+  .meta b{color:var(--ink); font-weight:600;}
+  .cap-legend{display:flex; gap:6px 14px; justify-content:center; flex-wrap:wrap; font-size:.76rem; color:var(--muted); margin-top:6px;}
+  #hero-scene .face-label{font-size:11px; font-weight:700;}
+  #hero-scene .top-label{font-size:12px; font-weight:800;}
+
+  /* ---------- Componentes comuns ---------- */
+  .panel{background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px 18px; box-shadow:var(--shadow);}
+  .panel h3{font-size:1.05rem; margin-bottom:6px; color:var(--ink);}
+  .panel .tag{font-size:.72rem; letter-spacing:.12em; text-transform:uppercase; font-weight:700; color:var(--muted); margin-bottom:6px;}
+  .panel p{margin:0 0 8px; font-size:.9rem;}
+  .panel p:last-child{margin-bottom:0;}
+  .seg{display:inline-flex; flex-wrap:wrap; border:1px solid var(--border); border-radius:999px; padding:3px; background:var(--card); gap:2px;}
+  .seg button{border:0; background:transparent; border-radius:999px; padding:7px 14px; font-size:.84rem; cursor:pointer; color:var(--ink-2);}
+  .seg button[aria-pressed="true"]{background:var(--ink); color:#fff;}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 14px;}
+  .chip{border:1px solid var(--border); background:var(--card); border-radius:999px; padding:7px 15px; font-size:.84rem; cursor:pointer; color:var(--ink-2); transition:all .2s;}
+  .chip:hover{border-color:var(--ink);}
+  .chip[aria-pressed="true"]{background:var(--ink); color:#fff; border-color:var(--ink);}
+  .big{font-family:var(--serif); font-size:2.4rem; font-weight:900; line-height:1;}
+  .bignums{display:flex; gap:22px; flex-wrap:wrap; margin-top:12px;}
+  .bignums small{display:block; font-size:.76rem; color:var(--muted); max-width:150px; margin-top:3px;}
+
+  /* ---------- 02 · Peças do jogo ---------- */
+  .pieces{display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:8px; margin:6px 0 12px;}
+  .pieces button{border:1px solid var(--border); background:var(--card); border-radius:12px; padding:10px 6px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:6px; font-size:.8rem; color:var(--ink); box-shadow:var(--shadow); min-width:0;}
+  .pieces svg{width:34px; height:34px; stroke:var(--ink-2); fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round;}
+  .pieces button[aria-pressed="true"]{border-color:var(--red); outline:2px solid var(--red);}
+  .pieces button[aria-pressed="true"] svg{stroke:var(--red);}
+  #pc-panel{min-height:170px;}
+  .lv{display:flex; align-items:flex-end; gap:8px; margin-top:8px; height:70px;}
+  .lv span{flex:1; background:var(--navy); border-radius:4px 4px 0 0; color:#fff; font-size:.66rem; font-weight:700; text-align:center; padding-top:2px;}
+
+  /* ---------- 03 · Ganha ou perde ---------- */
+  .rules{display:grid; gap:7px;}
+  .rule{display:grid; grid-template-columns:1fr auto; gap:10px; align-items:center; background:var(--card); border:1px solid var(--border); border-radius:10px; padding:8px 10px; font-size:.84rem; color:var(--ink); transition:border-color .3s, background .3s;}
+  .rule .bt{display:flex; gap:4px;}
+  .rule .bt button{border:1px solid var(--border); background:#f8fafc; border-radius:999px; padding:5px 11px; font-size:.76rem; cursor:pointer; color:var(--ink-2); font-weight:600;}
+  .rule.done .bt button{cursor:default;}
+  .rule .bt button.ok{background:var(--navy); color:#fff; border-color:var(--navy);}
+  .rule .bt button.no{background:#fde7eb; color:var(--red); border-color:var(--red);}
+  .rule.up{border-left:5px solid var(--navy);} .rule.down{border-left:5px solid var(--red);}
+  .score{font-size:.86rem; color:var(--ink-2); margin-top:10px;}
+  .score b{font-family:var(--serif); font-size:1.3rem; color:var(--ink);}
+
+  /* ---------- 04 · Como medir ---------- */
+  .meters{display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; margin:8px 0 12px;}
+  .meters button{border:1px solid var(--border); background:var(--card); border-radius:12px; padding:12px 10px; cursor:pointer; text-align:left; font-size:.82rem; color:var(--ink-2); box-shadow:var(--shadow); min-width:0;}
+  .meters button b{display:block; color:var(--ink); font-size:.92rem; margin-bottom:2px;}
+  .meters button small{font-size:.68rem; text-transform:uppercase; letter-spacing:.1em; font-weight:700;}
+  .meters button[aria-pressed="true"]{outline:2px solid var(--ink); border-color:var(--ink);}
+  #md-panel{min-height:150px;}
+  .rulebox{margin-top:12px; display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+  .rulebox div{border:1px dashed var(--red); border-radius:10px; padding:8px 10px; font-size:.8rem; color:var(--ink-2); background:#fff;}
+  .rulebox b{color:var(--red);}
+  @media (max-width:600px){ .meters{grid-template-columns:1fr;} .rulebox{grid-template-columns:1fr;} .pieces{grid-template-columns:repeat(3, minmax(0, 1fr));} }
+
+  /* ---------- 05 · Linha do tempo ---------- */
+  .tl{display:grid; grid-template-columns:118px 1fr; gap:6px 10px; align-items:center; font-size:.8rem;}
+  .tl .nm{border:0; background:transparent; text-align:left; font-size:.8rem; color:var(--ink); cursor:pointer; padding:3px 4px; border-radius:6px; font-weight:600;}
+  .tl .nm[aria-pressed="true"]{background:var(--ink); color:#fff;}
+  .tl .nm.out{color:var(--muted); font-weight:400;}
+  .tl .tr{position:relative; height:22px;}
+  .tl .tr i{position:absolute; top:0; height:100%; border-radius:4px; display:flex; align-items:center; font-style:normal; font-size:.66rem; color:#fff; font-weight:700; transition:width .7s cubic-bezier(.2,.8,.2,1);}
+  .tl .tr .a{right:50%; background:var(--pre); justify-content:flex-start; padding-left:5px; border-radius:4px 0 0 4px;}
+  .tl .tr .b{left:50%; background:var(--pos); justify-content:flex-end; padding-right:5px; border-radius:0 4px 4px 0;}
+  .tl .tr.out .a, .tl .tr.out .b{background:var(--off); color:var(--ink-2);}
+  .tl .mid{position:absolute; left:50%; top:-4px; bottom:-4px; width:2px; background:var(--ink); transform:translateX(-1px);}
+  .tl .hd{font-size:.68rem; color:var(--muted); text-transform:uppercase; letter-spacing:.1em; font-weight:700; display:flex; justify-content:space-between;}
+  #tl-panel{min-height:130px; margin-top:12px;}
+
+  /* ---------- 06 · Resultados ---------- */
+  .ctrls{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;}
+  .rb{display:grid; gap:9px;}
+  .rb .tm{display:grid; grid-template-columns:110px 1fr; gap:8px; align-items:center;}
+  .rb .tm > span{font-size:.8rem; font-weight:600; color:var(--ink);}
+  .rb .tm.out > span{color:var(--muted); font-weight:400;}
+  .rb .pr{display:grid; gap:3px;}
+  .rb .ln{display:grid; grid-template-columns:1fr 56px; gap:6px; align-items:center;}
+  .rb .ln b{font-size:.74rem; text-align:right; font-variant-numeric:tabular-nums; color:var(--ink-2);}
+  .rb .bar{position:relative; height:13px; background:#f1f5f9; border-radius:4px;}
+  .rb .bar i{position:absolute; top:0; height:100%; border-radius:4px; transition:all .6s cubic-bezier(.2,.8,.2,1);}
+  .rb .bar .z{position:absolute; top:-2px; bottom:-2px; width:1px; background:var(--ink-2);}
+  .rb .tm.out .bar i{background:var(--off) !important;}
+  #rs-note{min-height:60px;}
+
+  /* ---------- 07 · Matriz ---------- */
+  .mtx{position:relative; display:grid; grid-template-columns:28px 1fr 1fr; grid-template-rows:1fr 1fr 26px; gap:6px; height:360px;}
+  .mtx .q{border-radius:12px; padding:9px 10px; position:relative; display:flex; flex-direction:column; gap:6px; min-width:0;}
+  .mtx .q h4{font-size:.72rem; text-transform:uppercase; letter-spacing:.08em; margin:0; color:var(--ink-2); font-family:var(--sans, inherit);}
+  .mtx .q.good{background:#eef2f9;} .mtx .q.trade{background:#fdf0f2;} .mtx .q.bad{background:#f1f5f9;} .mtx .q.none{background:#fff; border:1px dashed var(--neutral);}
+  .mtx .q .tok{display:flex; flex-wrap:wrap; gap:6px;}
+  .mtx .q button{border:0; border-radius:999px; padding:6px 12px; font-size:.8rem; cursor:pointer; color:#fff; font-weight:700; box-shadow:var(--shadow);}
+  .mtx .q button.y{background:var(--navy);} .mtx .q button.n{background:#64748b;}
+  .mtx .q button[aria-pressed="true"]{outline:3px solid var(--red); outline-offset:2px;}
+  .mtx .q small{font-size:.72rem; color:var(--muted); line-height:1.35;}
+  .mtx .ax{font-size:.68rem; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; font-weight:700; display:flex; align-items:center; justify-content:center; text-align:center;}
+  .mtx .ax.v{writing-mode:vertical-rl; transform:rotate(180deg);}
+  #mx-panel{min-height:120px;}
+  @media (max-width:600px){ .mtx{height:440px; grid-template-columns:22px 1fr 1fr;} .mtx .q{padding:7px;} .mtx .q button{padding:5px 9px; font-size:.72rem;} }
+
+  /* ---------- 08 · Perfis ---------- */
+  .pbars{display:grid; gap:7px;}
+  .pbars .row{display:grid; grid-template-columns:108px 1fr 58px; gap:8px; align-items:center; font-size:.8rem; color:var(--ink-2);}
+  .pbars .row b{font-variant-numeric:tabular-nums; color:var(--ink); text-align:right;}
+  .pbars .row .tr{height:18px; background:#f1f5f9; border-radius:5px; overflow:hidden;}
+  .pbars .row .tr i{display:block; height:100%; border-radius:5px; background:color-mix(in srgb, var(--navy) 45%, white); transition:width .7s cubic-bezier(.2,.8,.2,1), background .3s;}
+  .pbars .row.top .tr i{background:var(--red);}
+  .pbars .row.top span{color:var(--ink); font-weight:700;}
+  .pbars .row .h2{font-size:.62rem; font-weight:700; color:var(--navy); border:1px solid var(--navy); border-radius:999px; padding:0 5px; margin-left:4px;}
+  #pf-panel{min-height:110px; margin-top:12px;}
+
+  /* ---------- 09 · Inesperado ---------- */
+  .duo{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:8px;}
+  .flip{border:2px solid var(--c); border-radius:14px; background:var(--card); padding:14px; cursor:pointer; text-align:left; box-shadow:var(--shadow); min-height:230px; display:flex; flex-direction:column; gap:6px; color:var(--ink-2); font-size:.86rem; line-height:1.45;}
+  .flip h3{color:var(--c); font-size:1.02rem; margin:0;}
+  .flip .bigp{font-family:var(--serif); font-weight:900; font-size:2rem; color:var(--c); line-height:1;}
+  .flip .back{display:none;}
+  .flip[aria-pressed="true"] .front{display:none;} .flip[aria-pressed="true"] .back{display:block;}
+  .flip .hint{font-size:.72rem; color:var(--muted); margin-top:auto;}
+  @media (max-width:600px){ .duo{grid-template-columns:1fr;} .flip{min-height:0;} }
+
+  /* ---------- 10 e 11 · Prática, limites e créditos ---------- */
+  .cards2{display:grid; grid-template-columns:1fr; gap:12px; margin-top:12px;}
+  @media (min-width:760px){ .cards2{grid-template-columns:repeat(2, 1fr);} }
+  .pcard{background:var(--card); border-radius:12px; padding:13px 16px; box-shadow:var(--shadow); border-top:5px solid var(--pc, var(--ink));}
+  .pcard h3{font-size:.98rem; margin-bottom:5px; color:var(--ink);}
+  .pcard p{margin:0; font-size:.84rem; line-height:1.5; color:var(--ink-2);}
+  .pcard em{font-style:normal; font-size:.72rem; color:var(--muted);}
+  .end{display:grid; grid-template-columns:1fr; gap:20px; margin-top:8px;}
+  @media (min-width:920px){ .end{grid-template-columns:1.1fr .9fr; gap:36px;} }
+  .end h3{font-size:1.02rem; margin-bottom:4px;}
+  .limits{display:grid; gap:6px; margin:6px 0 0; padding:0; list-style:none;}
+  .limits li{padding:7px 11px; background:var(--card); border:1px solid var(--border); border-radius:10px; font-size:.8rem; color:var(--ink-2);}
+  .limits li b{color:var(--ink);}
+  .limits li em{font-style:normal; font-size:.7rem; color:var(--muted); white-space:nowrap;}
+  .cite{font-size:.78rem; color:var(--muted); background:var(--card); border:1px solid var(--border); border-radius:12px; padding:11px 13px; line-height:1.5; margin-top:6px;}
+  .cite b{color:var(--ink);}
+</style>
+<script data-goatcounter="https://ppga-interativo.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../"><span class="sq">PPGA</span><span>PPGA<br>Interativo</span></a>
+  <div class="counter">
+    <a class="lang" href="../../en/dissertacoes/2017-fraga-gamificacao-produtividade-software/" hreflang="en" lang="en" title="Read in English"><img class="lang-flag" src="../../assets/bandeira-gb.svg" width="24" height="12" alt="">EN</a>
+    <span id="count">01 / 11</span>
+    <button class="nav-btn" id="prev" aria-label="Tela anterior">↑</button>
+    <button class="nav-btn" id="next" aria-label="Próxima tela">↓</button>
+  </div>
+</header>
+<div class="progress" id="progress"></div>
+<nav class="dots" id="dots" aria-label="Navegação entre telas"></nav>
+
+<main>
+
+<!-- 01 · CAPA -->
+<section class="slide" id="capa" data-label="Início">
+  <div class="inner grid2 wide-right">
+    <div>
+      <div class="kicker rv">Dissertação de mestrado · PPGA Mackenzie · 2017</div>
+      <h1 class="rv" style="--d:.1s">Pontos, níveis e ranking fazem programadores produzirem mais?</h1>
+      <p class="sub rv" style="--d:.2s">Uma empresa de software de Foz do Iguaçu (PR) transformou o trabalho de seis times num jogo, com pontos, níveis, moedas e classificação, e mediu a produção antes e depois, por 149 dias. Em <strong>4 dos 5 times analisados</strong>, o autor viu a produtividade subir; em dois deles, a qualidade do código piorou um pouco. Explicada em 11 telas.</p>
+      <div class="meta rv" style="--d:.3s">
+        <span><b>Autor:</b> Rodrigo Pereira Fraga</span>
+        <span><b>Orientador:</b> Prof. Dr. Gilberto Perez</span>
+        <span><b>Programa:</b> Pós-Graduação em Administração de Empresas · Universidade Presbiteriana Mackenzie</span>
+      </div>
+      <div class="ctas rv" style="--d:.4s">
+        <a class="btn" href="#pecas">Começar →</a>
+        <a class="btn ghost" href="#veredito">Ir direto ao resultado</a>
+      </div>
+    </div>
+    <div class="rv" style="--d:.3s">
+      <div class="fit-wrap"><div class="scene draggable" id="hero-scene" data-fit="520x330" role="img" aria-label="Uma escada de quatro blocos, os níveis do jogo: cada degrau tem o dobro de pontos do anterior, de 500 a 4.000"></div></div>
+      <p class="cap-legend">Os níveis do jogo usado no experimento: a altura de cada bloco é proporcional aos pontos exigidos (Apêndice A).</p>
+      <div class="ods-wrap rv" style="--d:.45s">
+        <span class="ods-h">ODS da ONU mais próximos</span>
+        <ul class="ods">
+          <li class="ods-8"><a href="https://brasil.un.org/pt-br/sdgs/8" target="_blank" rel="noopener" title="ODS 8 · Trabalho decente e crescimento econômico: Testa, numa empresa de software, se pontos, níveis e prêmios no trabalho aumentam a produtividade; em 4 de 5 times ela subiu, às vezes com perda de qualidade."><b>8</b>Trabalho decente e crescimento econômico</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 · AS PEÇAS DO JOGO -->
+<section class="slide" id="pecas" data-label="As peças do jogo">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">02</span> O que é gamificação · seções 1, 2.1 e Apêndice A</div>
+      <h2 class="rv" style="--d:.1s">Gamificar é levar peças de jogo para o trabalho, não parar para jogar</h2>
+      <p class="lede rv" style="--d:.15s">Jogos prendem a atenção por horas: em 2011, 668 milhões de pessoas de 12 a 30 anos jogavam, em média, 3 bilhões de horas por semana (dado citado na dissertação). A ideia da <b>gamificação</b> é usar regras, desafios, pontos e recompensas fora dos jogos, para mudar comportamentos. O experimento usou cinco peças. Toque em cada uma.</p>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <div class="pieces" id="pc" role="group" aria-label="Peças do jogo"></div>
+      <div class="panel" id="pc-panel" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 · GANHA OU PERDE -->
+<section class="slide" id="regras" data-label="Ganha ou perde?">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">03</span> Você no lugar deles · Apêndice A</div>
+      <h2 class="rv" style="--d:.1s">As regras davam pontos por entregar e estudar, e tiravam por defeito, falta e atraso</h2>
+      <p class="lede rv" style="--d:.15s">Cada pessoa pontuava, e os pontos do time eram divididos igualmente entre os três membros. Adivinhe: cada atitude abaixo <b>ganha</b> ou <b>perde</b> pontos?</p>
+      <p class="score rv" style="--d:.2s" id="rg-score" aria-live="polite"></p>
+      <p class="note rv" style="--d:.22s">O roteiro do jogo (Apêndice A) diz se cada atitude ganha ou perde, mas não quantos pontos vale.</p>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <div class="rules" id="rg"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 04 · COMO MEDIR -->
+<section class="slide" id="medir" data-label="Como medir">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">04</span> Produtividade parcial · seções 2.2.3, 3.5 e 3.8</div>
+      <h2 class="rv" style="--d:.1s">Produzir mais só valia se o código continuasse bom</h2>
+      <p class="lede rv" style="--d:.15s">A produtividade de um time de software foi medida por dois lados: <b>velocidade</b> (quanto o time constrói) e <b>qualidade</b> (quanto o código fica limpo). Três medidas, duas automáticas, pelo programa SonarQube. Toque em cada uma.</p>
+      <div class="rulebox rv" style="--d:.2s">
+        <div><b>Não conta:</b> rápido, mas com muita dívida técnica.</div>
+        <div><b>Não conta:</b> limpo, mas lento.</div>
+      </div>
+      <p class="note rv" style="--d:.22s">Regra combinada pelo autor antes de olhar os resultados (seção 3.8).</p>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <div class="meters" id="md" role="group" aria-label="Medidas"></div>
+      <div class="panel" id="md-panel" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 · O EXPERIMENTO -->
+<section class="slide" id="experimento" data-label="O experimento">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">05</span> Como a pesquisa olhou · seções 1.1, 3.4 e 4.1</div>
+      <h2 class="rv" style="--d:.1s">Seis times foram observados antes e depois de o jogo começar</h2>
+      <p class="lede rv" style="--d:.15s">A empresa tinha 30 funcionários. Seis times de três engenheiros de software, com dois gerentes de projeto, um para cada três times. Não houve grupo sem jogo para comparar: cada time foi comparado consigo mesmo, antes e depois. Toque no nome de um time.</p>
+      <div class="bignums rv" style="--d:.2s">
+        <div><div class="big">149</div><small>dias de experimento, no 1º semestre de 2017</small></div>
+        <div><div class="big">530</div><small>registros diários de produção e qualidade</small></div>
+        <div><div class="big">18</div><small>pessoas responderam ao questionário de perfil</small></div>
+      </div>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <div class="tl" id="tl"></div>
+      <div class="panel" id="tl-panel" aria-live="polite"></div>
+      <p class="note">Dias de observação da Tabela 1, alinhados no momento em que o jogo começou para cada time; os times não começaram no mesmo dia.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 06 · RESULTADOS POR TIME -->
+<section class="slide" id="resultados" data-label="Time a time">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">06</span> O que encontrou · Tabela 1</div>
+      <h2 class="rv" style="--d:.1s">Depois do jogo, quase todos os times entregaram mais funcionalidades por dia</h2>
+      <p class="lede rv" style="--d:.15s">Compare o antes (<span class="pre-t">azul</span>) e o depois (<span class="pos-t">vermelho</span>). Como os períodos tiveram tamanhos diferentes, a régua “por dia” ajuda a comparar de forma justa. Na dívida técnica, a barra maior é a pior.</p>
+      <div class="panel rv" style="--d:.2s" id="rs-note" aria-live="polite"></div>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <div class="ctrls">
+        <div class="seg" id="rs-m" role="group" aria-label="Medida"></div>
+        <div class="seg" id="rs-u" role="group" aria-label="Régua"></div>
+      </div>
+      <div class="rb" id="rs"></div>
+      <p class="note">Tabela 1: valores acumulados em cada fase, na unidade de cada medida (a dissertação não informa a unidade da dívida técnica). “Por dia” é conta nossa: total ÷ dias de observação.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 07 · VEREDITO -->
+<section class="slide" id="veredito" data-label="O veredito">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">07</span> A descoberta · Quadro 9 e seção 4.2</div>
+      <h2 class="rv" style="--d:.1s">A produtividade subiu em 4 dos 5 times, e dois deles perderam um pouco de qualidade</h2>
+      <p class="lede rv" style="--d:.15s">Para o autor, o jogo aumentou a produtividade nos times Do It, Hard Coders, SetFocus e UpCode, mas não no eXtreme Ninjas. Nos dois primeiros, a velocidade subiu e a dívida técnica também; ele considerou a troca aceitável, comum quando se mede produtividade por vários lados. Toque num time para ver o motivo.</p>
+      <div class="panel rv" style="--d:.2s" id="mx-panel" aria-live="polite"></div>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <div class="mtx" id="mx"></div>
+      <p class="note">Posição de cada time segundo a leitura do autor (seção 4.2), não uma medida exata. O Kamikaze Champions ficou fora: perdeu um membro, que pediu demissão.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 08 · PERFIS -->
+<section class="slide" id="perfis" data-label="Quem joga">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">08</span> Segunda hipótese · seção 2.1.4 e Tabela 2</div>
+      <h2 class="rv" style="--d:.1s">Em três dos quatro times que melhoraram, o perfil mais forte era de quem gosta de desafio ou de prêmio</h2>
+      <p class="lede rv" style="--d:.15s">Um questionário classificou cada pessoa em seis tipos de “jogador” (modelo de Marczewski). O autor esperava que <b>Realizadores</b> (movidos a desafio) e <b>Jogadores</b> (movidos a recompensa) respondessem melhor ao jogo. Escolha um time; o tipo de nota mais alta fica em vermelho.</p>
+      <div class="chips rv" style="--d:.2s" id="pf-ch" role="group" aria-label="Times"></div>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <div class="pbars" id="pf"></div>
+      <div class="panel" id="pf-panel" aria-live="polite"></div>
+      <p class="note">Tabela 2: média de adesão a cada tipo no time (escala de 7 pontos convertida em porcentagem pelo autor). A marca “H2” aponta os dois tipos da hipótese.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 09 · O INESPERADO -->
+<section class="slide" id="inesperado" data-label="O inesperado">
+  <div class="inner">
+    <div class="kicker rv"><span class="n">09</span> O inesperado · seção 4.2</div>
+    <h2 class="rv" style="--d:.1s">O perfil não explicou tudo: o time que menos ligava para prêmios acelerou, e um time de Realizadores não</h2>
+    <div class="duo">
+      <button class="flip rv" style="--d:.15s; --c:var(--navy)" aria-pressed="false">
+        <h3>Hard Coders</h3>
+        <span class="front"><span class="bigp">100%</span><br>de adesão ao tipo <b>Filantropo</b>: os três membros e quem gerenciava o projeto disseram trabalhar por propósito, sem esperar recompensa.</span>
+        <span class="back">Mesmo assim, foi o time em que o autor viu “alto aumento na velocidade”: 177 pontos de função em 103 dias antes do jogo e 204,7 em 46 dias depois. A dívida técnica quase dobrou (88 para 171). Primeira hipótese confirmada; segunda, não.</span>
+        <span class="hint">Toque para ver o que aconteceu</span>
+      </button>
+      <button class="flip rv" style="--d:.2s; --c:var(--red)" aria-pressed="false">
+        <h3>eXtreme Ninjas</h3>
+        <span class="front"><span class="bigp">92,86%</span><br>de adesão ao tipo <b>Realizador</b>, o perfil competitivo que o autor apostava que renderia mais com o jogo.</span>
+        <span class="back">A produção de pontos de função, que já vinha caindo, seguiu igual e só cresceu no fim, e a dívida técnica teve pequenos picos. O autor sugere que este time, o 2º mais experiente (41 meses na empresa, em média), talvez já estivesse no seu limite de velocidade.</span>
+        <span class="hint">Toque para ver o que aconteceu</span>
+      </button>
+    </div>
+    <p class="note rv" style="--d:.25s">Observação nossa, a partir da Tabela 2: os perfis dos times ficaram próximos. Em todos, a nota de Realizador foi de 75,00% a 92,86% e a de Jogador, de 75,00% a 90,18%; o tipo “mais forte” às vezes venceu por um ou dois pontos.</p>
+  </div>
+</section>
+
+<!-- 10 · NA PRÁTICA -->
+<section class="slide" id="pratica" data-label="Na prática">
+  <div class="inner">
+    <div class="kicker rv"><span class="n">10</span> E daí? · capítulo 5</div>
+    <h2 class="rv" style="--d:.1s">Um jogo pensado para a produtividade pode ajudar, desde que meça também a qualidade</h2>
+    <div class="cards2">
+      <div class="pcard rv" style="--d:.15s; --pc:var(--navy)"><h3>Para quem gerencia times</h3><p>Para o autor, um jogo desenhado para estimular a produtividade, aplicado ao processo de trabalho, pode trazer ganhos importantes. As peças essenciais foram progresso, níveis, moedas, pontos e classificação. <em>(autor)</em></p></div>
+      <div class="pcard rv" style="--d:.2s; --pc:var(--red)"><h3>Conhecer quem vai jogar</h3><p>O perfil das pessoas pesa no resultado. Mapear os tipos de jogador antes de desenhar o jogo, com um questionário como o usado aqui, ajuda a ajustar as regras ao time. <em>(autor)</em></p></div>
+      <div class="pcard rv" style="--d:.25s; --pc:#334155"><h3>Pôr a qualidade no placar</h3><p>Em dois times, a velocidade subiu junto com a dívida técnica. Se o jogo premia entregar e só pune defeitos achados depois, vale acompanhar a qualidade de perto desde o início. <em>(leitura nossa, a partir da seção 4.2)</em></p></div>
+      <div class="pcard rv" style="--d:.3s; --pc:#64748b"><h3>Para quem pesquisa</h3><p>Antes, a gamificação era estudada sobretudo em escolas e dentro de aplicativos. Este é um experimento dentro de uma empresa em operação. O autor sugere testar em vendas e marketing, medir também custo, flexibilidade e confiabilidade, e estudar melhor o que motiva cada perfil. <em>(autor)</em></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 · LIMITES E CRÉDITOS -->
+<section class="slide" id="creditos" data-label="Limites e créditos">
+  <div class="inner">
+    <div class="kicker rv"><span class="n">11</span> Limites e créditos</div>
+    <h2 class="rv" style="--d:.1s">O que esta pesquisa não diz</h2>
+    <div class="end">
+      <div class="rv" style="--d:.15s">
+        <ul class="limits">
+          <li><b>Sem grupo de comparação.</b> Todos os times receberam o jogo. Mudanças no tempo, como mais experiência ou outra fase do projeto, podem explicar parte da diferença entre antes e depois. <em>· seção 3.4</em></li>
+          <li><b>Leitura de gráficos, sem teste estatístico.</b> O “aumento significativo” é o julgamento do autor sobre as séries e os totais, não o resultado de um teste. <em>· seção 3.8</em></li>
+          <li><b>Uma empresa, cinco times.</b> 18 pessoas numa empresa de software; os resultados não valem automaticamente para outras empresas ou áreas. <em>· seção 1.1</em></li>
+          <li><b>Só parte da produtividade.</b> Velocidade e qualidade; custo, flexibilidade e confiabilidade ficaram de fora. Os pontos de função, contados à mão, nem sempre saíram no prazo previsto, e os times não começaram juntos. <em>· seção 4.1 e cap. 5</em></li>
+          <li><b>Jogo ou dinheiro?</b> As moedas do jogo podiam ser trocadas por dinheiro. O estudo não separa o efeito das peças de jogo do efeito do prêmio em dinheiro. <em>· observação nossa</em></li>
+        </ul>
+      </div>
+      <div class="rv" style="--d:.2s">
+        <h3>Créditos</h3>
+        <div class="cite">
+          <b>Como citar</b><br>
+          FRAGA, Rodrigo Pereira. <em>O uso da gamificação para o aumento da produtividade: um experimento em uma empresa de desenvolvimento de software.</em> Dissertação (Mestrado em Administração de Empresas), Universidade Presbiteriana Mackenzie, São Paulo, 2017. Orientador: Prof. Dr. Gilberto Perez.
+        </div>
+        <p style="margin-top:8px; font-size:.78rem">Quase-experimento de série temporal, com medições diárias antes e depois da intervenção (Robson e McCartan, 2016); velocidade e qualidade como produtividade parcial (Slack et al., 2013); tipos de usuário de Marczewski (2015), com questionário adaptado de Tondello et al. (2016). A empresa não é nomeada na dissertação. Esta versão simplifica o trabalho para o público em geral.</p>
+        <div class="ctas" style="margin-top:10px">
+          <a class="btn" id="full-text" href="#" target="_blank" rel="noopener" style="display:none">Ler a dissertação completa</a>
+          <a class="btn ghost" href="#capa">↑ Voltar ao início</a>
+          <a class="btn ghost" href="../../">Outras pesquisas</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script src="../../assets/motor.js"></script>
+<script>
+(function(){
+  "use strict";
+  var M = Motor, reduce = M.reduce, $ = M.$, each = M.each, fmt = M.fmt;
+  var box = M.box, makeStage = M.makeStage, flatLabel = M.flatLabel, rotatable = M.rotatable;
+  var EN = M.lang === 'en';
+  function L(p, e){ return EN ? e : p; }
+  function pressGroup(el, btn){ each(el.children, function(x){ x.setAttribute('aria-pressed', x === btn); }); }
+
+  /* ================= DADOS DA DISSERTAÇÃO ================= */
+  // Tabela 1: dias, linhas de código (sl), pontos de função (pf), dívida técnica (dt), antes (a) e depois (b)
+  // Tabela 2: experiência média (ex, meses) e adesão aos seis tipos (p: Filantropo, Socializador, Espírito Livre, Realizador, Disruptor, Jogador)
+  // Quadro 9: h1, h2 (1 confirmada, 0 não, null não verificável)
+  var T = [
+    {n:'Do It',              a:{d:23,  sl:148,  pf:41,    dt:3},   b:{d:38, sl:410,  pf:226.7, dt:19},  ex:38, p:[78, 66.07, 71.43, 75.00, 44.64, 90.18], h1:1, h2:1},
+    {n:'eXtreme Ninjas',     a:{d:23,  sl:1079, pf:161,   dt:-34}, b:{d:45, sl:1616, pf:180,   dt:184}, ex:41, p:[83.93, 89.29, 83.93, 92.86, 43.75, 80.36], h1:0, h2:0},
+    {n:'Hard Coders',        a:{d:103, sl:506,  pf:177,   dt:88},  b:{d:46, sl:1660, pf:204.7, dt:171}, ex:24, p:[100, 79.46, 87.50, 91.07, 57.14, 84.82], h1:1, h2:0},
+    {n:'Kamikaze Champions', a:{d:103, sl:794,  pf:46,    dt:20},  b:{d:46, sl:212,  pf:163.8, dt:36},  ex:29, p:[90.18, 85.71, 84.82, 88.39, 49.11, 89.29], h1:null, h2:null, out:1},
+    {n:'SetFocus',           a:{d:97,  sl:2061, pf:215.5, dt:131}, b:{d:46, sl:1534, pf:149,   dt:66},  ex:45, p:[87.50, 82.14, 87.50, 91.07, 49.11, 75.00], h1:1, h2:1},
+    {n:'UpCode',             a:{d:43,  sl:2118, pf:30,    dt:95},  b:{d:45, sl:814,  pf:160,   dt:42},  ex:29, p:[91.96, 84.82, 89.29, 91.96, 54.46, 87.50], h1:1, h2:1}
+  ];
+  var TYPES = [L('Filantropo', 'Philanthropist'), L('Socializador', 'Socialiser'), L('Espírito Livre', 'Free Spirit'), L('Realizador', 'Achiever'), L('Disruptor', 'Disruptor'), L('Jogador', 'Player')];
+  var LEVELS = [500, 1000, 2000, 4000]; // Apêndice A: níveis dobram a partir de 500
+
+  /* ================= 01 · CAPA ================= */
+  (function(){
+    var sc = $('hero-scene'), st = makeStage(sc, 480, 240, {ay:'60%'});
+    var W = 82, G = 14, x0 = (480 - (4 * W + 3 * G)) / 2, steps = [];
+    LEVELS.forEach(function(v, i){
+      var b = box({w:W, d:110, x:x0 + i * (W + G), y:70, h:v / 4000 * 170, c:i === 3 ? 'var(--red)' : 'var(--navy)', label:L(['500','1.000','2.000','4.000'][i], ['500','1,000','2,000','4,000'][i]) + ' pts', top:L('Nível ', 'Level ') + (i + 1)});
+      st.appendChild(b); steps.push(b);
+    });
+    flatLabel(st, L('cada nível pede o dobro de pontos', 'each level needs twice the points'), x0, 196, 4 * W + 3 * G, 'text-align:center; color:var(--muted); font-size:14px');
+    rotatable(sc, st, -18, 8);
+    if (reduce) return;
+    M.onTick(function(t){ if (t < 0) return; var k = Math.floor(t * .8) % 4; steps.forEach(function(b, i){ b.classList.toggle('active', i === k); }); });
+  })();
+
+  /* ================= 02 · PEÇAS ================= */
+  (function(){
+    var IC = {
+      pts:'<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>',
+      lvl:'<path d="M4 20h4v-4h4v-4h4V8h4"/><path d="M4 20h16"/>',
+      coin:'<ellipse cx="12" cy="8" rx="7" ry="3"/><path d="M5 8v8c0 1.7 3.1 3 7 3s7-1.3 7-3V8"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/>',
+      rank:'<path d="M8 21V11h8v10"/><path d="M2 21v-6h6M16 21v-8h6v8"/><path d="M12 3l1.2 2.5 2.8.4-2 1.9.5 2.7L12 9.2 9.5 10.5l.5-2.7-2-1.9 2.8-.4z"/>',
+      prog:'<rect x="3" y="9" width="18" height="6" rx="3"/><path d="M6 12h7"/>'
+    };
+    var P = [
+      {k:'pts', t:L('Pontos', 'Points'), h:L('<h3>Pontos</h3><p>Ganhos durante o trabalho de cada um. Somados, formam a pontuação do time, que é dividida igualmente entre os membros. As regras de ganhar e perder estão na próxima tela.</p>', '<h3>Points</h3><p>Earned during each person\'s work. Added up, they make the team\'s score, which is split equally among its members. The rules for winning and losing them are on the next screen.</p>')},
+      {k:'lvl', t:L('Níveis', 'Levels'), h:L('<h3>Níveis</h3><p>Mostram o progresso de cada pessoa no jogo. Cada nível pede o dobro de pontos do anterior.</p><div class="lv"><span style="height:12.5%">1</span><span style="height:25%">2</span><span style="height:50%">3</span><span style="height:100%">4</span></div><p style="font-size:.76rem; color:var(--muted); margin-top:4px">500 · 1.000 · 2.000 · 4.000 pontos</p>', '<h3>Levels</h3><p>They show each person\'s progress in the game. Each level needs twice the points of the one before.</p><div class="lv"><span style="height:12.5%">1</span><span style="height:25%">2</span><span style="height:50%">3</span><span style="height:100%">4</span></div><p style="font-size:.76rem; color:var(--muted); margin-top:4px">500 · 1,000 · 2,000 · 4,000 points</p>')},
+      {k:'coin', t:L('Moeda', 'Coins'), h:L('<h3>Moeda</h3><p>Uma economia virtual, com “golds” ganhos a cada mudança de nível, a cada curso feito, a cada treinamento dado e a cada artigo científico publicado. <b>Cada moeda podia ser trocada por dinheiro.</b></p>', '<h3>Coins</h3><p>A virtual economy, with “golds” earned at each level-up, each course taken, each training session given and each scientific paper published. <b>Each coin could be exchanged for money.</b></p>')},
+      {k:'rank', t:L('Classificação', 'Leaderboard'), h:L('<h3>Classificação</h3><p>Um ranking geral entre as pessoas e também entre os times. Quem tem mais pontos fica mais acima.</p>', '<h3>Leaderboard</h3><p>An overall ranking of people and also of teams. Whoever has more points sits higher.</p>')},
+      {k:'prog', t:L('Progresso', 'Progress'), h:L('<h3>Progresso</h3><p>Uma barra visual que mostra, o tempo todo, quanto cada um avançou. Para o autor, todo tipo de jogador precisa de alguma medida de progresso ou retorno.</p>', '<h3>Progress</h3><p>A visual bar that shows, all the time, how far each person has come. For the author, every type of player needs some measure of progress or feedback.</p>')}
+    ];
+    var g = $('pc');
+    g.innerHTML = P.map(function(p, i){ return '<button data-i="' + i + '" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true">' + IC[p.k] + '</svg><span>' + p.t + '</span></button>'; }).join('');
+    function pick(i){ pressGroup(g, g.children[i]); $('pc-panel').innerHTML = P[i].h; }
+    each(g.children, function(b){ b.addEventListener('click', function(){ pick(+b.dataset.i); }); });
+    pick(0);
+  })();
+
+  /* ================= 03 · GANHA OU PERDE ================= */
+  (function(){
+    // Apêndice A, tabela de pontos (u: 1 ganha, 0 perde)
+    var R = [
+      {t:L('Entregar pontos de função numa etapa (sprint) já homologada', 'Delivering function points in a signed-off stage (sprint)'), u:1},
+      {t:L('Defeito no software achado na garantia', 'A software defect found under warranty'), u:0},
+      {t:L('Concluir uma atividade planejada', 'Finishing a planned task'), u:1},
+      {t:L('Fazer um controle de qualidade', 'Running a quality check'), u:1},
+      {t:L('Faltar sem justificativa válida', 'Missing work without a valid excuse'), u:0},
+      {t:L('Não cumprir o horário fixo da empresa', 'Not keeping the company\'s core hours'), u:0},
+      {t:L('Fazer um curso das tecnologias usadas', 'Taking a course on the technologies in use'), u:1},
+      {t:L('Dar um curso para os colegas', 'Teaching a course to colleagues'), u:1},
+      {t:L('Publicar um artigo científico da área', 'Publishing a scientific paper in the field'), u:1}
+    ];
+    var g = $('rg'), right = 0, done = 0;
+    g.innerHTML = R.map(function(r, i){ return '<div class="rule" data-i="' + i + '"><span>' + r.t + '</span><span class="bt"><button data-v="1">' + L('Ganha', 'Win') + '</button><button data-v="0">' + L('Perde', 'Lose') + '</button></span></div>'; }).join('');
+    function score(){ $('rg-score').innerHTML = done ? L('Você acertou <b>' + right + '</b> de ' + done + (done === R.length ? '. Seis regras davam pontos e três tiravam.' : '.'), 'You got <b>' + right + '</b> of ' + done + ' right' + (done === R.length ? '. Six rules gave points and three took them away.' : '.')) : L('Responda as nove.', 'Answer all nine.'); }
+    each(g.children, function(row){
+      each(row.querySelectorAll('button'), function(b){ b.addEventListener('click', function(){
+        if (row.classList.contains('done')) return;
+        var r = R[+row.dataset.i], v = +b.dataset.v;
+        row.classList.add('done', r.u ? 'up' : 'down'); done++; if (v === r.u) right++;
+        each(row.querySelectorAll('button'), function(x){ if (+x.dataset.v === r.u) x.classList.add('ok'); else if (x === b) x.classList.add('no'); });
+        score();
+      }); });
+    });
+    score();
+  })();
+
+  /* ================= 04 · COMO MEDIR ================= */
+  (function(){
+    var D = [
+      {s:L('Velocidade', 'Speed'), c:'var(--navy)', t:L('Pontos de função', 'Function points'), h:L('<h3>Pontos de função: o tamanho do que o software faz</h3><p>Mede as funcionalidades que o usuário percebe, não o tamanho do código. Foi contado à mão, a cada ciclo de cerca de dez dias. Quanto mais pontos em menos tempo, maior a velocidade.</p>', '<h3>Function points: the size of what the software does</h3><p>It measures the features a user notices, not the size of the code. It was counted by hand, in cycles of about ten days. The more points in less time, the higher the speed.</p>')},
+      {s:L('Velocidade', 'Speed'), c:'var(--navy)', t:L('Linhas de código', 'Lines of code'), h:L('<h3>Linhas de código: quanto texto de programa mudou</h3><p>O SonarQube contou, todo dia, as linhas acrescentadas ou removidas. Muitas linhas nem sempre viram funcionalidades: um time pode escrever muito e entregar pouco.</p>', '<h3>Lines of code: how much program text changed</h3><p>SonarQube counted, every day, the lines added or removed. Many lines do not always become features: a team can write a lot and deliver little.</p>')},
+      {s:L('Qualidade', 'Quality'), c:'var(--red)', t:L('Dívida técnica', 'Technical debt'), h:L('<h3>Dívida técnica: os atalhos que cobram juros depois</h3><p>Como uma dívida com juros: cada atalho no código hoje vira trabalho extra amanhã. O SonarQube a mediu todo dia. <b>Quando ela sobe, a qualidade piora</b>; quando cai, melhora.</p>', '<h3>Technical debt: shortcuts that charge interest later</h3><p>Like a debt with interest: every shortcut in the code today becomes extra work tomorrow. SonarQube measured it every day. <b>When it rises, quality gets worse</b>; when it falls, quality improves.</p>')}
+    ];
+    var g = $('md');
+    g.innerHTML = D.map(function(d, i){ return '<button data-i="' + i + '" aria-pressed="false"><small style="color:' + d.c + '">' + d.s + '</small><b>' + d.t + '</b></button>'; }).join('');
+    function pick(i){ pressGroup(g, g.children[i]); $('md-panel').innerHTML = D[i].h; }
+    each(g.children, function(b){ b.addEventListener('click', function(){ pick(+b.dataset.i); }); });
+    pick(2);
+  })();
+
+  /* ================= 05 · LINHA DO TEMPO ================= */
+  (function(){
+    var MX = 103, h = '<span></span><div class="hd"><span>' + L('← antes do jogo', '← before the game') + '</span><span>' + L('depois →', 'after →') + '</span></div>';
+    T.forEach(function(t, i){
+      h += '<button class="nm' + (t.out ? ' out' : '') + '" data-i="' + i + '" aria-pressed="false">' + t.n + '</button>' +
+        '<div class="tr' + (t.out ? ' out' : '') + '"><i class="a" style="width:0" data-w="' + (t.a.d / MX * 50) + '">' + t.a.d + '</i><i class="b" style="width:0" data-w="' + (t.b.d / MX * 50) + '">' + t.b.d + '</i><span class="mid"></span></div>';
+    });
+    var g = $('tl'); g.innerHTML = h;
+    var btns = g.querySelectorAll('.nm');
+    function pick(i){
+      var t = T[i];
+      each(btns, function(b){ b.setAttribute('aria-pressed', +b.dataset.i === i); });
+      $('tl-panel').innerHTML = '<div class="tag">' + t.n + '</div><p>' + L(t.a.d + ' dias antes do jogo e ' + t.b.d + ' depois, ' + (t.a.d + t.b.d) + ' no total. Experiência média na empresa: ' + t.ex + ' meses.', t.a.d + ' days before the game and ' + t.b.d + ' after, ' + (t.a.d + t.b.d) + ' in total. Average time at the company: ' + t.ex + ' months.') + '</p>' +
+        (t.out ? '<p>' + L('Perdeu um membro antes do jogo começar (a pessoa pediu demissão). Os dados foram coletados até o fim, mas o autor tirou o time da análise.', 'It lost a member before the game began (they resigned). Data were collected to the end, but the author removed the team from the analysis.') + '</p>' : '') +
+        (t.n === 'Hard Coders' ? '<p>' + L('O único time que cuidava da manutenção de mais de um produto ao mesmo tempo.', 'The only team maintaining more than one product at a time.') + '</p>' : '');
+    }
+    each(btns, function(b){ b.addEventListener('click', function(){ pick(+b.dataset.i); }); });
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ each(g.querySelectorAll('.tr i'), function(x){ x.style.width = x.dataset.w + '%'; }); }); });
+    pick(0);
+  })();
+
+  /* ================= 06 · RESULTADOS ================= */
+  (function(){
+    var m = 'pf', u = 'd';
+    var MS = {pf:L('Pontos de função', 'Function points'), sl:L('Linhas de código', 'Lines of code'), dt:L('Dívida técnica', 'Technical debt')};
+    var US = {t:L('Total', 'Total'), d:L('Por dia', 'Per day')};
+    var NOTE = {
+      pf:L('<p><b>Pontos de função por dia</b> subiram em quatro dos cinco times analisados; no eXtreme Ninjas caíram (de 7,0 para 4,0 por dia, conta nossa). No total, o SetFocus produziu menos depois (149 contra 215,5), mas em 46 dias, não em 97.</p>', '<p><b>Function points per day</b> rose in four of the five teams analysed; in eXtreme Ninjas they fell (from 7.0 to 4.0 a day, our calculation). In total, SetFocus produced fewer afterwards (149 against 215.5), but in 46 days, not 97.</p>'),
+      sl:L('<p><b>Linhas de código</b> sobem e descem. No SetFocus e no UpCode, o autor lê a queda de linhas com mais pontos de função como um time que passou a escrever menos e entregar mais: antes, eram eficientes mas não eficazes.</p>', '<p><b>Lines of code</b> go up and down. In SetFocus and UpCode, the author reads fewer lines with more function points as a team that began writing less and delivering more: before, they were efficient but not effective.</p>'),
+      dt:L('<p><b>Dívida técnica</b>: barra maior é pior. Ela subiu no Do It, no eXtreme Ninjas e no Hard Coders e caiu no UpCode e no SetFocus no total. Por dia, a do SetFocus ficou quase igual (1,35 e 1,43, conta nossa); a melhora que o autor descreve aparece nos gráficos diários, com menos picos.</p>', '<p><b>Technical debt</b>: the longer bar is worse. In total it rose in Do It, eXtreme Ninjas and Hard Coders and fell in UpCode and SetFocus. Per day, SetFocus stayed almost level (1.35 and 1.43, our calculation); the improvement the author describes shows in the daily charts, with fewer spikes.</p>')
+    };
+    function seg(el, opts, cur, cb){
+      el.innerHTML = Object.keys(opts).map(function(k){ return '<button data-v="' + k + '" aria-pressed="' + (k === cur) + '">' + opts[k] + '</button>'; }).join('');
+      each(el.children, function(b){ b.addEventListener('click', function(){ pressGroup(el, b); cb(b.dataset.v); }); });
+    }
+    seg($('rs-m'), MS, m, function(v){ m = v; draw(); });
+    seg($('rs-u'), US, u, function(v){ u = v; draw(); });
+    var g = $('rs');
+    g.innerHTML = T.map(function(t, i){
+      return '<div class="tm' + (t.out ? ' out' : '') + '"><span>' + t.n + (t.out ? '<br><small style="font-size:.66rem">' + L('fora da análise', 'not analysed') + '</small>' : '') + '</span><div class="pr">' +
+        '<div class="ln"><div class="bar"><i id="ra' + i + '" style="background:var(--pre)"></i><span class="z" id="za' + i + '"></span></div><b id="va' + i + '"></b></div>' +
+        '<div class="ln"><div class="bar"><i id="rb' + i + '" style="background:var(--pos)"></i><span class="z" id="zb' + i + '"></span></div><b id="vb' + i + '"></b></div></div></div>';
+    }).join('');
+    function val(t, ph){ var x = t[ph][m]; return u === 'd' ? x / t[ph].d : x; }
+    function draw(){
+      var lo = 0, hi = 0;
+      T.forEach(function(t){ ['a', 'b'].forEach(function(ph){ var v = val(t, ph); lo = Math.min(lo, v); hi = Math.max(hi, v); }); });
+      var span = hi - lo, z = -lo / span * 100, dec = u === 'd' ? 2 : (m === 'pf' ? 1 : 0);
+      T.forEach(function(t, i){
+        ['a', 'b'].forEach(function(ph){
+          var v = val(t, ph), w = Math.abs(v) / span * 100, bar = $('r' + ph + i);
+          bar.style.left = (v >= 0 ? z : z - w) + '%'; bar.style.width = w + '%';
+          $('z' + ph + i).style.left = z + '%'; $('z' + ph + i).style.display = lo < 0 ? 'block' : 'none';
+          $('v' + ph + i).textContent = fmt(v, dec);
+        });
+      });
+      $('rs-note').innerHTML = NOTE[m];
+    }
+    requestAnimationFrame(function(){ requestAnimationFrame(draw); });
+  })();
+
+  /* ================= 07 · VEREDITO ================= */
+  (function(){
+    var W = {
+      'Do It':L('<h3>Do It · confirmada</h3><p>A velocidade cresceu ao longo da fase com jogo. A dívida técnica passou de 3 para 19, o que o autor achou aceitável diante do ganho de velocidade. O tipo mais forte do time era Jogador (90,18%).</p>', '<h3>Do It · confirmed</h3><p>Speed grew throughout the game phase. Technical debt went from 3 to 19, which the author found acceptable given the gain in speed. The team\'s strongest type was Player (90.18%).</p>'),
+      'Hard Coders':L('<h3>Hard Coders · confirmada</h3><p>“Alto aumento na velocidade”, com descontrole da qualidade: a dívida técnica foi de 88 para 171. O autor confirma a primeira hipótese e rejeita a segunda, porque o time era de Filantropos.</p>', '<h3>Hard Coders · confirmed</h3><p>A “large increase in speed”, with quality slipping: technical debt went from 88 to 171. The author confirms the first hypothesis and rejects the second, because the team was made of Philanthropists.</p>'),
+      'SetFocus':L('<h3>SetFocus · confirmada</h3><p>Manteve a produção de pontos de função e passou a escrever código mais equilibrado, com poucos picos de dívida técnica. Antes do jogo, a dívida ficou alta por mais de duas semanas seguidas. No total da fase, a dívida caiu de 131 para 66.</p>', '<h3>SetFocus · confirmed</h3><p>It kept up its function point output and began writing more balanced code, with few spikes of technical debt. Before the game, debt stayed high for more than two weeks in a row. Over the whole phase, debt fell from 131 to 66.</p>'),
+      'UpCode':L('<h3>UpCode · confirmada</h3><p>Antes, muitas linhas e poucos pontos de função, com a qualidade descontrolada. Depois, uma leve subida dos pontos de função, linhas mais equilibradas e a dívida técnica sob controle (de 95 para 42).</p>', '<h3>UpCode · confirmed</h3><p>Before, many lines and few function points, with quality out of control. Afterwards, a slight rise in function points, more balanced lines and technical debt under control (from 95 to 42).</p>'),
+      'eXtreme Ninjas':L('<h3>eXtreme Ninjas · não confirmada</h3><p>A produção de pontos de função, que já vinha caindo, seguiu igual e só cresceu no fim. A qualidade, antes totalmente controlada, teve pequenos picos de dívida técnica. Sem efeito considerável.</p>', '<h3>eXtreme Ninjas · not confirmed</h3><p>Function point output, already falling, stayed the same and only rose at the end. Quality, fully under control before, had small spikes of technical debt. No sizeable effect.</p>')
+    };
+    var Q = [
+      {c:'trade', h:L('Velocidade subiu · qualidade piorou', 'Speed up · quality down'), t:['Do It', 'Hard Coders'], s:L('O autor aceitou a troca e confirmou a hipótese.', 'The author accepted the trade-off and confirmed the hypothesis.')},
+      {c:'good', h:L('Velocidade subiu ou se manteve · qualidade melhorou', 'Speed up or steady · quality up'), t:['SetFocus', 'UpCode'], s:L('Hipótese confirmada.', 'Hypothesis confirmed.')},
+      {c:'bad', h:L('Velocidade não subiu · qualidade piorou', 'Speed not up · quality down'), t:['eXtreme Ninjas'], s:L('Hipótese não confirmada.', 'Hypothesis not confirmed.')},
+      {c:'none', h:L('Velocidade não subiu · qualidade melhorou', 'Speed not up · quality up'), t:[], s:L('Nenhum time. Pela regra do autor, aqui também não contaria.', 'No team. By the author\'s rule, this would not count either.')}
+    ];
+    var g = $('mx'), h = '<div class="ax v" style="grid-row:1">' + L('qualidade piorou', 'quality down') + '</div>';
+    function q(x){ return '<div class="q ' + x.c + '"><h4>' + x.h + '</h4><div class="tok">' + x.t.map(function(n){ return '<button class="' + (n === 'eXtreme Ninjas' ? 'n' : 'y') + '" data-n="' + n + '" aria-pressed="false">' + n + '</button>'; }).join('') + '</div><small>' + x.s + '</small></div>'; }
+    h += q(Q[2]) + q(Q[0]) + '<div class="ax v" style="grid-row:2">' + L('qualidade melhorou', 'quality up') + '</div>' + q(Q[3]) + q(Q[1]);
+    h += '<span></span><div class="ax">' + L('velocidade não subiu', 'speed not up') + '</div><div class="ax">' + L('velocidade subiu →', 'speed up →') + '</div>';
+    g.innerHTML = h;
+    var bs = g.querySelectorAll('button');
+    function pick(n){ each(bs, function(b){ b.setAttribute('aria-pressed', b.dataset.n === n); }); $('mx-panel').innerHTML = W[n]; }
+    each(bs, function(b){ b.addEventListener('click', function(){ pick(b.dataset.n); }); });
+    pick('Hard Coders');
+  })();
+
+  /* ================= 08 · PERFIS ================= */
+  (function(){
+    var ch = $('pf-ch'), cur = 0;
+    var NOTE = [
+      L('Time mais heterogêneo, mas todos se reconheceram como Jogadores, movidos a recompensa. Para o autor, as recompensas do jogo motivaram o aumento de produtividade. <b>Hipótese 2 confirmada.</b>', 'A more mixed team, but everyone saw themselves as Players, driven by rewards. For the author, the game\'s rewards drove the rise in productivity. <b>Hypothesis 2 confirmed.</b>'),
+      L('Time homogêneo, de Realizadores, competitivos por natureza. A aposta de mais produtividade não apareceu nos 45 dias com jogo. <b>Hipótese 2 não confirmada.</b>', 'A uniform team of Achievers, competitive by nature. The expected rise in productivity did not show in the 45 days with the game. <b>Hypothesis 2 not confirmed.</b>'),
+      L('O único time em que todos, inclusive quem gerenciava o projeto, se disseram movidos por propósito, sem esperar recompensa. Mesmo assim, ganhou velocidade. <b>Hipótese 2 não confirmada.</b>', 'The only team where everyone, the manager included, said they were driven by purpose, without expecting rewards. Even so, it gained speed. <b>Hypothesis 2 not confirmed.</b>'),
+      L('Fora da análise: perdeu um membro durante a fase antes do jogo.', 'Not analysed: it lost a member during the phase before the game.'),
+      L('Realizadores, com traços de Filantropo, Espírito Livre e Socializador. O autor liga a melhora na qualidade a esse gosto por desafios. <b>Hipótese 2 confirmada.</b>', 'Achievers, with traces of Philanthropist, Free Spirit and Socialiser. The author links the improvement in quality to this taste for challenges. <b>Hypothesis 2 confirmed.</b>'),
+      L('Time híbrido: Filantropo e Realizador empatados em 91,96%. O autor contou o Realizador. <b>Hipótese 2 confirmada.</b>', 'A hybrid team: Philanthropist and Achiever tied at 91.96%. The author counted the Achiever. <b>Hypothesis 2 confirmed.</b>')
+    ];
+    ch.innerHTML = T.map(function(t, i){ return '<button class="chip" data-i="' + i + '" aria-pressed="' + (i === 0) + '">' + t.n + '</button>'; }).join('');
+    $('pf').innerHTML = TYPES.map(function(n, j){ return '<div class="row" id="pr' + j + '"><span>' + n + ((j === 3 || j === 5) ? '<span class="h2">H2</span>' : '') + '</span><div class="tr"><i id="pb' + j + '" style="width:0"></i></div><b id="pv' + j + '"></b></div>'; }).join('');
+    function draw(){
+      var t = T[cur], mx = Math.max.apply(null, t.p);
+      t.p.forEach(function(v, j){
+        $('pb' + j).style.width = v + '%';
+        $('pv' + j).textContent = (cur === 0 && j === 0) ? '78%' : fmt(v, 2) + '%';
+        $('pr' + j).classList.toggle('top', v === mx);
+      });
+      $('pf-panel').innerHTML = '<div class="tag">' + t.n + ' · ' + L('experiência média: ', 'average experience: ') + t.ex + L(' meses', ' months') + '</div><p>' + NOTE[cur] + '</p>';
+    }
+    each(ch.children, function(b){ b.addEventListener('click', function(){ cur = +b.dataset.i; pressGroup(ch, b); draw(); }); });
+    requestAnimationFrame(function(){ requestAnimationFrame(draw); });
+  })();
+
+  /* ================= 09 · INESPERADO ================= */
+  each(document.querySelectorAll('.flip'), function(b){ b.addEventListener('click', function(){ b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); }); });
+
+  M.init();
+})();
+</script>
+</body>
+</html>
