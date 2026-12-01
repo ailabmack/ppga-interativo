@@ -1,0 +1,818 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Os juros descontam imposto. As empresas usam pouco · PPGA Interativo</title>
+<meta name="description" content="A dissertação de mestrado de Peter Vaz da Fonseca (PPGA Mackenzie, 2017) sobre o desconto de imposto que a dívida dá e o endividamento de 259 empresas brasileiras de capital aberto, de 2008 a 2015, explicada em 12 telas interativas.">
+<link rel="alternate" hreflang="pt-BR" href="./">
+<link rel="alternate" hreflang="en" href="../../en/dissertacoes/2017-fonseca-beneficio-fiscal-divida/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%23e80734%22/><path d=%22M18 4 L9 18 h6 l-2 10 l10 -15 h-6 z%22 fill=%22white%22/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:ital,wght@0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/motor.css">
+<link rel="stylesheet" href="../../assets/ods.css">
+<style>
+  /* Motor compartilhado em assets/motor.css. Aqui: cores de conceito e componentes desta dissertação. */
+  @property --h{syntax:'<length>'; inherits:true; initial-value:0px;}
+  :root{
+    --jur:var(--red);      /* juros pagos / desconto aproveitado */
+    --luc:var(--navy);     /* lucro operacional / folga */
+    --ns:#cbd5e1;          /* sem efeito claro */
+    --opp:#475569;         /* efeito com sinal contrário */
+  }
+  .note{font-size:.78rem; color:var(--muted); border-left:3px solid var(--neutral); padding:4px 0 4px 12px; margin-top:14px;}
+  .note b{color:var(--ink-2);}
+  .dot{display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:6px; vertical-align:-1px;}
+  .dot.ghost{background:transparent; box-shadow:inset 0 0 0 1.5px var(--luc);}
+  .dot.stripe{background:repeating-linear-gradient(45deg, var(--opp) 0 3px, #94a3b8 3px 6px);}
+  .colnames{display:grid; grid-template-columns:1fr 1fr; text-align:center; font-size:.8rem; font-weight:600; color:var(--ink-2); margin-top:-4px;}
+  .colnames small{display:block; font-weight:400; color:var(--muted); font-size:.72rem;}
+  .lg{display:flex; justify-content:center; gap:6px 14px; flex-wrap:wrap; font-size:.74rem; color:var(--muted); margin-top:4px;}
+  .ilus{display:inline-block; font-size:.64rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; background:#fef3c7; color:#92400e; border-radius:5px; padding:2px 7px; vertical-align:2px;}
+  .panel{background:var(--card); border:1px solid var(--border); border-radius:14px; padding:14px 18px; box-shadow:var(--shadow);}
+  .panel h3{font-size:1.02rem; margin-bottom:6px; color:var(--ink);}
+  .panel .tag{font-size:.72rem; letter-spacing:.12em; text-transform:uppercase; font-weight:700; color:var(--muted); margin-bottom:6px;}
+  .panel p{margin:0 0 8px; font-size:.88rem;}
+  .panel p:last-child{margin-bottom:0;}
+  .seg{display:inline-flex; flex-wrap:wrap; border:1px solid var(--border); border-radius:18px; padding:3px; background:var(--card); gap:2px;}
+  .seg button{border:0; background:transparent; border-radius:999px; padding:7px 13px; font-size:.82rem; cursor:pointer; color:var(--ink-2);}
+  .seg button[aria-pressed="true"]{background:var(--ink); color:#fff;}
+  .stats{display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-top:14px;}
+  .stat{background:var(--card); border:1px solid var(--border); border-radius:12px; padding:10px 13px;}
+  .stat b{display:block; font-family:var(--serif); font-size:1.25rem; color:var(--ink); line-height:1.2; font-variant-numeric:tabular-nums;}
+  .stat span{font-size:.75rem; color:var(--muted); line-height:1.35; display:block;}
+  .stat.hot b{color:var(--red);}
+  @media (max-width:520px){ .stats{grid-template-columns:1fr 1fr;} }
+  .row-tools{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:12px;}
+  .sv{width:100%; display:block; background:var(--card); border:1px solid var(--border); border-radius:14px;}
+  .sv text{font-family:var(--sans);}
+  .ctl{margin-top:12px;}
+  .ctl label{display:flex; justify-content:space-between; font-size:.86rem; font-weight:600; color:var(--ink);}
+  .ctl label span{font-variant-numeric:tabular-nums; color:var(--red);}
+  .ctl input{width:100%; accent-color:var(--red);}
+  .ctl small{display:block; font-size:.72rem; color:var(--muted);}
+  .pbtn{border:1px solid var(--border); background:var(--card); border-radius:10px; padding:7px 12px; font-size:.8rem; font-weight:600; cursor:pointer; color:var(--ink);}
+  .pbtn:hover{border-color:var(--ink);}
+  .scene{perspective:2200px;}
+  #hero-scene, #fg-scene, #mm-scene, #rg-scene{perspective:3400px;}
+  .scene .slab{transition:--h .6s cubic-bezier(.2,.8,.2,1), transform .5s;}
+  .scene .floor-label{font-size:12px; color:var(--muted); font-weight:600;}
+  .slab.stripe > i{background:repeating-linear-gradient(45deg, var(--face) 0 6px, color-mix(in srgb, var(--face) 55%, white) 6px 12px);}
+
+  /* ---------- 01 · Capa ---------- */
+  #capa h1{font-size:clamp(2rem, 3.6vw, 2.5rem);}
+  .meta{display:grid; gap:2px; margin-top:18px; font-size:.86rem; color:var(--muted);}
+  .meta b{color:var(--ink); font-weight:600;}
+  .cap-legend{font-size:.77rem; color:var(--muted); text-align:center; margin-top:6px; max-width:36em; margin-left:auto; margin-right:auto;}
+  #hero-line{font-family:var(--serif); text-align:center; font-size:1.02rem; color:var(--ink); margin-bottom:2px;}
+  #hero-line b{color:var(--red);}
+
+  /* ---------- 02 · Conta ---------- */
+  .bill{display:grid; gap:7px; margin-top:12px;}
+  .bill > div{display:grid; grid-template-columns:1fr auto; gap:10px; align-items:center; background:var(--card); border:1px solid var(--border); border-radius:10px; padding:7px 12px; font-size:.84rem; color:var(--ink-2);}
+  .bill > div b{font-family:var(--serif); font-size:1.05rem; color:var(--ink); font-variant-numeric:tabular-nums;}
+  .bill > div.sav{border-color:var(--red); background:#fff7f8;}
+  .bill > div.sav b{color:var(--red);}
+  #ct-msg{min-height:4.6em; margin-top:12px;}
+  @media (max-width:600px){ #ct-svg text{font-size:20px !important;} }
+
+  /* ---------- 03 · Teorias ---------- */
+  .tline{display:grid; gap:8px; margin-top:4px; position:relative;}
+  .tline button{display:grid; grid-template-columns:62px 1fr; gap:10px; align-items:center; text-align:left; border:1px solid var(--border); background:var(--card); border-radius:12px; padding:9px 12px; cursor:pointer; box-shadow:var(--shadow); color:var(--ink-2); font-size:.84rem; transition:border-color .3s, transform .3s;}
+  .tline button b{font-family:var(--serif); font-size:1.05rem; color:var(--muted);}
+  .tline button[aria-pressed="true"]{border-color:var(--red); transform:translateX(6px);}
+  .tline button[aria-pressed="true"] b{color:var(--red);}
+  #th-panel{min-height:9.5em;}
+
+  /* ---------- 04 · Brasil ---------- */
+  .cbars{display:grid; gap:5px;}
+  .cb{display:grid; grid-template-columns:96px 1fr 52px; gap:8px; align-items:center; font-size:.8rem; color:var(--ink-2);}
+  .cb .bar{height:18px; background:#eef2f7; border-radius:4px; overflow:hidden;}
+  .cb .bar i{display:block; height:100%; width:0; background:var(--neutral); border-radius:4px; transition:width .8s cubic-bezier(.2,.8,.2,1);}
+  .cb.br .bar i{background:var(--red);}
+  .cb.br{font-weight:700; color:var(--ink);}
+  .cb b{font-variant-numeric:tabular-nums; text-align:right;}
+  .cb small{font-size:.66rem; color:var(--muted); display:block; font-weight:400;}
+  #br-tax[hidden], #br-pib[hidden]{display:none;}
+
+  /* ---------- 05 · Amostra ---------- */
+  .fun{display:grid; gap:7px; margin-top:10px;}
+  .fun > div{border:1px solid var(--border); background:var(--card); border-radius:11px; padding:7px 12px;}
+  .fun .fl{display:flex; justify-content:space-between; gap:10px; font-size:.8rem; color:var(--ink-2);}
+  .fun .fl b{font-family:var(--serif); font-size:1.05rem; color:var(--ink);}
+  .fun .fb{height:8px; background:#eef2f7; border-radius:4px; margin-top:5px; overflow:hidden;}
+  .fun .fb i{display:block; height:100%; background:var(--ink-2); border-radius:4px;}
+  .fun > div:last-child .fb i{background:var(--red);}
+
+  /* ---------- 06 · Réguas ---------- */
+  .frac{display:inline-grid; text-align:center; vertical-align:middle; font-size:.82rem; margin:4px 0;}
+  .frac span:first-child{border-bottom:1.5px solid var(--ink-2); padding:0 6px 2px;}
+  .frac span:last-child{padding:2px 6px 0;}
+  #rg-panel{min-height:12em; margin-top:12px;}
+  #rg-scene .slab{cursor:pointer;}
+  #rg-scene .slab.sel{--oz:14px;}
+  #rg-scene .slab.sel > i{box-shadow:inset 0 0 0 2px var(--ink);}
+
+  /* ---------- 07 · Folga ---------- */
+  .kread{display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-top:12px;}
+  .kread div{background:var(--card); border:1px solid var(--border); border-radius:12px; padding:8px 11px; border-top:4px solid var(--kc, var(--ink));}
+  .kread b{display:block; font-family:var(--serif); font-size:1.35rem; color:var(--ink); line-height:1.15; font-variant-numeric:tabular-nums;}
+  .kread span{font-size:.72rem; color:var(--muted); display:block; line-height:1.3;}
+  #fg-msg{min-height:4.4em; margin-top:10px;}
+  #folga h2{font-size:clamp(1.6rem, 3vw, 2.2rem);}
+
+  /* ---------- 08 · Mosaico ---------- */
+  .guess{display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;}
+  .guess button{border:1px solid var(--border); background:var(--card); border-radius:10px; padding:8px 14px; font-size:.9rem; font-weight:700; cursor:pointer; color:var(--ink);}
+  .guess button:hover{border-color:var(--ink);}
+  .guess button.right{background:var(--ink); color:#fff; border-color:var(--ink);}
+  .guess button.wrong{opacity:.45;}
+  #mx-guess-msg{font-size:.86rem; color:var(--ink-2); margin-top:8px; min-height:2.6em;}
+  #mx-wrap{transition:opacity .5s;}
+  #mx-wrap.hide{opacity:.18; pointer-events:none;}
+  #mx-scene .slab{cursor:pointer;}
+  #mx-scene .slab.sel{--oz:14px;}
+  #mx-scene .slab.sel > i{box-shadow:inset 0 0 0 2px var(--ink);}
+  #mx-panel{min-height:6.6em; margin-top:10px;}
+  .mxlist{display:grid; gap:4px; margin-top:10px; font-size:.78rem; color:var(--ink-2);}
+  .mxlist div{display:grid; grid-template-columns:110px repeat(4, 1fr); gap:4px; align-items:center;}
+  .mxlist span{border-radius:5px; padding:2px 4px; text-align:center; font-size:.7rem; font-weight:700;}
+  .mxlist .hd span{background:none; color:var(--muted); font-weight:600;}
+  @media (max-width:600px){ .mxlist div{grid-template-columns:72px repeat(4, minmax(0,1fr)); gap:3px;} .mxlist{font-size:.7rem;} .mxlist span{font-size:.62rem; padding:2px 1px;} }
+  .mxlist .c{background:var(--jur); color:#fff;} .mxlist .o{background:var(--opp); color:#fff;} .mxlist .z{background:#eef2f7; color:var(--muted);}
+
+  /* ---------- 09 · Memória ---------- */
+  #mm-scene .slab{cursor:pointer;}
+  #mm-scene .slab.sel > i{box-shadow:inset 0 0 0 2px var(--ink);}
+  .flip{width:100%; border-collapse:collapse; font-size:.8rem; margin-top:10px; background:var(--card); border:1px solid var(--border); border-radius:12px; overflow:hidden;}
+  .flip th, .flip td{padding:6px 10px; text-align:center; border-bottom:1px solid #f1f5f9; font-variant-numeric:tabular-nums;}
+  .flip th{font-size:.68rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); background:#f8fafc;}
+  .flip td:first-child, .flip th:first-child{text-align:left; color:var(--ink-2);}
+  .flip i{font-style:normal; font-weight:700;}
+  .flip i.up{color:var(--navy);} .flip i.dn{color:var(--red);}
+  .flip small{color:var(--muted); font-size:.68rem; display:block;}
+
+  /* ---------- 10 · Outras forças ---------- */
+  .ctrl{display:grid; gap:5px; margin-top:8px;}
+  .ctrl button{display:grid; grid-template-columns:150px 1fr 40px; gap:10px; align-items:center; border:1px solid transparent; background:none; padding:4px 6px; border-radius:8px; cursor:pointer; text-align:left; font-size:.8rem; color:var(--ink-2);}
+  .ctrl button:hover, .ctrl button[aria-pressed="true"]{border-color:var(--border); background:var(--card);}
+  .ctrl .bar{display:flex; gap:3px;}
+  .ctrl .bar i{flex:1; height:16px; border-radius:3px; background:#eef2f7; transition:background .4s;}
+  .ctrl .bar i.on{background:var(--ink-2);}
+  .ctrl .bar i.on.dyn{background:var(--red);}
+  .ctrl b{font-variant-numeric:tabular-nums; text-align:right; color:var(--ink);}
+  .ctrl em{font-style:normal; font-size:.7rem; color:var(--muted); display:block;}
+  #ct2-panel{min-height:7em;}
+  @media (max-width:600px){ .ctrl button{grid-template-columns:104px 1fr 32px; gap:6px;} }
+
+  /* ---------- 11 · Na prática ---------- */
+  .cards4{display:grid; grid-template-columns:1fr; gap:10px; margin-top:6px;}
+  @media (min-width:700px){ .cards4{grid-template-columns:1fr 1fr;} }
+  @media (min-width:1100px){ .cards4{grid-template-columns:repeat(4, 1fr);} }
+  .pcard{background:var(--card); border-radius:12px; padding:12px 14px; box-shadow:var(--shadow); border-top:5px solid var(--pc, var(--ink));}
+  .pcard h3{font-size:.92rem; margin-bottom:4px; color:var(--ink);}
+  .pcard p{margin:0; font-size:.8rem; line-height:1.48; color:var(--ink-2);}
+  .pcard .who-tag{font-size:.64rem; letter-spacing:.08em; text-transform:uppercase; font-weight:700; color:var(--muted); display:block; margin-top:8px;}
+
+  /* ---------- 12 · Limites e créditos ---------- */
+  .end{display:grid; grid-template-columns:1fr; gap:22px; margin-top:6px;}
+  @media (min-width:920px){ .end{grid-template-columns:1.15fr .85fr; gap:40px;} }
+  .end h3{font-size:1.05rem; margin-bottom:4px;}
+  .limits{display:grid; gap:6px; margin:6px 0 0; padding:0; list-style:none;}
+  .limits li{padding:6px 12px; background:var(--card); border:1px solid var(--border); border-radius:10px; font-size:.78rem; color:var(--ink-2); line-height:1.42;}
+  .limits li b{color:var(--ink);}
+  .limits li em{font-style:normal; font-size:.68rem; color:var(--muted); white-space:nowrap;}
+  .cite{font-size:.8rem; color:var(--muted); background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px 14px; line-height:1.55; margin-top:6px;}
+  .cite b{color:var(--ink);}
+</style>
+<!-- Contagem anônima de visitas (GoatCounter, sem cookies) -->
+<script data-goatcounter="https://ppga-interativo.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../"><span class="sq">PPGA</span><span>PPGA<br>Interativo</span></a>
+  <div class="counter">
+    <a class="lang" href="../../en/dissertacoes/2017-fonseca-beneficio-fiscal-divida/" hreflang="en" lang="en" title="Read in English"><img class="lang-flag" src="../../assets/bandeira-gb.svg" width="24" height="12" alt="">EN</a>
+    <span id="count">01 / 12</span>
+    <button class="nav-btn" id="prev" aria-label="Tela anterior">↑</button>
+    <button class="nav-btn" id="next" aria-label="Próxima tela">↓</button>
+  </div>
+</header>
+<div class="progress" id="progress"></div>
+<nav class="dots" id="dots" aria-label="Navegação entre telas"></nav>
+
+<main>
+
+<!-- 01 · CAPA -->
+<section class="slide" id="capa" data-label="Início">
+  <div class="inner grid2 wide-right">
+    <div>
+      <div class="kicker rv">Dissertação de mestrado · PPGA Mackenzie · 2017</div>
+      <h1 class="rv" style="--d:.1s">Os juros descontam imposto. As empresas usam pouco esse desconto</h1>
+      <p class="sub rv" style="--d:.2s">No Brasil, os juros de uma dívida entram como despesa e diminuem o imposto sobre o lucro. A dissertação seguiu 259 empresas de capital aberto, de 2008 a 2015, para ver se esse desconto pesa na hora de decidir quanto dever. Em 12 telas.</p>
+      <div class="meta rv" style="--d:.3s">
+        <span><b>Autor:</b> Peter Vaz da Fonseca</span>
+        <span><b>Orientadora:</b> Profa. Dra. Michele Nascimento Jucá</span>
+        <span><b>Programa:</b> Pós-Graduação em Administração de Empresas · Universidade Presbiteriana Mackenzie</span>
+      </div>
+      <div class="ctas rv" style="--d:.4s">
+        <a class="btn" href="#conta">Começar →</a>
+        <a class="btn ghost" href="#folga">Ir direto à descoberta</a>
+      </div>
+    </div>
+    <div class="rv" style="--d:.3s">
+      <div id="hero-line">A empresa média: juros de <b>R$ 247 mi</b> para um lucro operacional de R$ 711 mi</div>
+      <div class="fit-wrap"><div class="scene draggable" id="hero-scene" data-fit="520x340" role="img" aria-label="Duas colunas 3D: à esquerda, o lucro operacional médio de 711 milhões de reais, com a parte de baixo vermelha, os 247 milhões de juros, e o resto vazado; à direita, o desconto de imposto possível, 241 milhões, com só 84 milhões aproveitados em vermelho"></div></div>
+      <div class="colnames"><span>Lucro operacional<small>711 mi; juros de 247</small></span><span>Desconto de imposto<small>84 de até 241 mi</small></span></div>
+      <div class="lg"><span><i class="dot" style="background:var(--jur)"></i>usado</span><span><i class="dot ghost"></i>folga que sobra</span></div>
+      <p class="cap-legend">Exemplo do autor com os valores médios da amostra (Figura 6). Em reais de lucro, os juros ocupam pouco mais de um terço; o desconto de imposto segue a mesma proporção (conta nossa). Arraste para girar.</p>
+      <div class="ods-wrap rv" style="--d:.45s">
+        <span class="ods-h">ODS da ONU mais próximos</span>
+        <ul class="ods">
+          <li class="ods-17"><a href="https://brasil.un.org/pt-br/sdgs/17" target="_blank" rel="noopener" title="ODS 17 · Parcerias e meios de implementação: Mostra quanto as empresas usam a dedução dos juros e dos juros sobre capital próprio para pagar menos imposto de renda, um tema que pesa na arrecadação do país."><b>17</b>Parcerias e meios de implementação</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-cue">role<span></span></div>
+</section>
+
+<!-- 02 · A CONTA -->
+<section class="slide" id="conta" data-label="Como o desconto funciona">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">02</span> A ideia</div>
+      <h2 class="rv" style="--d:.1s">Cada real de juros tira 34 centavos do imposto, até um limite</h2>
+      <p class="lede rv" style="--d:.15s">O imposto de renda e a contribuição social das empresas chegam a 34% do lucro. Como os juros são descontados antes do cálculo, quem deve paga menos imposto. Mas o desconto para quando os juros comem o lucro inteiro. Arraste e veja.</p>
+      <div class="ctl rv" style="--d:.2s"><label>Juros pagos no ano <span id="ct-jl"></span></label><input type="range" id="ct-j" min="0" max="150" step="1" value="30" aria-label="Juros pagos no ano, empresa inventada com lucro operacional de 100"><small>empresa inventada com lucro operacional de R$ 100 (antes de juros e imposto)</small></div>
+      <div class="bill rv" style="--d:.25s">
+        <div><span>Lucro depois dos juros, base do imposto</span><b id="ct-base"></b></div>
+        <div><span>Imposto a pagar (34%)</span><b id="ct-tax"></b></div>
+        <div class="sav"><span>Imposto que os juros pouparam</span><b id="ct-sav"></b></div>
+      </div>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <svg id="ct-svg" class="sv" viewBox="0 0 560 330" role="img" aria-label="Linha do imposto poupado conforme os juros: sobe até juros iguais ao lucro e depois fica plana"></svg>
+      <div class="panel" id="ct-msg" aria-live="polite"></div>
+      <p class="note"><span class="ilus">ilustração nossa</span> Números inventados para mostrar a lógica da Figura 5 da dissertação: o ganho com o desconto é igual à alíquota enquanto sobra lucro depois dos juros e cai depois. Os estudiosos chamam esse ponto de dobra de <em>kink</em>. Na vida real há outras regras (prejuízos de anos anteriores, por exemplo).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 03 · TEORIAS -->
+<section class="slide" id="teorias" data-label="O que dizem as teorias">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">03</span> A pergunta</div>
+      <h2 class="rv" style="--d:.1s">Há 60 anos se discute se o imposto empurra a empresa para a dívida</h2>
+      <p class="lede rv" style="--d:.15s">A pergunta da dissertação: o aproveitamento do desconto da dívida entra na conta quando a empresa decide quanto dever? Cada ideia abaixo deu um pedaço da resposta. Toque nelas.</p>
+      <div class="panel rv" id="th-panel" style="--d:.2s" aria-live="polite"></div>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <div class="tline" id="th-line" role="group" aria-label="Ideias sobre dívida e imposto, em ordem de data"></div>
+      <p class="note">Revisão da literatura da dissertação (seções 2.2 a 2.8). A hipótese testada segue a teoria do equilíbrio: mais benefício fiscal, mais dívida.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 04 · BRASIL -->
+<section class="slide" id="brasil" data-label="O imposto no Brasil">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">04</span> O contexto</div>
+      <h2 class="rv" style="--d:.1s">No Brasil, o desconto vale muito, porque o imposto é alto</h2>
+      <p class="lede rv" style="--d:.15s">O imposto sobre o lucro chega a 34%, e a carga de tributos do país, em relação ao PIB, é de país rico. O Brasil tem ainda uma regra só sua: os juros sobre capital próprio, uma remuneração aos sócios que também pode ser descontada do imposto.</p>
+      <div class="seg rv" id="br-seg" style="--d:.2s" role="group" aria-label="Escolha o que ver">
+        <button data-v="tax" aria-pressed="true">Os 34% da empresa</button>
+        <button data-v="pib" aria-pressed="false">O Brasil e outros países</button>
+      </div>
+      <div class="panel rv" id="br-panel" style="--d:.25s; margin-top:12px" aria-live="polite"></div>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <div id="br-tax">
+        <div class="fit-wrap"><div class="scene draggable" id="br-scene" data-fit="440x330" role="img" aria-label="Torre 3D de 34% em três camadas: 15% de imposto de renda, 10% de adicional e 9% de contribuição social"></div></div>
+        <p class="cap-legend">Toque numa camada. Fonte: seção 1.1 da dissertação (alíquotas de 2017).</p>
+      </div>
+      <div id="br-pib" hidden>
+        <div class="cbars" id="br-bars"></div>
+        <p class="note">Tributos em % do PIB em 2013, segundo Afonso (2013), citado na seção 1.3 da dissertação.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 · AMOSTRA -->
+<section class="slide" id="amostra" data-label="259 empresas">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">05</span> Como a pesquisa olhou</div>
+      <h2 class="rv" style="--d:.1s">Das 563 empresas da bolsa, ficaram 259, seguidas por oito anos</h2>
+      <p class="lede rv" style="--d:.15s">Os dados vêm dos balanços de 2008 a 2015 (bases S&amp;P Capital IQ e Economática). Saíram bancos e seguradoras, empresas estrangeiras com recibos de ações aqui, empresas que deviam mais do que tinham e as que não tinham dados.</p>
+      <div class="stats rv" style="--d:.2s">
+        <div class="stat"><b>8</b><span>anos, de 2008 a 2015</span></div>
+        <div class="stat"><b>1.890</b><span>empresa-anos com a dívida medida, de 2.072 possíveis</span></div>
+        <div class="stat hot"><b>30%</b><span>do que as empresas têm (ativo) é dívida, em média</span></div>
+      </div>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <div class="fun" id="am-fun"></div>
+      <p class="note">Tabela 4 (composição da amostra), Tabela 5 (observações por ano) e Tabela 6 (médias). Dívida = empréstimos e financiamentos de curto e longo prazo ÷ ativo total.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 06 · RÉGUAS -->
+<section class="slide" id="reguas" data-label="Quatro réguas">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">06</span> Como medir o desconto</div>
+      <h2 class="rv" style="--d:.1s">Ninguém vê o desconto direto: são quatro réguas para medi-lo</h2>
+      <p class="lede rv" style="--d:.15s">O autor usou quatro formas de medir quanto cada empresa ganha (ou ainda pode ganhar) com o desconto dos juros. Três delas eram pouco usadas em estudos brasileiros. Escolha uma régua.</p>
+      <div class="panel rv" id="rg-panel" style="--d:.2s" aria-live="polite"></div>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <div class="seg" id="rg-seg" role="group" aria-label="Escolha a régua" style="margin-bottom:8px"></div>
+      <div class="fit-wrap"><div class="scene draggable" id="rg-scene" data-fit="520x300" role="img" aria-label="Quatro blocos 3D, um por régua, com altura pelo número de empresa-anos medidos: 1.890, 1.820, 1.819 e 1.034"></div></div>
+      <p class="cap-legend">Altura = empresa-anos em que a régua pôde ser calculada (Tabela 5). O imposto pago só existe para quem teve lucro e pagou: pouco mais da metade.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 07 · FOLGA -->
+<section class="slide" id="folga" data-label="A folga">
+  <div class="inner grid2 wide-right">
+    <div>
+      <div class="kicker rv"><span class="n">07</span> A descoberta</div>
+      <h2 class="rv" style="--d:.1s">A empresa média poderia pagar quase o triplo de juros e ainda descontar tudo</h2>
+      <p class="lede rv" style="--d:.15s">Na média da amostra, o lucro operacional cobre os juros 2,88 vezes: longe do ponto de dobra, onde o desconto seria o maior possível. Para o autor, é um uso <b>conservador</b> da dívida. Mexa nos juros.</p>
+      <div class="ctl rv" style="--d:.2s"><label>Juros pagos no ano <span id="fg-jl"></span></label><input type="range" id="fg-j" min="0" max="900" step="1" value="247" aria-label="Juros pagos no ano, em milhões de reais"></div>
+      <div class="row-tools rv" style="--d:.22s">
+        <button class="pbtn" data-j="247">Média das empresas (247)</button>
+        <button class="pbtn" data-j="711">No ponto de dobra (711)</button>
+        <button class="pbtn" data-j="0">Sem dívida</button>
+      </div>
+      <div class="kread rv" style="--d:.25s">
+        <div style="--kc:var(--ink)"><b id="fg-k"></b><span>vezes que o lucro cobre os juros (a <em>kink</em>)</span></div>
+        <div style="--kc:var(--jur)"><b id="fg-d"></b><span>de desconto no imposto</span></div>
+        <div style="--kc:var(--luc)"><b id="fg-p"></b><span>do desconto máximo possível</span></div>
+      </div>
+      <div class="panel rv" id="fg-msg" style="--d:.3s" aria-live="polite"></div>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <div class="fit-wrap"><div class="scene draggable" id="fg-scene" data-fit="560x440" role="img" aria-label="Duas colunas 3D que mudam com os juros: o lucro operacional de 711 milhões preenchido de vermelho pelos juros, e o desconto de imposto de até 241 milhões preenchido pela parte aproveitada"></div></div>
+      <div class="colnames"><span>Lucro operacional<small>711 mi</small></span><span>Desconto de imposto<small>até 241 mi</small></span></div>
+      <div class="lg"><span><i class="dot" style="background:var(--jur)"></i>juros e desconto usado</span><span><i class="dot ghost"></i>folga</span><span><i class="dot" style="background:#7f1d1d"></i>juros acima do lucro</span></div>
+      <p class="note">Valores médios da amostra, em milhões de reais por ano, do exemplo da Figura 6: lucro operacional de 711, juros de 247, desconto de 84 (247 × 34%) e desconto máximo de 241 (711 × 34%). Ir de 247 a 711 é pagar 464 a mais de juros, 188% a mais. A parcela do máximo é conta nossa. É um exemplo com médias, não uma empresa real.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 08 · MOSAICO -->
+<section class="slide" id="mosaico" data-label="Qual régua funcionou">
+  <div class="inner grid2 wide-right">
+    <div>
+      <div class="kicker rv"><span class="n">08</span> O resultado</div>
+      <h2 class="rv" style="--d:.1s">Só a folga ligou o desconto à dívida em todos os testes</h2>
+      <p class="lede rv" style="--d:.15s">Cada régua foi testada em dois tipos de modelo: um que compara as empresas com elas mesmas ao longo dos anos (estático) e outro que leva em conta a dívida do ano anterior (dinâmico). Cada um rodou com todas as réguas juntas e com cada régua sozinha. Palpite: quantas das quatro réguas mostraram a ligação esperada nos dois modelos?</p>
+      <div class="guess rv" id="mx-guess" style="--d:.2s" role="group" aria-label="Seu palpite">
+        <button data-g="0">0</button><button data-g="1">1</button><button data-g="2">2</button><button data-g="4">todas as 4</button>
+      </div>
+      <div id="mx-guess-msg" aria-live="polite"></div>
+      <div class="panel" id="mx-panel" aria-live="polite"></div>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <div id="mx-wrap" class="hide">
+        <div class="fit-wrap"><div class="scene draggable" id="mx-scene" data-fit="600x380" role="img" aria-label="Grade 3D de 16 blocos: quatro réguas por quatro testes; vermelho onde a ligação esperada apareceu, cinza-escuro listrado onde apareceu ao contrário e cinza claro onde não houve efeito claro"></div></div>
+        <div class="lg"><span><i class="dot" style="background:var(--jur)"></i>ligação esperada</span><span><i class="dot stripe"></i>ao contrário do esperado</span><span><i class="dot" style="background:var(--ns)"></i>sem efeito claro</span></div>
+        <div class="mxlist" id="mx-list"></div>
+        <p class="note">Tabelas 8, 9 e 10. "Ligação esperada" segue o critério do autor: sinal previsto e p abaixo de 10%. A altura mostra a força da evidência (p abaixo de 10%, 5% ou 1%). Toque num bloco.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 09 · MEMÓRIA -->
+<section class="slide" id="memoria" data-label="A dívida de ontem">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">09</span> O modelo dinâmico</div>
+      <h2 class="rv" style="--d:.1s">A dívida de hoje carrega muito da dívida do ano passado</h2>
+      <p class="lede rv" style="--d:.15s">Nos cinco modelos dinâmicos, a dívida do ano anterior foi o fator mais forte. E as réguas do desconto trocaram de sinal de um ano para o outro: para o autor, as empresas reajustam a dívida em cerca de um ano.</p>
+      <table class="flip rv" style="--d:.2s">
+        <thead><tr><th>Régua (modelo só com ela)</th><th>Mesmo ano</th><th>Ano anterior</th></tr></thead>
+        <tbody id="mm-flip"></tbody>
+      </table>
+      <p class="note">Tabela 9. ▲ a dívida sobe com a régua, ▼ cai; entre parênteses, o p. Só as réguas com efeito claro em algum dos dois anos aparecem cheias.</p>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <div class="fit-wrap"><div class="scene draggable" id="mm-scene" data-fit="520x340" role="img" aria-label="Cinco colunas 3D, uma por modelo dinâmico, com o peso da dívida do ano anterior entre 0,71 e 0,80, ao lado de uma moldura vazada que marca 1"></div></div>
+      <div class="panel" id="mm-panel" aria-live="polite"></div>
+      <p class="note">O peso 1 (moldura vazada) seria a dívida repetir o ano anterior por inteiro. Conta nossa para ler o número: com o resto igual, 10 pontos a mais de dívida no ano passado vêm com cerca de 7 a 8 pontos a mais neste ano.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 · OUTRAS FORÇAS -->
+<section class="slide" id="forcas" data-label="Outras forças">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">10</span> O que mais pesa</div>
+      <h2 class="rv" style="--d:.1s">Saúde financeira, tamanho e lucro pesaram mais que o imposto</h2>
+      <p class="lede rv" style="--d:.15s">Os modelos também mediram outras 11 características das empresas. Algumas apareceram como a teoria previa em quase todos os dez modelos. Toque numa linha.</p>
+      <div class="panel rv" id="ct2-panel" style="--d:.2s" aria-live="polite"></div>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <div class="ctrl" id="ct2-list" role="group" aria-label="Características testadas"></div>
+      <div class="lg" style="justify-content:flex-start; margin-top:8px"><span><i class="dot" style="background:var(--ink-2)"></i>modelo estático</span><span><i class="dot" style="background:var(--red)"></i>modelo dinâmico</span><span><i class="dot" style="background:#eef2f7"></i>não confirmou</span></div>
+      <p class="note">Tabela 10: em quantos dos dez modelos cada característica teve o sinal previsto pela teoria e p abaixo de 10% (contagem nossa a partir da tabela).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 11 · NA PRÁTICA -->
+<section class="slide" id="pratica" data-label="Na prática">
+  <div class="inner">
+    <div class="kicker rv"><span class="n">11</span> E daí?</div>
+    <h2 class="rv" style="--d:.1s">O desconto existe, pesa na decisão e sobra espaço</h2>
+    <div class="cards4">
+      <div class="pcard rv" style="--d:.15s; --pc:var(--red)"><h3>Diretores financeiros</h3><p>Para o autor, as empresas brasileiras têm espaço para tomar mais dívida e aumentar o desconto de imposto. A mesma teoria lembra o outro prato da balança: mais dívida também traz mais risco de não conseguir pagar.</p><span class="who-tag">segundo o autor</span></div>
+      <div class="pcard rv" style="--d:.2s; --pc:var(--navy)"><h3>Quem analisa empresas</h3><p>Quantas vezes o lucro cobre os juros diz duas coisas ao mesmo tempo: o fôlego para pagar a dívida e o desconto de imposto que ainda está na mesa.</p><span class="who-tag">leitura nossa</span></div>
+      <div class="pcard rv" style="--d:.25s; --pc:var(--ink-2)"><h3>Governo e arrecadação</h3><p>A dedução dos juros, e no Brasil também a dos juros sobre capital próprio, muda quanto imposto as empresas pagam. Saber o quanto elas usam ajuda a pensar mudanças nessas regras.</p><span class="who-tag">leitura nossa</span></div>
+      <div class="pcard rv" style="--d:.3s; --pc:#5b6f96"><h3>Pesquisadores</h3><p>Próximos passos sugeridos: calcular a alíquota marginal por simulação, comparar empresas grandes e pequenas ou nacionais e estrangeiras, estudar incentivos fiscais e separar dívida de curto e de longo prazo.</p><span class="who-tag">segundo o autor</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 · LIMITES E CRÉDITOS -->
+<section class="slide" id="creditos" data-label="Limites e créditos">
+  <div class="inner">
+    <div class="kicker rv"><span class="n">12</span> Limites · créditos</div>
+    <h2 class="rv" style="--d:.1s">O que esta pesquisa não diz</h2>
+    <div class="end">
+      <div class="rv" style="--d:.15s">
+        <ul class="limits">
+          <li><b>Ligação, não causa.</b> Os modelos mostram que as réguas do desconto andam junto com a dívida; não isolam o motivo de cada empresa. <em>· observação nossa</em></li>
+          <li><b>A folga é calculada com os próprios juros.</b> Mais dívida traz mais juros, e mais juros diminuem a folga. Parte da ligação vem da própria conta; o modelo dinâmico usa instrumentos estatísticos para lidar com isso. <em>· leitura nossa</em></li>
+          <li><b>A alíquota marginal foi aproximada.</b> Ela só pode valer 0%, 17% ou 34%, conforme prejuízo e imposto diferido. Não confirmou a hipótese: no modelo dinâmico, saiu com sinal contrário ao esperado. O autor sugere a versão simulada. <em>· Tabelas 8 a 10</em></li>
+          <li><b>O exemplo é uma média.</b> O 2,88 e o terço do desconto vêm de valores médios. As empresas variam muito: a folga vai de negativa a quase 29. <em>· Tabela 6</em></li>
+          <li><b>Imposto pago, só para metade.</b> A régua do imposto pago existe em 1.034 empresa-anos, de 2.072 possíveis. E os modelos explicam perto de um quinto das diferenças de dívida entre os anos (R² de 0,17 a 0,21 no estático). <em>· Tabelas 5 e 8</em></li>
+        </ul>
+      </div>
+      <div class="rv" style="--d:.2s">
+        <h3>Créditos</h3>
+        <div class="cite">
+          <b>Como citar</b><br>
+          FONSECA, Peter Vaz da. <em>A influência do benefício fiscal do endividamento na estrutura de capital das empresas no Brasil.</em> Dissertação (Mestrado em Administração de Empresas), Universidade Presbiteriana Mackenzie, São Paulo, 2017. Orientadora: Profa. Dra. Michele Nascimento Jucá.
+        </div>
+        <p style="margin-top:10px; font-size:.8rem">Dados da S&amp;P Capital IQ e da Economática; análise no Stata 13. Esta versão simplifica o trabalho para o público em geral; as fórmulas e as tabelas completas estão no texto original.</p>
+        <div class="ctas" style="margin-top:12px">
+          <a class="btn" id="full-text" href="#" target="_blank" rel="noopener" style="display:none">Ler a dissertação completa</a>
+          <a class="btn ghost" href="#capa">↑ Voltar ao início</a>
+          <a class="btn ghost" href="../../">Outras pesquisas</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script src="../../assets/motor.js"></script>
+<script>
+(function(){
+  "use strict";
+  var M = Motor, reduce = M.reduce, $ = M.$, each = M.each, fmt = M.fmt;
+  var box = M.box, makeStage = M.makeStage, flatLabel = M.flatLabel, rotatable = M.rotatable;
+  var EN = M.lang === 'en';
+  function L(pt, en){ return EN ? en : pt; }
+  function num(v, d){ var s = fmt(v, d); if (!EN && Math.abs(v) >= 1000 && !d) s = s.replace(/\B(?=(\d{3})+(?!\d))/g, '.'); if (EN && Math.abs(v) >= 1000 && !d) s = s.replace(/\B(?=(\d{3})+(?!\d))/g, ','); return s; }
+  function sgn(v, d){ return (v < 0 ? '−' : '+') + fmt(Math.abs(v), d); }
+  function pTxt(p){ return p < 0.001 ? 'p < 0' + (EN ? '.' : ',') + '001' : 'p = ' + fmt(p, 3); }
+  function pressed(wrap, attr, val){ each(wrap.querySelectorAll('button'), function(b){ b.setAttribute('aria-pressed', String(b.dataset[attr] === String(val))); }); }
+  function stars(p){ return p < 0.01 ? 3 : p < 0.05 ? 2 : p < 0.1 ? 1 : 0; }
+  function mi(v){ return 'R$ ' + num(Math.round(v), 0) + L(' mi', ' m'); }
+
+  /* ================= DADOS DA DISSERTAÇÃO ================= */
+  // Figura 6 (valores médios, R$ milhões): lucro operacional (Ebit), juros pagos, alíquota
+  var EBIT = 711, JUR = 247, RATE = 0.34;
+  // Tabela 4
+  var FUN = [
+    {n:L('Empresas listadas na BM&FBovespa em 31/12/2015','Companies listed on BM&FBovespa on 31 Dec 2015'), v:563},
+    {n:L('menos 64 financeiras','minus 64 financial firms'), v:499},
+    {n:L('menos 132 estrangeiras com recibos de ações (BDRs)','minus 132 foreign firms with share receipts (BDRs)'), v:367},
+    {n:L('menos 28 que deviam mais do que tinham','minus 28 that owed more than they owned'), v:339},
+    {n:L('menos 80 sem dados','minus 80 without data'), v:259}
+  ];
+  // Seção 1.3 (Afonso, 2013): tributos em % do PIB, 2013
+  var PIB = [['Alemanha','Germany',36.77],['Brasil','Brazil',35.95],['Espanha','Spain',31.7],['Canadá','Canada',30.9],['Suíça','Switzerland',29.8],['Eslováquia','Slovakia',28.3],['Turquia','Turkey',26.0],['Coreia do Sul','South Korea',25.0],['Estados Unidos','United States',24.8],['Chile','Chile',20.9],['México','Mexico',18.7]];
+  // Quadro 1, Tabela 5 (obs.) e Tabela 6 (médias)
+  var RG = [
+    {k:'MTR', n:L('Alíquota marginal','Marginal tax rate'), obs:1890, mean:'0' + (EN ? '.' : ',') + '17',
+     f:['34%, 17% ' + L('ou','or') + ' 0%', ''],
+     d:L('Quanto de imposto a empresa pagaria sobre um real a mais de lucro. Como o cálculo completo é difícil, o autor usou uma aproximação de três degraus: 34% para quem não tem prejuízo nem imposto adiado; 17% para quem tem um dos dois; 0% para quem tem os dois.','How much tax the company would pay on one more real of profit. Since the full calculation is hard, the author used a three-step approximation: 34% for those with neither losses nor deferred tax; 17% for those with one of the two; 0% for those with both.'),
+     m:L('Média de 17%: metade da alíquota cheia.','Average of 17%: half the full rate.')},
+    {k:'KI', n:L('Folga (kink)','Room left (kink)'), obs:1820, mean:'2' + (EN ? '.' : ',') + '88',
+     f:[L('lucro operacional','operating profit'), L('juros pagos','interest paid')],
+     d:L('Quantas vezes o lucro antes de juros e imposto cobre os juros pagos. Igual a 1: os juros comem todo o lucro e o desconto é o maior possível. Acima de 1: sobra lucro tributado, e a empresa ainda poderia descontar mais. Abaixo de 1: juros acima do lucro, o desconto extra se perde.','How many times profit before interest and tax covers the interest paid. Equal to 1: interest eats up all the profit and the discount is as large as possible. Above 1: taxed profit is left over, and the company could still deduct more. Below 1: interest above profit, and the extra discount is lost.'),
+     m:L('Média de 2,88: uso conservador da dívida, segundo o autor.','Average of 2.88: a conservative use of debt, according to the author.')},
+    {k:'KP', n:L('Folga ajustada ao risco','Risk-adjusted room'), obs:1819, mean:'1' + (EN ? '.' : ',') + '87',
+     f:[L('lucro operacional','operating profit'), L('quanto ele oscila (desvio-padrão)','how much it swings (standard deviation)')],
+     d:L('A mesma folga, levando em conta que o lucro sobe e desce. Duas empresas com a mesma folga: a de lucro mais instável tem mais chance de cair abaixo de 1 num ano ruim.','The same room left, taking into account that profit goes up and down. Two companies with the same room: the one with more unstable profit is more likely to fall below 1 in a bad year.'),
+     m:L('Média de 1,87: ainda há espaço para mais dívida, segundo o autor.','Average of 1.87: there is still room for more debt, according to the author.')},
+    {k:'PI', n:L('Imposto pago','Tax paid'), obs:1034, mean:'0' + (EN ? '.' : ',') + '37',
+     f:[L('imposto de renda e contribuição pagos','income tax and contribution paid'), L('lucro antes do imposto','profit before tax')],
+     d:L('A fatia do lucro que de fato foi paga em imposto. Quem paga mais imposto teria mais a ganhar com o desconto dos juros.','The share of profit actually paid in tax. Whoever pays more tax would have more to gain from deducting interest.'),
+     m:L('Média de 37% do lucro antes do imposto.','Average of 37% of profit before tax.')}
+  ];
+  // Tabelas 8 e 9: [coef, p] por régua em 4 testes: estático com todas (M1), estático só ela, dinâmico com todas (M1), dinâmico só ela. Sinal esperado: KI −, demais +.
+  var MX = {
+    MTR:{e:1, t:[[-0.6784,.250],[0.0047,.865],[-0.1956,.0001],[-0.2430,.029]], s:'2'},
+    KI:{e:-1, t:[[-0.0430,.0001],[-0.0285,.003],[-0.0088,.0001],[-0.0065,.009]], s:'3'},
+    KP:{e:1, t:[[0.0084,.207],[0.0085,.085],[-0.0123,.685],[0.0085,.001]], s:'4'},
+    PI:{e:1, t:[[0.0090,.197],[0.0087,.199],[0.0094,.129],[0.0233,.016]], s:'5'}
+  };
+  // Tabela 9: dívida do ano anterior (EGt-1), modelos 1 a 5
+  var LAG = [0.7601, 0.7128, 0.7387, 0.7976, 0.7445];
+  // Tabela 9: régua no mesmo ano × defasada, no modelo só com ela
+  var FLIP = [['KI', -0.0065, .009, 0.0046, .0001], ['KP', 0.0085, .001, -0.0006, .741], ['PI', 0.0233, .016, -0.0203, .117], ['MTR', -0.2430, .029, 0.0032, .928]];
+  // Tabela 10: confirmações por característica de controle nos 10 modelos (5 estáticos + 5 dinâmicos)
+  var CTRL = [
+    {n:L('Saúde financeira (Z-Score)','Financial health (Z-Score)'), s:[1,1,1,1,1], d:[1,1,1,1,1], e:'−',
+     t:L('Nota de Altman que soma capital de giro, lucros guardados, lucro operacional, valor de mercado e vendas: quanto mais alta, mais folgada a empresa. Nota mais alta veio com menos dívida nos dez modelos.','Altman’s score, which adds up working capital, retained earnings, operating profit, market value and sales: the higher it is, the more comfortable the company. A higher score came with less debt in all ten models.')},
+    {n:L('Tamanho','Size'), s:[1,1,1,1,1], d:[1,1,1,0,0], e:'+',
+     t:L('Empresas maiores deviam mais. Para o autor, empresas grandes costumam ser mais diversificadas, correm menos risco de quebrar e por isso aguentam mais dívida.','Larger companies owed more. For the author, large companies tend to be more diversified, run less risk of going bust and so can carry more debt.')},
+    {n:L('Lucratividade','Profitability'), s:[0,1,1,1,0], d:[1,1,1,1,1], e:'−',
+     t:L('Quem tinha mais lucro sobre as vendas devia menos. É o que prevê a teoria da ordem de preferência (pecking order): primeiro o dinheiro de casa, depois a dívida.','Those with more profit on sales owed less. That is what pecking order theory predicts: first the money at home, then debt.')},
+    {n:L('Intangíveis','Intangibles'), s:[0,0,0,0,0], d:[1,1,1,1,1], e:'−',
+     t:L('Marcas, patentes e softwares servem mal de garantia a um empréstimo. Mais intangíveis, menos dívida, só nos modelos dinâmicos. Em média, são 16% do ativo, contra 28% de bens físicos.','Brands, patents and software are poor collateral for a loan. More intangibles, less debt, only in the dynamic models. On average they are 16% of assets, against 28% of physical assets.')},
+    {n:L('Crescimento das vendas','Sales growth'), s:[0,0,0,0,0], d:[1,1,1,1,1], e:'+',
+     t:L('Quem crescia mais devia mais, nos modelos dinâmicos: crescer pede dinheiro de fora.','Those growing faster owed more, in the dynamic models: growth needs outside money.')},
+    {n:L('Juros curtos × longos','Short vs long rates'), s:[0,1,1,1,0], d:[0,0,0,1,0], e:'−',
+     t:L('Diferença entre a taxa de juros de curto prazo e a de longo prazo. Quando os juros curtos sobem em relação aos longos, as empresas tomam menos dívida.','Difference between the short-term and long-term interest rates. When short rates rise relative to long rates, companies take on less debt.')},
+    {n:L('Juros sobre capital próprio','Interest on equity'), s:[1,0,0,0,1], d:[1,0,0,0,0], e:'−',
+     t:L('Pagar juros sobre capital próprio, que também descontam imposto, veio com menos dívida em três modelos. Mas em três modelos dinâmicos o sinal saiu ao contrário (mais dívida). Só 7% das observações têm esse pagamento.','Paying interest on equity, which also cuts tax, came with less debt in three models. But in three dynamic models the sign came out the other way (more debt). Only 7% of observations have this payment.')},
+    {n:L('Risco do negócio','Business risk'), s:[0,0,0,0,0], d:[1,0,0,0,1], e:'−',
+     t:L('Quanto o lucro oscila em relação ao ativo. Mais risco, menos dívida, em dois modelos dinâmicos.','How much profit swings relative to assets. More risk, less debt, in two dynamic models.')},
+    {n:L('Idade','Age'), s:[0,0,0,0,0], d:[1,0,0,0,1], e:'+',
+     t:L('Empresas mais velhas deviam mais em dois modelos dinâmicos: para o autor, empresas maduras têm mais capacidade de dívida.','Older companies owed more in two dynamic models: for the author, mature companies have more debt capacity.')},
+    {n:L('Bens físicos','Tangible assets'), s:[0,0,0,0,0], d:[0,1,0,0,0], e:'+',
+     t:L('Máquinas e imóveis servem de garantia, e a teoria esperava mais dívida. Apareceu assim em um modelo só.','Machinery and property serve as collateral, and theory expected more debt. It appeared that way in a single model.')},
+    {n:L('Rentabilidade do ativo','Return on assets'), s:[0,0,0,0,0], d:[0,0,0,0,0], e:'−',
+     t:L('Lucro operacional sobre o ativo. A teoria esperava menos dívida; não confirmou em nenhum modelo (em vários, o sinal saiu positivo).','Operating profit over assets. Theory expected less debt; it was not confirmed in any model (in several, the sign came out positive).')}
+  ];
+
+  /* ================= 01 · CAPA ================= */
+  (function(){
+    var sc = $('hero-scene'), st = makeStage(sc, 380, 200, {ay:'72%', rx:'60deg'}), S = 0.3;
+    rotatable(sc, st, -10, 6);
+    st.appendChild(box({w:90, d:90, x:50, y:50, h:JUR * S, c:'var(--jur)'}));
+    st.appendChild(box({w:90, d:90, x:50, y:50, z:JUR * S, h:(EBIT - JUR) * S, c:'var(--luc)', cls:'off'}));
+    var m = EBIT * RATE, u = JUR * RATE;
+    st.appendChild(box({w:90, d:90, x:230, y:50, h:u * S, c:'var(--jur)'}));
+    st.appendChild(box({w:90, d:90, x:230, y:50, z:u * S, h:(m - u) * S, c:'var(--luc)', cls:'off'}));
+  })();
+
+  /* ================= 02 · A CONTA ================= */
+  (function(){
+    var svg = $('ct-svg'), x0 = 60, x1 = 530, y0 = 270, y1 = 50, JM = 150, SM = 40;
+    function X(j){ return x0 + (x1 - x0) * j / JM; }
+    function Y(s){ return y0 - (y0 - y1) * s / SM; }
+    function save(j){ return RATE * Math.min(j, 100); }
+    var line = 'M' + X(0) + ' ' + Y(0) + ' L' + X(100) + ' ' + Y(34) + ' L' + X(150) + ' ' + Y(34);
+    var base = '<line x1="' + x0 + '" y1="' + y0 + '" x2="' + x1 + '" y2="' + y0 + '" stroke="#94a3b8"/>' +
+      '<line x1="' + x0 + '" y1="' + y0 + '" x2="' + x0 + '" y2="' + y1 + '" stroke="#94a3b8"/>' +
+      [0, 50, 100, 150].map(function(j){ return '<text x="' + X(j) + '" y="' + (y0 + 20) + '" text-anchor="middle" style="font-size:12px; fill:#64748b">' + j + '</text>'; }).join('') +
+      [0, 17, 34].map(function(s){ return '<text x="' + (x0 - 8) + '" y="' + (Y(s) + 4) + '" text-anchor="end" style="font-size:12px; fill:#64748b">' + s + '</text>'; }).join('') +
+      '<text x="' + x1 + '" y="' + (y0 + 44) + '" text-anchor="end" style="font-size:13px; fill:#64748b">' + L('juros pagos →','interest paid →') + '</text>' +
+      '<text x="' + (x0 + 4) + '" y="' + (y1 - 14) + '" style="font-size:13px; fill:#64748b">' + L('imposto poupado','tax saved') + '</text>' +
+      '<line x1="' + X(100) + '" y1="' + (y1 - 4) + '" x2="' + X(100) + '" y2="' + y0 + '" stroke="#0f172a" stroke-dasharray="3 4"/>' +
+      '<text x="' + (X(100) + 6) + '" y="' + (y1 + 8) + '" style="font-size:12px; fill:#0f172a; font-weight:700">' + L('dobra: juros = lucro','bend: interest = profit') + '</text>' +
+      '<path d="' + line + '" fill="none" stroke="var(--red)" stroke-width="4" stroke-linejoin="round"/>';
+    function draw(j){
+      var s = save(j), b = 100 - j, tax = RATE * Math.max(0, b);
+      svg.innerHTML = base + '<circle cx="' + X(j) + '" cy="' + Y(s) + '" r="9" fill="#fff" stroke="var(--red)" stroke-width="4"/>';
+      $('ct-jl').textContent = 'R$ ' + j;
+      $('ct-base').textContent = (b < 0 ? '−' : '') + 'R$ ' + Math.abs(b);
+      $('ct-tax').textContent = 'R$ ' + fmt(tax, 2);
+      $('ct-sav').textContent = 'R$ ' + fmt(s, 2);
+      var k = j ? 100 / j : null, msg;
+      if (j === 0) msg = '<h3>' + L('Sem juros, sem desconto','No interest, no discount') + '</h3><p>' + L('A empresa paga 34% sobre os 100 de lucro: R$ 34 de imposto.','The company pays 34% on the 100 of profit: R$ 34 of tax.') + '</p>';
+      else if (j < 96) msg = '<h3>' + L('Antes da dobra: folga de ','Before the bend: room of ') + fmt(k, 2) + '</h3><p>' + L('Cada real de juros poupa 34 centavos de imposto. O lucro ainda cobre os juros ' + fmt(k, 2) + ' vezes: dá para descontar mais.','Each real of interest saves 34 cents of tax. Profit still covers the interest ' + fmt(k, 2) + ' times: more could be deducted.') + '</p>';
+      else if (j <= 104) msg = '<h3>' + L('Na dobra: folga de ','At the bend: room of ') + fmt(k, 2) + '</h3><p>' + L('Os juros comem quase todo o lucro. O desconto está no máximo: R$ 34, todo o imposto que havia.','Interest eats up almost all the profit. The discount is at its maximum: R$ 34, all the tax there was.') + '</p>';
+      else msg = '<h3>' + L('Depois da dobra: folga de ','Past the bend: room of ') + fmt(k, 2) + '</h3><p>' + L('Os juros passaram do lucro. Não há mais imposto para descontar: cada real extra de juros só custa, sem poupar nada.','Interest has passed profit. There is no more tax to deduct: each extra real of interest only costs, saving nothing.') + '</p>';
+      $('ct-msg').innerHTML = msg;
+    }
+    var r = $('ct-j'); r.addEventListener('input', function(){ draw(+r.value); }); draw(+r.value);
+  })();
+
+  /* ================= 03 · TEORIAS ================= */
+  (function(){
+    var T = [
+      ['1958', 'Modigliani e Miller', L('Num mundo sem impostos, tanto faz dever','In a world without taxes, debt makes no difference'), L('Num mercado perfeito, sem impostos nem atritos, a forma de financiar a empresa não muda o valor dela. É o ponto de partida da teoria.','In a perfect market, with no taxes or frictions, how a company is financed does not change its value. This is the theory’s starting point.')],
+      ['1963', 'Modigliani e Miller', L('Com imposto, dever passa a valer a pena','With tax, debt becomes worthwhile'), L('Os mesmos autores incluem o imposto sobre o lucro: como os juros são descontados, a dívida aumenta o valor da empresa, e as empresas deveriam se endividar mais.','The same authors add the tax on profit: since interest is deducted, debt increases the company’s value, and companies should borrow more.')],
+      ['1973', L('Teoria do equilíbrio','Trade-off theory'), L('Desconto de imposto × risco de quebrar','Tax discount vs risk of going bust'), L('A empresa toma dívida até o ponto em que o ganho com o desconto empata com os custos do risco de não conseguir pagar (Kraus e Litzenberger, 1973; Myers, 1984). É a teoria que a dissertação testa.','The company borrows up to the point where the gain from the discount equals the costs of the risk of not being able to pay (Kraus and Litzenberger, 1973; Myers, 1984). This is the theory the dissertation tests.')],
+      ['1984', L('Ordem de preferência','Pecking order'), L('Primeiro o dinheiro de casa','First the money at home'), L('Myers e Majluf: por haver informação desigual entre a empresa e o mercado, ela prefere usar o próprio lucro, depois dívida e, por último, novas ações. Por essa teoria, quem lucra mais deve menos.','Myers and Majluf: because information is unequal between the company and the market, it prefers its own profit, then debt and, last, new shares. By this theory, whoever profits more owes less.')],
+      ['2000', 'Graham', L('Medir a folga para ver quem é cauteloso','Measuring the room left to see who is cautious'), L('Graham criou a medida da folga (kink) para separar as empresas que usam a dívida de forma conservadora das agressivas, e estimou que o desconto da dívida vale 9,7% do valor das empresas americanas. A dissertação leva essa medida para o Brasil.','Graham created the room-left measure (kink) to separate companies that use debt conservatively from aggressive ones, and estimated that the debt discount is worth 9.7% of the value of American companies. The dissertation brings this measure to Brazil.')]
+    ];
+    var wrap = $('th-line');
+    T.forEach(function(t, i){
+      var b = document.createElement('button'); b.dataset.i = i; b.setAttribute('aria-pressed', 'false');
+      b.innerHTML = '<b>' + t[0] + '</b><span><strong style="color:var(--ink)">' + t[1] + '</strong><br>' + t[2] + '</span>';
+      b.addEventListener('click', function(){ show(i); }); wrap.appendChild(b);
+    });
+    function show(i){ pressed(wrap, 'i', i); var t = T[i]; $('th-panel').innerHTML = '<div class="tag">' + t[0] + ' · ' + t[1] + '</div><h3>' + t[2] + '</h3><p>' + t[3] + '</p>'; }
+    show(2);
+  })();
+
+  /* ================= 04 · BRASIL ================= */
+  (function(){
+    var LAY = [
+      {p:15, n:L('Imposto de renda (parcela principal)','Income tax (main portion)'), d:L('15% sobre o lucro tributável.','15% on taxable profit.')},
+      {p:10, n:L('Adicional do imposto de renda','Income tax surcharge'), d:L('Mais 10% sobre a parte do lucro acima de R$ 20 mil por mês.','A further 10% on the part of profit above R$ 20 thousand a month.')},
+      {p:9, n:L('Contribuição social sobre o lucro (CSLL)','Social contribution on net profit (CSLL)'), d:L('9% sobre o lucro, cobrados à parte do imposto de renda.','9% on profit, charged separately from income tax.')}
+    ];
+    var sc = $('br-scene'), st = makeStage(sc, 220, 220, {ay:'74%', rx:'60deg'}), H = 7, z = 0, slabs = [];
+    rotatable(sc, st, -32, 9);
+    LAY.forEach(function(l, i){
+      var b = box({w:150, d:150, x:35, y:35, z:z, h:l.p * H, c:M.ramp('var(--red)', i, 3), label:l.p + '%'});
+      b.style.cursor = 'pointer'; st.appendChild(b); slabs.push(b); z += l.p * H;
+      b.addEventListener('click', function(){ if (M.wasDrag(sc)) return; pick(i); });
+    });
+    function pick(i){
+      slabs.forEach(function(s, j){ s.classList.toggle('active', i === j); s.style.setProperty('--ox', i === j ? '34px' : '0px'); });
+      var l = LAY[i]; $('br-panel').innerHTML = '<div class="tag">' + l.p + '% ' + L('de 34%','of 34%') + '</div><h3>' + l.n + '</h3><p>' + l.d + ' ' + L('Somados, chegam a 34%: é o desconto máximo que cada real de juros pode trazer.','Together they reach 34%: the largest discount each real of interest can bring.') + '</p>';
+    }
+    var bars = $('br-bars');
+    PIB.forEach(function(c){
+      var d = document.createElement('div'); d.className = 'cb' + (c[0] === 'Brasil' ? ' br' : '');
+      d.innerHTML = '<span>' + L(c[0], c[1]) + '</span><div class="bar"><i data-w="' + (c[2] / 40 * 100) + '"></i></div><b>' + fmt(c[2], c[2] % 1 ? (String(c[2]).split('.')[1].length) : 1) + '%</b>';
+      bars.appendChild(d);
+    });
+    function view(v){
+      pressed($('br-seg'), 'v', v);
+      $('br-tax').hidden = v !== 'tax'; $('br-pib').hidden = v !== 'pib';
+      if (v === 'tax'){ M.fit(); pick(0); }
+      else {
+        each(bars.querySelectorAll('i'), function(i){ i.style.width = '0'; });
+        setTimeout(function(){ each(bars.querySelectorAll('i'), function(i){ i.style.width = i.dataset.w + '%'; }); }, 30);
+        $('br-panel').innerHTML = '<div class="tag">' + L('Carga de tributos, 2013','Tax burden, 2013') + '</div><h3>' + L('Brasil perto da Alemanha','Brazil close to Germany') + '</h3><p>' + L('Os tributos somaram 35,95% do PIB no Brasil, perto dos 36,77% da Alemanha e acima de Estados Unidos, Coreia do Sul e Canadá. Países com renda parecida com a brasileira, como México e Chile, cobram bem menos.','Taxes added up to 35.95% of GDP in Brazil, close to Germany’s 36.77% and above the United States, South Korea and Canada. Countries with incomes similar to Brazil’s, such as Mexico and Chile, charge much less.') + '</p>';
+      }
+    }
+    each($('br-seg').querySelectorAll('button'), function(b){ b.addEventListener('click', function(){ view(b.dataset.v); }); });
+    view('tax');
+  })();
+
+  /* ================= 05 · AMOSTRA ================= */
+  (function(){
+    var f = $('am-fun');
+    FUN.forEach(function(r){
+      var d = document.createElement('div');
+      d.innerHTML = '<div class="fl"><span>' + r.n + '</span><b>' + r.v + '</b></div><div class="fb"><i style="width:' + (r.v / 563 * 100) + '%"></i></div>';
+      f.appendChild(d);
+    });
+  })();
+
+  /* ================= 06 · RÉGUAS ================= */
+  (function(){
+    var sc = $('rg-scene'), st = makeStage(sc, 420, 160, {ay:'70%', rx:'60deg'}), sl = [];
+    rotatable(sc, st, -14, 6);
+    RG.forEach(function(r, i){
+      var b = box({w:70, d:70, x:15 + i * 102, y:45, h:r.obs * 0.1, c:i === 1 ? 'var(--red)' : 'var(--navy)', top:num(r.obs, 0)});
+      st.appendChild(b); sl.push(b);
+      flatLabel(st, r.n, 5 + i * 102, 124, 90, 'font-size:11px');
+      b.addEventListener('click', function(){ if (M.wasDrag(sc)) return; pick(i); });
+    });
+    var seg = $('rg-seg');
+    RG.forEach(function(r, i){ var b = document.createElement('button'); b.dataset.i = i; b.textContent = r.n; b.addEventListener('click', function(){ pick(i); }); seg.appendChild(b); });
+    function pick(i){
+      pressed(seg, 'i', i);
+      sl.forEach(function(s, j){ s.classList.toggle('sel', i === j); });
+      var r = RG[i];
+      var f = r.f[1] ? '<span class="frac"><span>' + r.f[0] + '</span><span>' + r.f[1] + '</span></span>' : '<b>' + r.f[0] + '</b>';
+      $('rg-panel').innerHTML = '<div class="tag">' + r.k + ' · ' + num(r.obs, 0) + L(' empresa-anos',' company-years') + '</div><h3>' + r.n + ' = ' + f + '</h3><p>' + r.d + '</p><p><b>' + r.m + '</b></p>';
+    }
+    pick(1);
+  })();
+
+  /* ================= 07 · FOLGA ================= */
+  (function(){
+    var sc = $('fg-scene'), st = makeStage(sc, 420, 220, {ay:'80%', rx:'60deg'}), S = 0.3;
+    rotatable(sc, st, -10, 6);
+    var jur = box({w:100, d:100, x:50, y:60, h:0, c:'var(--jur)'});
+    var over = box({w:100, d:100, x:50, y:60, h:0, c:'#7f1d1d'});
+    var rest = box({w:100, d:100, x:50, y:60, h:0, c:'var(--luc)', cls:'off'});
+    var dU = box({w:100, d:100, x:260, y:60, h:0, c:'var(--jur)'});
+    var dR = box({w:100, d:100, x:260, y:60, h:0, c:'var(--luc)', cls:'off'});
+    [jur, over, rest, dU, dR].forEach(function(b){ st.appendChild(b); });
+    function set(b, z, h){ b.style.setProperty('--z', z + 'px'); b.style.setProperty('--h', Math.max(0, h) + 'px'); }
+    function draw(j){
+      var inP = Math.min(j, EBIT), ov = Math.max(0, j - EBIT), d = RATE * inP, max = RATE * EBIT;
+      set(jur, 0, inP * S); set(over, inP * S, ov * S); set(rest, inP * S, (EBIT - inP) * S);
+      over.style.visibility = ov ? 'visible' : 'hidden'; rest.style.visibility = EBIT - inP > 0.5 ? 'visible' : 'hidden';
+      set(dU, 0, d * S); set(dR, d * S, (max - d) * S);
+      $('fg-jl').textContent = mi(j);
+      $('fg-k').textContent = j ? fmt(EBIT / j, 2) : '∞';
+      $('fg-d').textContent = mi(Math.min(d, 241)); // a dissertação arredonda 241,7 para 241
+      $('fg-p').textContent = fmt(d / max * 100, 0) + '%';
+      var msg;
+      if (j === 0) msg = '<h3>' + L('Sem dívida, sem desconto','No debt, no discount') + '</h3><p>' + L('Todo o lucro paga imposto. Pela teoria do equilíbrio, a empresa perde o desconto, mas também não corre o risco de não pagar a dívida.','All the profit pays tax. By trade-off theory, the company loses the discount but also runs no risk of failing to pay a debt.') + '</p>';
+      else if (Math.abs(j - JUR) <= 6) msg = '<h3>' + L('Onde a empresa média está','Where the average company is') + '</h3><p>' + L('Juros de 247 para 711 de lucro: folga de 2,88. O desconto, de R$ 84 mi, é pouco mais de um terço do possível. Para chegar à dobra, os juros teriam de subir 188%.','Interest of 247 for 711 of profit: room of 2.88. The discount, R$ 84 m, is just over a third of what is possible. To reach the bend, interest would have to rise 188%.') + '</p>';
+      else if (j < EBIT - 8) msg = '<h3>' + L('Ainda há folga','Room left') + '</h3><p>' + L('O lucro cobre os juros ' + fmt(EBIT / j, 2) + ' vezes. Cada milhão a mais de juros ainda tira 340 mil do imposto.','Profit covers the interest ' + fmt(EBIT / j, 2) + ' times. Each extra million of interest still takes 340 thousand off the tax.') + '</p>';
+      else if (j <= EBIT + 8) msg = '<h3>' + L('No ponto de dobra','At the bending point') + '</h3><p>' + L('Juros iguais ao lucro: folga 1. O desconto chega ao máximo, R$ 241 mi. Para o autor, é o aproveitamento fiscal máximo da dívida, mas aqui a empresa não tem mais lucro de sobra.','Interest equal to profit: room of 1. The discount reaches its maximum, R$ 241 m. For the author, this is the most tax use of debt, but here the company has no profit to spare.') + '</p>';
+      else msg = '<h3>' + L('Juros acima do lucro','Interest above profit') + '</h3><p>' + L('Folga abaixo de 1: a parte vermelho-escura dos juros não desconta mais nada, e a empresa fica com prejuízo antes do imposto. É a política agressiva, na definição de Graham.','Room below 1: the dark-red part of the interest no longer deducts anything, and the company has a loss before tax. This is the aggressive policy, in Graham’s definition.') + '</p>';
+      $('fg-msg').innerHTML = msg;
+    }
+    var r = $('fg-j'); r.addEventListener('input', function(){ draw(+r.value); });
+    each(document.querySelectorAll('#folga .pbtn'), function(b){ b.addEventListener('click', function(){ r.value = b.dataset.j; draw(+b.dataset.j); }); });
+    draw(JUR);
+  })();
+
+  /* ================= 08 · MOSAICO ================= */
+  (function(){
+    var KEYS = ['KI', 'KP', 'PI', 'MTR'];
+    var NAME = {KI:L('Folga','Room left'), KP:L('Folga ajustada','Adjusted room'), PI:L('Imposto pago','Tax paid'), MTR:L('Alíquota marginal','Marginal rate')};
+    var TEST = [L('Estático, todas','Static, all'), L('Estático, só ela','Static, alone'), L('Dinâmico, todas','Dynamic, all'), L('Dinâmico, só ela','Dynamic, alone')];
+    var TNUM = ['8', '8', '9', '9'];
+    function kind(k, i){ var c = MX[k].t[i]; if (c[1] >= 0.1) return 'z'; return (c[0] > 0 ? 1 : -1) === MX[k].e ? 'c' : 'o'; }
+    var sc = $('mx-scene'), st = makeStage(sc, 470, 300, {ay:'66%', rx:'50deg'}), cells = [];
+    rotatable(sc, st, -6, 5);
+    var cw = 68, gx = 26, x0 = 120, y0 = 16, rh = 54, gy = 16;
+    KEYS.forEach(function(k, r){
+      flatLabel(st, NAME[k], -10, y0 + r * (rh + gy) + 16, 122, 'text-align:right; font-size:15px; color:#334155');
+      for (var i = 0; i < 4; i++){
+        var c = MX[k].t[i], kd = kind(k, i);
+        var b = box({w:cw, d:rh, x:x0 + i * (cw + gx) + (i > 1 ? 14 : 0), y:y0 + r * (rh + gy), h:kd === 'z' ? 5 : 12 + stars(c[1]) * 16, c:kd === 'c' ? 'var(--jur)' : kd === 'o' ? 'var(--opp)' : 'var(--ns)', cls:kd === 'o' ? 'stripe' : ''});
+        st.appendChild(b); cells.push({el:b, k:k, i:i});
+        (function(k, i, b){ b.addEventListener('click', function(){ if (M.wasDrag(sc)) return; pick(k, i); }); })(k, i, b);
+      }
+    });
+    for (var i = 0; i < 4; i++) flatLabel(st, TEST[i], x0 + i * (cw + gx) + (i > 1 ? 14 : 0) - 10, y0 + 4 * (rh + gy) - 8, cw + 20, 'text-align:center; font-size:13px; color:#334155');
+    function pick(k, i){
+      cells.forEach(function(c){ c.el.classList.toggle('sel', c.k === k && c.i === i); });
+      var c = MX[k].t[i], kd = kind(k, i);
+      var verdict = kd === 'c' ? L('Ligação esperada','Expected link') : kd === 'o' ? L('Efeito ao contrário do esperado','Effect opposite to expected') : L('Sem efeito claro','No clear effect');
+      var exp = MX[k].e > 0 ? L('mais desconto, mais dívida (sinal +)','more discount, more debt (+ sign)') : L('menos folga, mais dívida (sinal −)','less room, more debt (− sign)');
+      $('mx-panel').innerHTML = '<div class="tag">' + NAME[k] + ' · ' + TEST[i] + ' · ' + L('Tabela ','Table ') + TNUM[i] + '</div><h3>' + verdict + '</h3><p>' + L('Coeficiente ','Coefficient ') + sgn(c[0], 4) + ' (' + pTxt(c[1]) + '). ' + L('Esperado: ','Expected: ') + exp + '.</p>';
+    }
+    // lista textual
+    var list = $('mx-list'), hd = '<div class="hd"><span></span>' + TEST.map(function(t){ return '<span>' + t + '</span>'; }).join('') + '</div>';
+    list.innerHTML = hd + KEYS.map(function(k){ return '<div><b style="font-weight:600">' + NAME[k] + '</b>' + [0, 1, 2, 3].map(function(i){ var kd = kind(k, i); return '<span class="' + kd + '">' + (kd === 'c' ? '✓' : kd === 'o' ? '↔' : '–') + '</span>'; }).join('') + '</div>'; }).join('');
+    var g = $('mx-guess');
+    each(g.querySelectorAll('button'), function(b){
+      b.addEventListener('click', function(){
+        each(g.querySelectorAll('button'), function(x){ x.classList.toggle('right', x.dataset.g === '1'); x.classList.toggle('wrong', x.dataset.g !== '1'); });
+        $('mx-guess-msg').innerHTML = (b.dataset.g === '1' ? L('<b>Acertou.</b> ','<b>Right.</b> ') : L('<b>Foi uma só.</b> ','<b>Just one.</b> ')) +
+          L('A folga (<em>kink</em>) mostrou a ligação nos quatro testes. A folga ajustada e o imposto pago apareceram só em parte. A alíquota marginal não confirmou: no dinâmico, saiu ao contrário.','The room left (<em>kink</em>) showed the link in all four tests. The adjusted room and tax paid appeared only in part. The marginal rate did not confirm: in the dynamic model, it came out the other way.');
+        $('mx-wrap').classList.remove('hide'); M.fit(); pick('KI', 0);
+      });
+    });
+    $('mx-panel').innerHTML = '<p>' + L('Escolha um palpite para revelar a grade.','Choose a guess to reveal the grid.') + '</p>';
+  })();
+
+  /* ================= 09 · MEMÓRIA ================= */
+  (function(){
+    var NM = {KI:L('Folga','Room left'), KP:L('Folga ajustada','Adjusted room'), PI:L('Imposto pago','Tax paid'), MTR:L('Alíquota marginal','Marginal rate')};
+    function cell(v, p){ var on = p < 0.1; return '<i class="' + (v > 0 ? 'up' : 'dn') + '" style="' + (on ? '' : 'opacity:.4') + '">' + (v > 0 ? '▲' : '▼') + ' ' + sgn(v, 4) + '</i><small>(' + pTxt(p) + ')</small>'; }
+    $('mm-flip').innerHTML = FLIP.map(function(f){ return '<tr><td>' + NM[f[0]] + '</td><td>' + cell(f[1], f[2]) + '</td><td>' + cell(f[3], f[4]) + '</td></tr>'; }).join('');
+    var sc = $('mm-scene'), st = makeStage(sc, 420, 160, {ay:'72%', rx:'60deg'}), H = 200, cols = [];
+    rotatable(sc, st, -14, 6);
+    var MN = [L('todas as réguas','all yardsticks'), L('só alíquota','rate only'), L('só folga','room only'), L('só folga ajustada','adj. room only'), L('só imposto pago','tax paid only')];
+    LAG.forEach(function(v, i){
+      st.appendChild(box({w:56, d:56, x:20 + i * 80, y:50, h:H, c:'var(--luc)', cls:'off'}));
+      var b = box({w:56, d:56, x:20 + i * 80, y:50, h:v * H, c:i === 3 ? 'var(--red)' : 'var(--navy)', top:fmt(v, 2)});
+      st.appendChild(b); cols.push(b);
+      flatLabel(st, L('Modelo ','Model ') + (i + 1), 10 + i * 80, 116, 76, 'font-size:11px');
+      b.addEventListener('click', function(){ if (M.wasDrag(sc)) return; pick(i); });
+    });
+    function pick(i){
+      cols.forEach(function(c, j){ c.classList.toggle('sel', i === j); });
+      $('mm-panel').innerHTML = '<div class="tag">' + L('Modelo dinâmico ','Dynamic model ') + (i + 1) + ' · ' + MN[i] + '</div><p>' + L('Peso da dívida do ano anterior: <b>','Weight of the previous year’s debt: <b>') + fmt(LAG[i], 4) + '</b> (' + pTxt(0.0001) + '). ' + L('Em todos os cinco modelos fica entre 0,71 e 0,80: a dívida passada tem alto grau de influência na atual, nas palavras do autor.','In all five models it stays between 0.71 and 0.80: past debt has a high degree of influence on current debt, in the author’s words.') + '</p>';
+    }
+    pick(3);
+  })();
+
+  /* ================= 10 · OUTRAS FORÇAS ================= */
+  (function(){
+    var wrap = $('ct2-list');
+    CTRL.forEach(function(c, i){
+      var n = c.s.concat(c.d).reduce(function(a, b){ return a + b; }, 0);
+      var b = document.createElement('button'); b.dataset.i = i; b.setAttribute('aria-pressed', 'false');
+      b.innerHTML = '<span>' + c.n + '<em>' + L('teoria: ','theory: ') + (c.e === '+' ? L('mais dívida','more debt') : L('menos dívida','less debt')) + '</em></span><span class="bar">' +
+        c.s.map(function(v){ return '<i class="' + (v ? 'on' : '') + '"></i>'; }).join('') + c.d.map(function(v){ return '<i class="dyn ' + (v ? 'on' : '') + '"></i>'; }).join('') + '</span><b>' + n + '/10</b>';
+      b.addEventListener('click', function(){ pick(i); }); wrap.appendChild(b);
+    });
+    function pick(i){
+      pressed(wrap, 'i', i); var c = CTRL[i], ns = c.s.reduce(function(a, b){ return a + b; }, 0), nd = c.d.reduce(function(a, b){ return a + b; }, 0);
+      $('ct2-panel').innerHTML = '<div class="tag">' + ns + L(' de 5 estáticos · ',' of 5 static · ') + nd + L(' de 5 dinâmicos',' of 5 dynamic') + '</div><h3>' + c.n + '</h3><p>' + c.t + '</p>';
+    }
+    pick(0);
+  })();
+
+  M.init();
+})();
+</script>
+</body>
+</html>
