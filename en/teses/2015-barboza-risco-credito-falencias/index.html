@@ -1,0 +1,856 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Who will fail to pay? · PPGA Interactive</title>
+<meta name="description" content="The doctoral thesis of Flávio Luiz de Moraes Barboza (PPGA Mackenzie, 2015) on credit risk: what research already knew, how much capital a bank sets aside depending on whom it lends to, and eight models that try to predict bankruptcy one year ahead, explained in 12 interactive screens.">
+<link rel="alternate" hreflang="pt-BR" href="../../../teses/2015-barboza-risco-credito-falencias/">
+<link rel="alternate" hreflang="en" href="./">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%23e80734%22/><text x=%2216%22 y=%2222%22 font-family=%22Georgia%22 font-size=%2214%22 font-weight=%22700%22 fill=%22white%22 text-anchor=%22middle%22>FB</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:ital,wght@0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/motor.css">
+<link rel="stylesheet" href="../../../assets/ods.css">
+<style>
+  /* Motor compartilhado em assets/motor.css. Aqui: cores de conceito e componentes desta tese. */
+  @property --h{syntax:'<length>'; inherits:true; initial-value:0px;}
+  :root{
+    --ens:var(--navy);   /* modelos de conjunto de árvores (boosting, bagging, random forest) */
+    --svm:#64748b;       /* SVM */
+    --trad:var(--red);   /* tradicionais (análise discriminante, logit, redes neurais) */
+    --off:#cbd5e1;
+  }
+  .note{font-size:.78rem; color:var(--muted); border-left:3px solid var(--neutral); padding:4px 0 4px 12px; margin-top:14px;}
+  .note b{color:var(--ink-2);}
+  .dot{display:inline-block; width:11px; height:11px; border-radius:50%; margin-right:6px; vertical-align:-1px;}
+  .ens-t{color:var(--ens); font-weight:700;} .svm-t{color:var(--svm); font-weight:700;} .trad-t{color:var(--trad); font-weight:700;}
+
+  /* ---------- 01 · Capa ---------- */
+  #capa h1{font-size:clamp(2rem, 4vw, 2.6rem);}
+  .meta{display:grid; gap:2px; margin-top:18px; font-size:.88rem; color:var(--muted);}
+  .meta b{color:var(--ink); font-weight:600;}
+  .cap-legend{display:flex; gap:8px 16px; justify-content:center; flex-wrap:wrap; font-size:.78rem; color:var(--muted); margin-top:6px;}
+  #hero-scene .slab{transition:--h .9s ease, transform .9s ease;}
+  .warn{display:inline-block; margin-top:14px; font-size:.78rem; color:var(--ink-2); background:#f1f5f9; border:1px solid var(--border); border-radius:8px; padding:6px 10px;}
+
+  /* ---------- Componentes comuns ---------- */
+  .panel{background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px 18px; box-shadow:var(--shadow);}
+  .panel h3{font-size:1.05rem; margin-bottom:6px; color:var(--ink);}
+  .panel .tag{font-size:.72rem; letter-spacing:.12em; text-transform:uppercase; font-weight:700; color:var(--muted); margin-bottom:6px;}
+  .panel p{margin:0 0 8px; font-size:.88rem;}
+  .panel p:last-child{margin-bottom:0;}
+  .seg{display:inline-flex; flex-wrap:wrap; border:1px solid var(--border); border-radius:999px; padding:3px; background:var(--card); gap:2px;}
+  .seg button{border:0; background:transparent; border-radius:999px; padding:7px 13px; font-size:.82rem; cursor:pointer; color:var(--ink-2);}
+  .seg button.on{background:var(--ink); color:#fff;}
+  .ctrls{display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; margin:4px 0 10px;}
+  .leg{display:flex; flex-wrap:wrap; gap:6px 14px; font-size:.76rem; color:var(--muted); margin-top:8px;}
+  .leg i{display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:5px; vertical-align:-2px;}
+  .stats{display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-top:14px;}
+  .stat{background:var(--card); border:1px solid var(--border); border-radius:12px; padding:11px 13px;}
+  .stat b{display:block; font-family:var(--serif); font-size:1.3rem; color:var(--ink); line-height:1.2;}
+  .stat span{font-size:.75rem; color:var(--muted); line-height:1.3; display:block;}
+  @media (max-width:600px){ .stats{grid-template-columns:1fr 1fr;} }
+  svg text{font-family:var(--sans);}
+  .slider{display:grid; grid-template-columns:150px 1fr 58px; gap:10px; align-items:center; font-size:.82rem; color:var(--ink-2); margin:8px 0;}
+  .slider input{width:100%; accent-color:var(--ink);}
+  .slider b{text-align:right; font-variant-numeric:tabular-nums; color:var(--ink);}
+  @media (max-width:600px){ .slider{grid-template-columns:110px 1fr 50px; font-size:.76rem;} }
+
+  /* ---------- 02 · Três números ---------- */
+  .eq{display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-family:var(--serif); font-size:1.05rem; color:var(--ink); margin:6px 0 12px;}
+  .eq span{background:var(--card); border:1px solid var(--border); border-radius:8px; padding:4px 10px;}
+  .eq span.res{background:var(--red); color:#fff; border-color:var(--red);}
+  .coins{display:grid; grid-template-columns:repeat(20, minmax(0, 1fr)); gap:3px; margin:10px 0 4px;}
+  .coins i{aspect-ratio:1; border-radius:50%; background:#e2e8f0; transition:background .3s;}
+  .coins i.lost{background:var(--red);}
+  .coins i.back{background:color-mix(in srgb, var(--red) 25%, white);}
+  #el-out{font-size:.9rem; color:var(--ink-2); min-height:3.2em;}
+
+  /* ---------- 03 · Funil ---------- */
+  #fun-scene .slab{cursor:pointer;}
+  #fun-scene .slab.active{--oz:14px;}
+  #fun-scene .face-label{font-size:15px;}
+  #fun-panel{min-height:120px; margin-top:10px;}
+
+  /* ---------- 04 · Países e revistas ---------- */
+  .hb{display:grid; gap:4px; margin-top:6px;}
+  .hb .r{display:grid; grid-template-columns:150px 1fr 54px; gap:8px; align-items:center; font-size:.8rem; color:var(--ink-2);}
+  .hb .tr{height:14px; background:#f1f5f9; border-radius:4px; overflow:hidden;}
+  .hb .tr i{display:block; height:100%; border-radius:4px; transition:width .6s;}
+  .hb b{text-align:right; font-variant-numeric:tabular-nums; color:var(--ink);}
+  @media (max-width:600px){ .hb .r{grid-template-columns:110px 1fr 46px; font-size:.74rem;} }
+
+  /* ---------- 05 · Lacunas ---------- */
+  .gaps{display:grid; gap:8px; margin-top:6px;}
+  .gaps button{display:grid; grid-template-columns:40px 1fr; gap:10px; align-items:center; text-align:left; background:var(--card); border:1px solid var(--border); border-left:5px solid var(--gc, var(--off)); border-radius:10px; padding:9px 12px; cursor:pointer; font-family:inherit; font-size:.84rem; color:var(--ink-2);}
+  .gaps button b{font-family:var(--serif); font-size:1rem; color:var(--ink);}
+  .gaps button.on{box-shadow:0 0 0 2px var(--ink);}
+  #gap-panel{min-height:150px;}
+
+  /* ---------- 06 · A nota de quem empresta ---------- */
+  .rt{width:100%; border-collapse:collapse; font-size:.84rem; font-variant-numeric:tabular-nums; margin-top:6px;}
+  .rt th, .rt td{padding:6px 8px; border-bottom:1px solid var(--border); text-align:right;}
+  .rt th:first-child, .rt td:first-child{text-align:left; font-weight:700; color:var(--ink);}
+  .rt th{font-size:.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:.06em;}
+  .rt .bar{display:inline-block; height:9px; border-radius:3px; vertical-align:middle; margin-right:6px; transition:width .5s;}
+  .rt tr.odd td{background:color-mix(in srgb, var(--red) 8%, white);}
+  .ladder{display:flex; gap:4px; margin:8px 0 4px;}
+  .ladder span{flex:1; text-align:center; color:#fff; font-weight:700; font-size:.8rem; padding:8px 0; border-radius:6px;}
+
+  /* ---------- 07 · Simulador de capital ---------- */
+  #cap-scene .floor-label{font-size:14px; font-weight:700;}
+  #cap-scene .top-label{font-size:13px; color:#fff !important; font-weight:700;}
+  #cap-panel{min-height:120px; margin-top:8px;}
+  .blade{position:absolute; pointer-events:none;}
+
+  /* ---------- 08 · O desenho ---------- */
+  .tl{position:relative; height:54px; margin:12px 0 6px;}
+  .tl div{position:absolute; top:0; height:30px; border-radius:7px; color:#fff; font-size:.76rem; font-weight:700; display:flex; align-items:center; justify-content:center; white-space:nowrap;}
+  .tl small{position:absolute; top:34px; font-size:.72rem; color:var(--muted);}
+  .vars{display:grid; grid-template-columns:repeat(auto-fill, minmax(96px, 1fr)); gap:6px; margin-top:8px;}
+  .vars button{border:1px solid var(--border); border-top:4px solid var(--vc); background:var(--card); border-radius:8px; padding:6px 6px; font-size:.76rem; font-weight:600; cursor:pointer; color:var(--ink-2); font-family:inherit;}
+  .vars button.on{background:var(--vc); color:#fff;}
+  #var-panel{min-height:96px; margin-top:10px;}
+  .scale2{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px;}
+  .scale2 div{background:var(--card); border:1px solid var(--border); border-radius:12px; padding:10px 12px; font-size:.8rem; color:var(--ink-2);}
+  .scale2 b{display:block; font-family:var(--serif); font-size:1.2rem; color:var(--ink);}
+
+  /* ---------- 09 · A corrida ---------- */
+  #race-scene, #cap-scene{perspective:3200px;}
+  #race-scene .slab{cursor:pointer;}
+  #race-scene .slab.active{--oz:12px;}
+  #race-scene .top-label{font-size:12px; color:#fff !important; font-weight:700;}
+  @media (max-width:600px){ #race-scene .floor-label{font-size:15px;} }
+  #race-scene .floor-label{font-size:12px; font-weight:600;}
+  #race-panel{min-height:120px; margin-top:8px;}
+  .mchips{display:flex; flex-wrap:wrap; gap:5px; margin-top:6px;}
+  .mchips button{border:1px solid var(--border); border-left:5px solid var(--mc); background:var(--card); border-radius:8px; padding:5px 10px; font-size:.8rem; font-weight:600; cursor:pointer; color:var(--ink-2); font-family:inherit;}
+  .mchips button.on{background:var(--mc); color:#fff; border-color:var(--mc);}
+
+  /* ---------- 10 · Alarmes ---------- */
+  .twin{display:grid; gap:12px; margin-top:6px;}
+  .twin .lb{font-size:.8rem; color:var(--ink-2); margin-bottom:4px;}
+  .twin .lb b{color:var(--ink);}
+  .sbar{display:flex; height:26px; border-radius:7px; overflow:hidden; background:#f1f5f9;}
+  .sbar i{display:block; height:100%; transition:width .6s; font-style:normal; color:#fff; font-size:.72rem; font-weight:700; display:flex; align-items:center; justify-content:center; white-space:nowrap; overflow:hidden;}
+  .bigq{display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-top:12px;}
+  .bigq div{background:var(--card); border:1px solid var(--border); border-radius:12px; padding:9px 12px;}
+  .bigq b{display:block; font-family:var(--serif); font-size:1.35rem; color:var(--ink); line-height:1.15; font-variant-numeric:tabular-nums;}
+  .bigq span{font-size:.72rem; color:var(--muted); display:block; line-height:1.3;}
+  @media (max-width:600px){ .bigq{grid-template-columns:1fr 1fr;} }
+  #al-panel{min-height:84px; margin-top:10px;}
+
+  /* ---------- 11 · Crescimento ---------- */
+  .pairs{display:grid; gap:7px; margin-top:8px;}
+  .pr{display:grid; grid-template-columns:118px 1fr; gap:10px; align-items:center; font-size:.8rem; background:none; border:1px solid transparent; border-radius:8px; padding:3px 6px; font-family:inherit; color:var(--ink-2); text-align:left; cursor:pointer;}
+  .pr.on{border-color:var(--ink); background:var(--card);}
+  .pr .nm{font-weight:700; color:var(--ink);}
+  .pr .bb{display:grid; gap:3px;}
+  .pr .ln{display:grid; grid-template-columns:1fr 50px; gap:6px; align-items:center;}
+  .pr .tr{height:11px; background:#f1f5f9; border-radius:4px; overflow:hidden;}
+  .pr .tr i{display:block; height:100%; border-radius:4px; transition:width .6s;}
+  .pr .ln b{font-variant-numeric:tabular-nums; text-align:right; font-size:.74rem;}
+  @media (max-width:600px){ .pr{grid-template-columns:84px 1fr; font-size:.72rem;} }
+  #gr-panel{min-height:110px; margin-top:10px;}
+
+  /* ---------- 12 · Na prática, limites e créditos ---------- */
+  .cards4{display:grid; grid-template-columns:1fr; gap:10px; margin-top:8px;}
+  @media (min-width:700px){ .cards4{grid-template-columns:1fr 1fr;} }
+  @media (min-width:1100px){ .cards4{grid-template-columns:repeat(4, 1fr);} }
+  .pcard{background:var(--card); border-radius:12px; padding:12px 14px; box-shadow:var(--shadow); border-top:5px solid var(--pc, var(--ink));}
+  .pcard h3{font-size:.92rem; margin-bottom:4px; color:var(--ink);}
+  .pcard p{margin:0; font-size:.76rem; line-height:1.45; color:var(--ink-2);}
+  .end{display:grid; grid-template-columns:1fr; gap:24px; margin-top:16px;}
+  @media (min-width:920px){ .end{grid-template-columns:1.1fr .9fr; gap:40px;} }
+  .end h3{font-size:1.05rem; margin-bottom:6px;}
+  .limits{display:grid; gap:6px; margin:6px 0 0; padding:0; list-style:none;}
+  .limits li{padding:7px 12px; background:var(--card); border:1px solid var(--border); border-radius:10px; font-size:.77rem; color:var(--ink-2);}
+  .limits li b{color:var(--ink);}
+  .limits li em{font-style:normal; font-size:.7rem; color:var(--muted); white-space:nowrap;}
+  .cite{font-size:.8rem; color:var(--muted); background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px 14px; line-height:1.55; margin-top:6px;}
+  .cite b{color:var(--ink);}
+</style>
+<!-- Contagem anônima de visitas (GoatCounter, sem cookies) -->
+<script data-goatcounter="https://ppga-interativo.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body data-meta="../../../teses/2015-barboza-risco-credito-falencias/meta.json">
+
+<header class="topbar">
+  <a class="brand" href="../../../"><span class="sq">PPGA</span><span>PPGA<br>Interactive</span></a>
+  <div class="counter">
+    <a class="lang" href="../../../teses/2015-barboza-risco-credito-falencias/" hreflang="pt-BR" lang="pt-BR" title="Ler em português"><img class="lang-flag" src="../../../assets/bandeira-br.svg" width="17" height="12" alt="">PT</a>
+    <span id="count">01 / 12</span>
+    <button class="nav-btn" id="prev" aria-label="Previous screen">↑</button>
+    <button class="nav-btn" id="next" aria-label="Next screen">↓</button>
+  </div>
+</header>
+<div class="progress" id="progress"></div>
+<nav class="dots" id="dots" aria-label="Screen navigation"></nav>
+
+<main>
+
+<!-- 01 · CAPA -->
+<section class="slide" id="capa" data-label="Start">
+  <div class="inner grid2 wide-right">
+    <div>
+      <div class="kicker rv">Doctoral thesis · PPGA Mackenzie · 2015</div>
+      <h1 class="rv" style="--d:.1s">Can you see a bankruptcy coming one year ahead?</h1>
+      <p class="sub rv" style="--d:.2s">In three essays on <strong>credit risk</strong>, the thesis mapped the field’s research, simulated how much capital a bank sets aside depending on whom it lends to, and put eight models to predict company bankruptcies one year ahead. The ones that combine <strong>many decision trees</strong> won. Explained in 12 screens.</p>
+      <div class="meta rv" style="--d:.3s">
+        <span><b>Author:</b> Flávio Luiz de Moraes Barboza</span>
+        <span><b>Advisor:</b> Prof. Dr. Leonardo Fernando Cruz Basso</span>
+        <span><b>Program:</b> Graduate Program in Business Administration (PPGA) · Mackenzie Presbyterian University</span>
+      </div>
+      <div class="ctas rv" style="--d:.4s">
+        <a class="btn" href="#tres">Start →</a>
+        <a class="btn ghost" href="#corrida">Skip to the results</a>
+      </div>
+      <span class="warn rv" style="--d:.45s">Academic research: not credit or investment advice.</span>
+    </div>
+    <div class="rv" style="--d:.3s">
+      <div class="fit-wrap"><div class="scene draggable" id="hero-scene" data-fit="560x320" role="img" aria-label="A row of company buildings; from time to time one lights up in red, the model's alarm, and then sinks, the bankruptcy"></div></div>
+      <div class="cap-legend">
+        <span><i class="dot" style="background:var(--ens)"></i>Company</span>
+        <span><i class="dot" style="background:var(--trad)"></i>Alarm one year ahead</span>
+        <span>Illustration, not data</span>
+      </div>
+      <div class="ods-wrap rv" style="--d:.45s">
+        <span class="ods-h">Closest UN Sustainable Development Goals</span>
+        <ul class="ods">
+          <li class="ods-10"><a href="https://sdgs.un.org/goals/goal10" target="_blank" rel="noopener" title="SDG 10 · Reduced Inequalities: Simulates how the Basel II minimum capital rules apply to the credit a bank grants, a matter of financial market regulation."><b>10</b>Reduced Inequalities</a></li>
+          <li class="ods-8"><a href="https://sdgs.un.org/goals/goal8" target="_blank" rel="noopener" title="SDG 8 · Decent Work and Economic Growth: Compares tools that banks can use to assess the bankruptcy risk of companies asking for credit."><b>8</b>Decent Work and Economic Growth</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-cue">scroll<span></span></div>
+</section>
+
+<!-- 02 · TRÊS NÚMEROS -->
+<section class="slide" id="tres" data-label="Risk in three numbers">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">02</span> What credit risk is</div>
+      <h2 class="rv" style="--d:.1s">The loss you expect from a loan fits in three numbers</h2>
+      <p class="rv" style="--d:.15s">Whoever lends runs the risk of not being paid back. Credit risk models, and the Basel II rules for banks, look at three numbers: the <strong>probability of default</strong> (PD), the <strong>share of the money lost</strong> when default happens (LGD, what is not recovered) and the <strong>exposure</strong> (EAD).</p>
+      <div class="eq rv" style="--d:.2s"><span>expected loss</span>=<span>PD</span>×<span>LGD</span>×<span>EAD</span></div>
+      <p class="rv" style="--d:.25s">The expected loss is the “normal” cost of credit. <strong>Economic capital</strong> is the reserve for <em>unexpected</em> losses, those above the average. Move the controls.</p>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <div class="panel">
+        <div class="slider"><span>Chance of default (PD)</span><input type="range" id="pd" min="1" max="20" value="5" aria-label="PD"><b id="pd-v"></b></div>
+        <div class="slider"><span>Share lost (LGD)</span><input type="range" id="lgd" min="10" max="90" step="5" value="40" aria-label="LGD"><b id="lgd-v"></b></div>
+        <div class="coins" id="coins" aria-hidden="true"></div>
+        <div class="leg"><span><i style="background:#e2e8f0; border-radius:50%"></i>paid</span><span><i style="background:color-mix(in srgb, var(--red) 25%, white); border-radius:50%"></i>defaulted, part recovered</span><span><i style="background:var(--red); border-radius:50%"></i>defaulted, part lost</span></div>
+        <p id="el-out" aria-live="polite" style="margin-top:10px"></p>
+      </div>
+      <p class="note"><b>Our illustration</b> with 100 loans of R$ 1,000 each (EAD). The formula is Equation 3.1 of the thesis.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 03 · FUNIL -->
+<section class="slide" id="funil" data-label="Essay 1: the review">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">03</span> Essay 1 · what was already known</div>
+      <h2 class="rv" style="--d:.1s">From over 3,000 articles, 83 read one by one</h2>
+      <p class="rv" style="--d:.15s">The first essay searched three large academic databases (Proquest, Scopus and Web of Science) for articles on credit risk, probability of default and bankruptcy published from 2000 to 2014. To avoid drowning, it kept those that receive at least <strong>five citations a year</strong>, then read and classified each one on nine criteria (topic, method, data source, country, period…).</p>
+      <p class="rv" style="--d:.2s">Tap a stage of the funnel.</p>
+      <div class="stats rv" style="--d:.25s">
+        <div class="stat"><b>9</b><span>classification criteria</span></div>
+        <div class="stat"><b>38%</b><span>of methods: time series (econometrics)</span></div>
+        <div class="stat"><b>28</b><span>articles cited by at least two others in the sample</span></div>
+      </div>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <div class="fit-wrap"><div class="scene draggable" id="fun-scene" data-fit="520x300" role="group" aria-label="3D funnel with three layers: over 3,000 papers, about 100 with five or more citations a year, and 83 analyzed"></div></div>
+      <div class="panel" id="fun-panel" aria-live="polite"></div>
+      <p class="note">Sections 2.2 to 2.4 of the thesis. Layer widths not to scale: 3,000 is thirty times 100.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 04 · PAÍSES E REVISTAS -->
+<section class="slide" id="quem" data-label="Who writes">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">04</span> Essay 1 · who and where</div>
+      <h2 class="rv" style="--d:.1s">More than half of the most-cited articles have a first author in the United States</h2>
+      <p class="rv" style="--d:.15s">Of the 83 articles, <strong>46</strong> have a first author at United States institutions; counting all coauthors, it is 118 of 206 bylines. The data also come mostly from there: the thesis says other regions are “practically unexplored” and studies of emerging markets, such as the BRICS, are scarce.</p>
+      <p class="rv" style="--d:.2s">Four journals hold three quarters of the sample.</p>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <div class="ctrls"><div class="seg" id="q-seg" role="group" aria-label="What to show"><button class="on" data-k="p1">1st author</button><button data-k="pa">All authors</button><button data-k="j">Journals</button></div></div>
+      <div class="hb" id="q-bars" aria-live="polite"></div>
+      <p class="note" id="q-note"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 05 · LACUNAS -->
+<section class="slide" id="lacunas" data-label="Five gaps">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">05</span> Essay 1 · what is missing</div>
+      <h2 class="rv" style="--d:.1s">Plenty of study on who will default, little on how much is lost</h2>
+      <p class="rv" style="--d:.15s">The review ended with five gaps. The strongest, according to the author: models to predict bankruptcy are common, but little is studied about the <strong>size of the losses</strong>, the capital required and how much is recovered after default, because these data are hard to get.</p>
+      <p class="rv" style="--d:.2s">The next two essays tackle two of them. Tap a gap.</p>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <div class="gaps" id="gaps" role="group" aria-label="The five gaps"></div>
+      <div class="leg"><span><i style="background:var(--navy)"></i>tackled in this thesis (our reading of the final remarks)</span></div>
+      <div class="panel" id="gap-panel" style="margin-top:10px" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 · A NOTA DE QUEM EMPRESTA -->
+<section class="slide" id="nota" data-label="Essay 2: the ratings">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">06</span> Essay 2 · capital and rating</div>
+      <h2 class="rv" style="--d:.1s">The bank has a rating too, and the choice of whom to lend to moves it</h2>
+      <p class="rv" style="--d:.15s">Agencies such as Moody’s rate from AAA (safest) down to B and below. The rating a bank wants to have sets how much capital it must hold: the higher the target rating, the more safety required. And capital also depends on the borrowing company: its chance of default (PD) and how much is lost if it defaults (LGD).</p>
+      <p class="rv" style="--d:.2s">The thesis simulated this with the averages of two reports: <strong>1998</strong> and <strong>2002</strong> (after a period of crisis). Switch the year.</p>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <div class="ctrls"><div class="seg" id="r-seg" role="group" aria-label="Year"><button class="on" data-k="0">1998</button><button data-k="1">2002</button></div></div>
+      <table class="rt" id="rt"></table>
+      <div class="panel" id="r-panel" style="margin-top:10px" aria-live="polite"></div>
+      <p class="note">Table 3.1: PD from Moody’s (20-year average) and LGD from the Society of Actuaries. For AAA there are no defaults and no LGD in these reports.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 07 · SIMULADOR DE CAPITAL -->
+<section class="slide" id="capital" data-label="Essay 2: the simulator">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">07</span> Essay 2 · try it</div>
+      <h2 class="rv" style="--d:.1s">Sometimes moving up a rating notch costs no extra capital</h2>
+      <p class="rv" style="--d:.15s">Choose the rating of the company asking for the loan, the data year and how much would be lost if it defaulted (LGD). The towers show the economic capital the bank would need for each rating it wants to have. The blade marks <strong>8%</strong>, the Basel Committee minimum.</p>
+      <p class="rv" style="--d:.2s">The thesis finding: lending to an <strong>A</strong> company with a low loss, the bank aiming at an A rating pays the same 8% as one aiming at BBB, a notch below. Aiming at AA or AAA costs much more.</p>
+      <div class="ctrls rv" style="--d:.25s">
+        <div class="seg" id="c-bor" role="group" aria-label="Borrower rating"><button class="on" data-k="0">Borrower A</button><button data-k="1">BBB</button><button data-k="2">BB</button><button data-k="3">B</button></div>
+        <div class="seg" id="c-yr" role="group" aria-label="Year"><button class="on" data-k="0">1998</button><button data-k="1">2002</button></div>
+      </div>
+      <div class="slider rv" style="--d:.3s"><span>Loss if default (LGD)</span><input type="range" id="c-lgd" min="10" max="50" step="5" value="20" aria-label="LGD"><b id="c-lgd-v"></b></div>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <div class="fit-wrap"><div class="scene draggable" id="cap-scene" data-fit="520x320" role="img" aria-label="Four 3D towers, one per rating the bank wants (AAA, AA, A, BBB), with height equal to the economic capital required, and a red blade at 8%"></div></div>
+      <div class="panel" id="cap-panel" aria-live="polite"></div>
+      <p class="note">Table 3.2 of the thesis (capital as % of the loan). The table has values above 100%, which we show as they are: in practice, the target becomes unfeasible. Towers capped at 100%.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 08 · O DESENHO DO ENSAIO 3 -->
+<section class="slide" id="desenho" data-label="Essay 3: the data">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">08</span> Essay 3 · predicting bankruptcy</div>
+      <h2 class="rv" style="--d:.1s">The models studied 898 companies and were tested on over 13,000</h2>
+      <p class="rv" style="--d:.15s">Using balance sheets from the Compustat database and the bankruptcy list of the Salomon Center (New York University), the models learned from <strong>449 companies that went bankrupt</strong> from 1985 to 2005 and the same number of companies that never did. Then they were tested on companies from 2006 to 2013 they had never seen, looking at the figures from <strong>one year before</strong> the bankruptcy.</p>
+      <div class="tl rv" style="--d:.2s" aria-hidden="true">
+        <div style="left:0; width:72%; background:var(--navy)">1985–2005 · learn</div>
+        <div style="left:73%; width:27%; background:var(--red)">2006–2013 · test</div>
+        <small style="left:0">449 bankrupt + 449 solvent</small>
+        <small style="right:0">133 bankrupt + 13,167 solvent</small>
+      </div>
+      <div class="scale2 rv" style="--d:.25s">
+        <div><b>50%</b>of training companies went bankrupt (balanced sample, as Altman did in 1968)</div>
+        <div><b>1%</b>of test companies went bankrupt (133 of 13,300), much closer to real life</div>
+      </div>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <p style="font-size:.9rem; margin:0 0 4px">Eleven pieces of information on each company: the five of the classic <strong>Altman Z-Score</strong> (1968) and six growth and change indicators suggested by <strong>Carton and Hofer</strong> (2006). Tap one.</p>
+      <div class="vars" id="vars" role="group" aria-label="The eleven variables"></div>
+      <div class="leg"><span><i style="background:var(--navy)"></i>Z-Score by Altman</span><span><i style="background:var(--red)"></i>Carton and Hofer</span></div>
+      <div class="panel" id="var-panel" aria-live="polite"></div>
+      <p class="note">Table 4.1 and section 4.2. The text speaks of “13,300 companies considered solvent”; according to the tables, 13,300 is the test total (133 bankrupt and 13,167 solvent).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 09 · A CORRIDA -->
+<section class="slide" id="corrida" data-label="Essay 3: the scoreboard">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">09</span> Essay 3 · eight models</div>
+      <h2 class="rv" style="--d:.1s">Random forest, bagging and boosting came out ahead; discriminant analysis came last</h2>
+      <p class="rv" style="--d:.15s">The three <span class="ens-t">machine learning models that combine hundreds of decision trees</span> had the best separation between bankrupt and healthy companies (AUC near 93%) and the highest overall accuracy. Neural networks and logistic regression caught more bankrupt companies, but at the cost of many false alarms. <span class="trad-t">Discriminant analysis</span>, the method of the original Z-Score, came closest to a coin toss.</p>
+      <div class="ctrls rv" style="--d:.2s"><div class="seg" id="race-met" role="group" aria-label="Measure"><button class="on" data-k="auc">AUC</button><button data-k="caught">Bankrupt caught</button><button data-k="fa">False alarms</button><button data-k="acc">Overall accuracy</button></div></div>
+      <div class="mchips rv" style="--d:.25s" id="race-chips" role="group" aria-label="Choose model"></div>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <div class="fit-wrap"><div class="scene draggable" id="race-scene" data-fit="580x320" role="group" aria-label="Eight 3D towers, one per model, with height equal to the chosen measure, from 0 to 100%, and a blade with the chance benchmark"></div></div>
+      <div class="leg"><span><i style="background:var(--ens)"></i>tree ensembles</span><span><i style="background:var(--svm)"></i>SVM</span><span><i style="background:var(--trad)"></i>traditional</span><span><i style="background:color-mix(in srgb, var(--red) 40%, white)"></i>blade: chance benchmark</span></div>
+      <div class="panel" id="race-panel" aria-live="polite"></div>
+      <p class="note">Table 4.11 (test with 13,300 companies). Towers start at zero. In the thesis, neural networks are grouped with the traditional methods.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 · ALARMES -->
+<section class="slide" id="alarmes" data-label="The alarms">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">10</span> Essay 3 · what an alarm is worth</div>
+      <h2 class="rv" style="--d:.1s">87% accuracy looks low, and saying nobody will go bankrupt gets 99% right</h2>
+      <p class="rv" style="--d:.15s">In the test, only 1 company in 100 went bankrupt. A “model” that always says “won’t go bankrupt” is 99% right and useless: it misses every bankruptcy. So what matters is how many bankrupt companies the model caught and how many false alarms it raised to do so.</p>
+      <p class="rv" style="--d:.2s">With random forest, out of every 100 companies that got the alarm, about <strong>6</strong> actually went bankrupt. It seems few, but it is six times the chance of a company picked at random (1 in 100). Choose a model.</p>
+      <div class="mchips rv" style="--d:.25s" id="al-chips" role="group" aria-label="Choose model"></div>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <div class="twin">
+        <div><div class="lb">The <b>133</b> companies that went bankrupt</div><div class="sbar" id="bar-f"></div></div>
+        <div><div class="lb">The <b>13,167</b> that did not</div><div class="sbar" id="bar-nf"></div></div>
+      </div>
+      <div class="leg"><span><i style="background:var(--red)"></i>alarm raised</span><span><i style="background:#cbd5e1"></i>no alarm</span></div>
+      <div class="bigq">
+        <div><span>Bankrupt companies caught</span><b id="q1"></b></div>
+        <div><span>False alarms</span><b id="q2"></b></div>
+        <div><span>Of every 100 alarms, actually bankrupt</span><b id="q3"></b></div>
+      </div>
+      <div class="panel" id="al-panel" aria-live="polite"></div>
+      <p class="note">Confusion matrices of Tables 4.3 to 4.10. <b>Our reading:</b> “of every 100 alarms” and the “nobody goes bankrupt” model are our calculations with these numbers; the thesis does not make them.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 11 · CRESCIMENTO -->
+<section class="slide" id="crescimento" data-label="What growth adds">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">11</span> Essay 3 · the variables matter</div>
+      <h2 class="rv" style="--d:.1s">Without the growth indicators, the trees let more bankruptcies slip by</h2>
+      <p class="rv" style="--d:.15s">The author reran the test with only Altman’s five variables. In the three tree ensembles, the share of bankrupt companies caught fell from about 82% to about 77%. The other five models caught <em>more</em> bankrupt companies with fewer variables, but at the cost of more false alarms.</p>
+      <div class="ctrls rv" style="--d:.2s"><div class="seg" id="gr-seg" role="group" aria-label="Measure"><button class="on" data-k="caught">Bankrupt caught</button><button data-k="fa">False alarms</button><button data-k="auc">AUC</button></div></div>
+      <p class="note rv" style="--d:.25s">Tables 4.11 and 4.12. The Altman-only test used a slightly different sample (147 bankrupt and 14,553 solvent), because it does not need three years of data to compute growth.</p>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <div class="pairs" id="pairs" role="group" aria-label="Each model with the 11 variables and with Altman’s 5 only"></div>
+      <div class="leg"><span><i style="background:var(--navy)"></i>11 variables (Altman + growth)</span><span><i style="background:#94a3b8"></i>Altman’s 5 only</span></div>
+      <div class="panel" id="gr-panel" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 · NA PRÁTICA, LIMITES E CRÉDITOS -->
+<section class="slide" id="creditos" data-label="In practice and credits">
+  <div class="inner">
+    <div class="kicker rv"><span class="n">12</span> In practice, limits and credits</div>
+    <h2 class="rv" style="--d:.1s">Better models help decide, but do not decide alone</h2>
+    <div class="cards4">
+      <div class="pcard rv" style="--d:.15s; --pc:var(--ens)"><h3>Banks and credit analysts</h3><p>Random forest, bagging and boosting separate better the companies that will go bankrupt, with stable results; the author suggests that banks and risk managers look into them.</p></div>
+      <div class="pcard rv" style="--d:.2s; --pc:var(--red)"><h3>Risk managers</h3><p>When choosing whom to lend to, it pays to look at the effect on capital and on the bank’s own rating too: within some loss ranges, the better rating comes with no extra capital.</p></div>
+      <div class="pcard rv" style="--d:.25s; --pc:var(--svm)"><h3>Bankruptcy modelers</h3><p>Growth (assets, sales, employees) and change indicators add information to the 1968 Z-Score.</p></div>
+      <div class="pcard rv" style="--d:.3s; --pc:#334155"><h3>Researchers in Brazil</h3><p>The author hopes to extend the studies to the Brazilian economy, where loss data (LGD) are “practically impossible” to find outside the banks.</p></div>
+    </div>
+    <div class="end">
+      <div class="rv" style="--d:.35s">
+        <h3>What this research does not say</h3>
+        <ul class="limits">
+          <li><b>Predicting is not profiting.</b> The thesis measures hits and misses, but does not compute what it costs to deny credit to a healthy company or how much is lost with an unforeseen bankruptcy. <em>· our note</em></li>
+          <li><b>Little loss data.</b> Essay 2 uses averages from two reports (1998 and 2002) and PD and LGD from different sources; the link between PD and LGD is left for future studies. <em>· according to the author</em></li>
+          <li><b>Company figures only.</b> Economy-wide variables (interest rates, crises, country risk) were left out of essay 3. <em>· according to the author</em></li>
+          <li><b>North American companies.</b> Essay 3 uses US and Canadian companies; the result may change elsewhere. <em>· our note</em></li>
+          <li><b>Simulation, not a real portfolio.</b> The capital in essay 2 is computed for one loan at a time, without a bank’s whole portfolio. <em>· according to the author</em></li>
+        </ul>
+        <p class="warn" style="display:block">Academic research: not credit or investment advice.</p>
+      </div>
+      <div class="rv" style="--d:.4s">
+        <h3>Credits</h3>
+        <div class="cite"><b>How to cite</b><br>BARBOZA, Flávio Luiz de Moraes. <em>Modelos computacionais e probabilísticos em riscos de crédito.</em> Doctoral thesis (Business Administration) — Universidade Presbiteriana Mackenzie, São Paulo, 2015. Advisor: Prof. Dr. Leonardo Fernando Cruz Basso.</div>
+        <p style="margin-top:10px; font-size:.8rem">Thesis in three essays. Supported by Banco Santander, CAPES, Centro Paula Souza and Mackenzie; bankruptcy data from the credit research program of the Salomon Center (NYU), where the author studied with Edward Altman. This version simplifies the thesis for a general audience.</p>
+        <div class="ctas" style="margin-top:12px">
+          <a class="btn" id="full-text" href="#" target="_blank" rel="noopener" style="display:none">Read the full thesis (in Portuguese)</a>
+          <a class="btn ghost" href="#capa">↑ Back to start</a>
+          <a class="btn ghost" href="../../../">Other research</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script src="../../../assets/motor.js"></script>
+<script>
+(function(){
+  "use strict";
+  var M = Motor, reduce = M.reduce, $ = M.$, each = M.each;
+  var box = M.box, makeStage = M.makeStage, flatLabel = M.flatLabel, rotatable = M.rotatable;
+  var EN = M.lang === 'en';
+  var LOC = EN ? 'en-US' : 'pt-BR';
+  function L(pt, en){ return EN ? en : pt; }
+  function num(n, d){ return n.toLocaleString(LOC, {minimumFractionDigits:d || 0, maximumFractionDigits:d || 0}); }
+  function pct(n, d){ return num(n, d === undefined ? 1 : d) + '%'; }
+  function segBtns(id, fn){ each($(id).children, function(b){ b.setAttribute('aria-pressed', b.classList.contains('on')); b.addEventListener('click', function(){ each($(id).children, function(x){ x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); fn(b.dataset.k); }); }); }
+
+  /* ================= DADOS DA TESE ================= */
+  // Ensaio 3, Tabela 4.11 e matrizes 4.3–4.10 (teste: 133 falidas, 13.167 solventes)
+  // tp = falidas pegas, fn = falidas não pegas, fp = alarmes falsos, tn = solventes sem alarme
+  // Tabela 4.12 (só Altman: 147 falidas, 14.553 solventes): a*
+  var MODELS = [
+    {k:'rf',   sn:'RF', n:'Random forest',            f:'ens',  auc:92.92, acc:87.06, e1:16.54, e2:12.90, tp:111, fn:22, fp:1699, tn:11468, atp:112, afn:35, afp:2017, atn:12536, ae1:23.81, ae2:13.86, aauc:91.15},
+    {k:'bst',  sn:'Boost.', n:'Boosting',                 f:'ens',  auc:92.97, acc:86.65, e1:18.80, e2:13.29, tp:108, fn:25, fp:1750, tn:11417, atp:113, afn:34, afp:1978, atn:12575, ae1:23.13, ae2:13.59, aauc:91.25},
+    {k:'bag',  sn:'Bagg.', n:'Bagging',                  f:'ens',  auc:92.48, acc:85.67, e1:17.29, e2:14.30, tp:110, fn:23, fp:1883, tn:11284, atp:116, afn:31, afp:2101, atn:12452, ae1:21.09, ae2:14.44, aauc:91.49},
+    {k:'rbf',  sn:L('SVM-R','SVM-R'), n:L('SVM radial','Radial SVM'), f:'svm', auc:85.17, acc:79.77, e1:21.05, e2:20.22, tp:105, fn:28, fp:2662, tn:10505, atp:129, afn:18, afp:3653, atn:10900, ae1:12.24, ae2:25.01, aauc:89.54},
+    {k:'lin',  sn:L('SVM-L','SVM-L'), n:L('SVM linear','Linear SVM'), f:'svm', auc:67.20, acc:71.52, e1:7.52,  e2:28.69, tp:123, fn:10, fp:3778, tn:9389,  atp:141, afn:6,  afp:5350, atn:9203,  ae1:4.08,  ae2:36.76, aauc:66.31},
+    {k:'ann',  sn:L('RN','NN'), n:L('Redes neurais','Neural networks'), f:'trad', auc:90.08, acc:72.98, e1:6.77, e2:27.23, tp:124, fn:9, fp:3585, tn:9582, atp:138, afn:9, afp:4506, atn:10047, ae1:6.12, ae2:30.96, aauc:91.09},
+    {k:'log',  sn:'Logit', n:L('Regressão logística','Logistic regression'), f:'trad', auc:90.10, acc:76.29, e1:11.28, e2:23.84, tp:118, fn:15, fp:3139, tn:10028, atp:133, afn:14, afp:4894, atn:9659, ae1:9.52, ae2:33.63, aauc:86.18},
+    {k:'mda',  sn:L('AD','DA'), n:L('Análise discriminante','Discriminant analysis'), f:'trad', auc:63.68, acc:52.18, e1:35.34, e2:47.95, tp:86, fn:47, fp:6313, tn:6854, atp:119, afn:28, afp:7299, atn:7254, ae1:19.05, ae2:50.15, aauc:67.40}
+  ];
+  var FCOL = {ens:'#1f3b73', svm:'#64748b', trad:'#e80734'};
+  var FCSS = {ens:'var(--ens)', svm:'var(--svm)', trad:'var(--trad)'};
+  var DESC = {
+    rf:L('Centenas de árvores de decisão, cada uma treinada com um sorteio diferente de empresas e de variáveis, votam; vale a maioria.','Hundreds of decision trees, each trained on a different draw of companies and variables, vote; the majority wins.'),
+    bst:L('Árvores feitas uma depois da outra, cada uma focando nas empresas que as anteriores erraram.','Trees built one after another, each one focusing on the companies the previous ones got wrong.'),
+    bag:L('Muitas árvores treinadas com sorteios das empresas; a resposta é o voto da maioria.','Many trees trained on draws of the companies; the answer is the majority vote.'),
+    rbf:L('Máquina de vetores de suporte com fronteira curva (núcleo radial).','Support vector machine with a curved border (radial kernel).'),
+    lin:L('Máquina de vetores de suporte com fronteira reta (núcleo linear).','Support vector machine with a straight border (linear kernel).'),
+    ann:L('Camadas de unidades simples que combinam as variáveis; a tese aponta que suas respostas oscilam.','Layers of simple units that combine the variables; the thesis notes that their outputs fluctuate.'),
+    log:L('A regressão logística, usada em falências desde Ohlson (1980), dá a probabilidade de falir.','Logistic regression, used for bankruptcy since Ohlson (1980), gives the probability of going bankrupt.'),
+    mda:L('A análise discriminante do Z-Score original de Altman (1968): uma soma ponderada que separa os dois grupos por uma linha reta.','The discriminant analysis of Altman’s original Z-Score (1968): a weighted sum that separates the two groups with a straight line.')
+  };
+  function caught(m){ return 100 - m.e1; }
+  function prec(m){ return 100 * m.tp / (m.tp + m.fp); }
+
+  // Ensaio 2, Tabela 3.1: [PD%, LGD%] por nota, 1998 e 2002
+  var RATES = [
+    {r:'AAA', y:[[0.00, null], [0.00, null]]},
+    {r:'AA',  y:[[0.03, 75], [0.02, 33]]},
+    {r:'A',   y:[[0.01, 17], [0.02, 26]]},
+    {r:'BBB', y:[[0.12, 25], [0.22, 35]]},
+    {r:'BB',  y:[[1.29, 29], [1.28, 29]]},
+    {r:'B',   y:[[6.47, 37], [6.51, 39]]}
+  ];
+  // Ensaio 2, Tabela 3.2: capital econômico (%) [ano][tomador A, BBB, BB, B][LGD 10..50 de 5 em 5][meta AAA, AA, A, BBB]
+  var EC = [[
+    [[100,100,8,8],[100,100,8,8],[100,40.32,8,8],[100,50.41,8,8],[100,60.49,8.02,8],[100,70.57,9.36,8],[100,80.65,10.69,8],[100,90.73,12.03,8],[100,100.81,13.37,8]],
+    [[99.87,99.87,17.21,8],[99.81,99.81,25.81,8],[99.74,99.74,34.42,8],[99.68,76.06,43.02,8],[99.61,91.27,51.62,8.02],[99.55,106.48,60.23,9.36],[99.48,121.70,68.83,10.69],[99.42,136.91,77.44,12.03],[99.36,152.12,86.04,13.37]],
+    [[99.87,99.87,26.96,16.56],[99.81,99.81,40.44,24.83],[99.74,99.74,53.92,33.11],[99.68,99.68,67.40,41.39],[99.61,96.14,80.87,49.67],[99.55,112.16,94.35,57.94],[99.48,128.18,107.83,66.22],[99.42,144.21,121.31,74.50],[99.36,160.23,134.79,82.78]],
+    [[99.35,99.35,25.20,21.83],[99.03,99.03,37.80,32.74],[98.71,98.71,50.40,43.65],[98.38,98.38,63.01,54.57],[98.06,98.06,75.61,65.48],[97.74,97.74,88.21,76.39],[97.41,104.62,100.81,87.31],[97.09,117.70,113.41,98.22],[96.77,130.78,126.01,109.13]]
+  ],[
+    [[100,100,8,8],[100,100,8,8],[100,100,8,8],[100,100,8,8],[99.99,70.56,8.05,8],[99.99,82.32,9.39,8],[99.99,94.08,10.73,8],[99.99,105.84,12.08,8],[99.99,117.60,13.42,8]],
+    [[99.87,99.87,16.93,8],[99.81,99.81,25.40,8],[99.74,99.74,33.87,8],[99.68,99.68,42.34,8],[99.62,99.62,50.80,8.03],[99.55,93.42,59.27,9.37],[99.49,106.76,67.74,10.70],[99.42,120.11,76.20,12.04],[99.36,133.46,84.67,13.38]],
+    [[99.87,99.87,24.76,12.89],[99.81,99.81,37.14,19.33],[99.74,99.74,49.52,25.77],[99.68,99.68,61.90,32.22],[99.62,96.12,74.27,38.66],[99.55,112.14,86.65,45.10],[99.49,128.16,99.03,51.54],[99.42,144.18,111.41,57.99],[99.36,160.20,123.79,64.43]],
+    [[99.35,99.35,23.74,19.88],[99.02,99.02,35.61,29.83],[98.70,98.70,47.49,39.77],[98.37,98.37,59.36,49.71],[98.05,98.05,71.23,59.65],[97.72,97.72,83.10,69.59],[97.40,99.43,94.97,79.53],[97.07,111.86,106.84,89.48],[96.75,124.29,118.71,99.42]]
+  ]];
+  var TARGETS = ['AAA','AA','A','BBB'];
+  var BORR = ['A','BBB','BB','B'];
+
+  /* ================= 01 · CAPA ================= */
+  // Quarteirão de prédios-empresa com caixa-d'água no telhado; um acende (alarme) e depois afunda (falência). Ilustração.
+  (function(){
+    var sc = $('hero-scene'), st = makeStage(sc, 500, 210, {ay:'62%'});
+    var P = [[10,30,70,54,150],[96,24,52,60,190],[164,36,80,48,120],[262,26,58,58,175],[338,34,70,50,135],[424,28,60,56,160],
+             [24,128,64,58,95],[108,132,74,50,120],[200,126,56,60,85],[276,134,82,48,110],[378,128,66,58,100]];
+    var bs = [];
+    P.forEach(function(q, i){
+      var col = i < 6 ? 'var(--navy)' : '#3f5a8f';
+      var b = box({w:q[2], d:q[3], x:q[0], y:q[1], h:q[4], c:col});
+      var r = box({w:16, d:16, x:q[0] + q[2] / 2 - 8, y:q[1] + q[3] / 2 - 8, z:q[4], h:14, c:'#94a3b8'});
+      st.appendChild(b); st.appendChild(r); bs.push({el:b, roof:r, h:q[4], col:col});
+    });
+    rotatable(sc, st, -22, 8);
+    if (reduce) return;
+    var phase = -1, cur = null;
+    M.onTick(function(t){
+      var p = Math.floor(t / 1.4);
+      if (p === phase) return; phase = p;
+      var s = p % 3;
+      if (s === 0){ cur = bs[Math.floor(Math.random() * bs.length)]; cur.el.style.setProperty('--c', 'var(--red)'); }
+      else if (s === 1 && cur){ cur.el.style.setProperty('--h', '6px'); cur.roof.style.setProperty('--z', '6px'); }
+      else if (cur){ var c = cur; c.el.style.setProperty('--h', c.h + 'px'); c.roof.style.setProperty('--z', c.h + 'px'); c.el.style.setProperty('--c', c.col); }
+    });
+  })();
+
+  /* ================= 02 · TRÊS NÚMEROS ================= */
+  (function(){
+    var cw = $('coins');
+    for (var i = 0; i < 100; i++) cw.appendChild(document.createElement('i'));
+    function draw(){
+      var pd = +$('pd').value, lgd = +$('lgd').value;
+      $('pd-v').textContent = pd + '%'; $('lgd-v').textContent = lgd + '%';
+      each(cw.children, function(c, i){ c.className = i < pd ? 'lost' : ''; });
+      // dentro das moedas de calote, a parte recuperada fica clara (proporção 1 − LGD, arredondada em moedas)
+      var back = Math.round(pd * (1 - lgd / 100));
+      for (var j = pd - back; j < pd; j++) cw.children[j].className = 'back';
+      var el = 100 * 1000 * (pd / 100) * (lgd / 100);
+      $('el-out').innerHTML = L('Em 100 empréstimos de R$ 1.000, cerca de <b>' + pd + '</b> dão calote e, de cada um, perdem-se <b>' + lgd + '%</b>. Perda esperada: <b>R$ ' + num(el) + '</b> em R$ 100.000, ou <b>' + pct(pd * lgd / 100, 2) + '</b> do total emprestado.',
+        'In 100 loans of R$ 1,000, about <b>' + pd + '</b> default and, on each, <b>' + lgd + '%</b> is lost. Expected loss: <b>R$ ' + num(el) + '</b> out of R$ 100,000, or <b>' + pct(pd * lgd / 100, 2) + '</b> of the total lent.');
+    }
+    $('pd').addEventListener('input', draw); $('lgd').addEventListener('input', draw);
+    draw();
+  })();
+
+  /* ================= 03 · FUNIL ================= */
+  (function(){
+    var sc = $('fun-scene'), st = makeStage(sc, 420, 260, {ay:'60%'});
+    var LAY = [
+      {w:400, d:240, h:34, z:0,   c:'#cbd5e1', lb:L('3.000+','3,000+'),
+       t:L('Mais de 3 mil trabalhos','Over 3,000 papers'),
+       p:L('Busca com “credit risk”, “probability of default” e “bankruptcy”, só artigos em inglês de revistas acadêmicas de negócios, economia e finanças, de janeiro de 2000 a dezembro de 2014.','Search for “credit risk”, “probability of default” and “bankruptcy”, only English-language articles in academic business, economics and finance journals, from January 2000 to December 2014.')},
+      {w:250, d:150, h:34, z:34,  c:'#64748b', lb:L('~100','~100'),
+       t:L('Cerca de cem com 5+ citações por ano','About a hundred with 5+ citations a year'),
+       p:L('A média de citações por ano desde a publicação não pune artigos recentes e mantém os clássicos; tira os que ficaram para trás.','Average citations per year since publication does not penalize recent articles and keeps the classics; it drops those left behind.')},
+      {w:120, d:72, h:34, z:68,  c:'var(--red)', lb:'83',
+       t:L('83 artigos lidos e codificados','83 articles read and coded'),
+       p:L('Na leitura, saíram os que não tratavam de fato de risco de crédito. Cada um dos 83 foi classificado em nove critérios e teve objetivo, conclusão e contribuição resumidos.','During reading, those not really about credit risk were removed. Each of the 83 was classified on nine criteria, with its goal, conclusion and contribution summarized.')}
+    ];
+    var bs = [];
+    LAY.forEach(function(l, i){
+      var b = box({w:l.w, d:l.d, x:(420 - l.w) / 2, y:(260 - l.d) / 2, z:l.z, h:l.h, c:l.c, label:l.lb});
+      b.addEventListener('click', function(){ if (!M.wasDrag(sc)) show(i); });
+      st.appendChild(b); bs.push(b);
+    });
+    rotatable(sc, st, -28, 7);
+    function show(i){
+      bs.forEach(function(b, j){ b.classList.toggle('active', j === i); });
+      $('fun-panel').innerHTML = '<div class="tag">' + L('Etapa ', 'Stage ') + (i + 1) + L(' de 3', ' of 3') + '</div><h3>' + LAY[i].t + '</h3><p>' + LAY[i].p + '</p>';
+    }
+    show(2);
+  })();
+
+  /* ================= 04 · PAÍSES E REVISTAS ================= */
+  (function(){
+    // Tabela 2.4: [país, 1º autor, total de autorias]
+    var C = [[L('Estados Unidos','United States'),46,118],[L('Alemanha','Germany'),6,13],[L('Reino Unido','United Kingdom'),6,12],[L('Canadá','Canada'),5,11],[L('Itália','Italy'),2,11],['China',4,9],[L('Espanha','Spain'),4,9],[L('Suíça','Switzerland'),5,7],[L('Outros 9 países','Other 9 countries'),5,16]];
+    // Tabela 2.5
+    var J = [['Journal of Banking & Finance',22],['Journal of Finance',16],['Journal of Financial Economics',15],['Review of Financial Studies',10],['Econometrica',3],['J. of Int. Money & Finance',2],[L('Outras (1 artigo cada)','Others (1 article each)'),15]];
+    function draw(k){
+      var rows, tot, note;
+      if (k === 'j'){ rows = J.map(function(j){ return [j[0], j[1]]; }); tot = 83; note = L('Tabela 2.5. Soma 83 artigos. As quatro primeiras somam 63 (76%).','Table 2.5. Total 83 articles. The first four add up to 63 (76%).'); }
+      else { var ix = k === 'p1' ? 1 : 2; rows = C.map(function(c){ return [c[0], c[ix]]; }); tot = k === 'p1' ? 83 : 206;
+        note = k === 'p1' ? L('Tabela 2.4: país da instituição do primeiro autor dos 83 artigos.','Table 2.4: country of the first author’s institution for the 83 articles.') : L('Tabela 2.4: todas as 206 assinaturas, do 1º ao 5º autor. “Outros” soma Suécia, Grécia, Holanda, Singapura, Dinamarca, Israel, Paraguai, Portugal e Turquia (contagem nossa).','Table 2.4: all 206 bylines, from 1st to 5th author. “Others” adds Sweden, Greece, the Netherlands, Singapore, Denmark, Israel, Paraguay, Portugal and Turkey (our count).'); }
+      var mx = Math.max.apply(null, rows.map(function(r){ return r[1]; }));
+      $('q-bars').innerHTML = rows.map(function(r, i){
+        var col = (k === 'j' ? i < 4 : i === 0) ? 'var(--navy)' : '#94a3b8';
+        return '<div class="r"><span>' + r[0] + '</span><span class="tr"><i style="width:' + (100 * r[1] / mx) + '%; background:' + col + '"></i></span><b>' + r[1] + '</b></div>';
+      }).join('');
+      $('q-note').textContent = note;
+    }
+    segBtns('q-seg', draw); draw('p1');
+  })();
+
+  /* ================= 05 · LACUNAS ================= */
+  (function(){
+    var G = [
+      {t:L('Dados fora dos EUA e risco da contraparte','Data beyond the US and counterparty risk'), on:false,
+       p:L('A literatura usa sobretudo dados do mercado americano, e indicadores do mercado de ações são difíceis de usar em outros lugares. Sugere seguir estudos que analisam o risco da contraparte ou a transferência de risco por derivativos.','The literature mostly uses US market data, and stock market indicators are hard to use elsewhere. It suggests following studies that analyze counterparty risk or risk transfer through derivatives.')},
+      {t:L('Métodos computacionais e simulação','Computational methods and simulation'), on:true,
+       p:L('Trabalhos com métodos computacionais ou simulações ainda são raros e pouco citados em risco de crédito; há sinais de crescimento. <b>O ensaio 3</b> põe métodos de aprendizado de máquina para prever falências, e o ensaio 2 usa simulação.','Work using computational methods or simulation is still rare and little cited in credit risk; there are signs of growth. <b>Essay 3</b> uses machine learning methods to predict bankruptcy, and essay 2 uses simulation.')},
+      {t:L('Variáveis da economia','Economy-wide variables'), on:false,
+       p:L('Variáveis macroeconômicas são citadas nos modelos, mas pouco aplicadas, mesmo com contas públicas mais transparentes.','Macroeconomic variables are mentioned in models but rarely applied, even with more transparent public accounts.')},
+      {t:L('Mercados emergentes','Emerging markets'), on:false,
+       p:L('Replicar em países emergentes, como os BRICS, e na Ásia o que foi feito nos EUA e na Europa, para ver se os resultados valem em geral.','Replicate in emerging countries, such as the BRICS, and in Asia what was done in the US and Europe, to see whether the results hold in general.')},
+      {t:L('Exposição, perdas e capital','Exposure, losses and capital'), on:true,
+       p:L('Faltam estudos sobre a exposição ao calote, sobre o quanto se recupera (LGD) e sobre perdas esperadas e capital econômico, mesmo depois de Basileia II pedir que os bancos criem seus modelos. <b>O ensaio 2</b> trata de LGD e capital econômico.','There is a lack of studies on exposure at default, on how much is recovered (LGD) and on expected losses and economic capital, even after Basel II asked banks to build their own models. <b>Essay 2</b> deals with LGD and economic capital.')}
+    ];
+    var w = $('gaps');
+    G.forEach(function(g, i){
+      var b = document.createElement('button'); b.type = 'button';
+      b.style.setProperty('--gc', g.on ? 'var(--navy)' : 'var(--off)');
+      b.innerHTML = '<b>' + (i + 1) + '</b><span>' + g.t + '</span>';
+      b.addEventListener('click', function(){ show(i); }); w.appendChild(b);
+    });
+    function show(i){
+      each(w.children, function(b, j){ b.classList.toggle('on', j === i); b.setAttribute('aria-pressed', j === i); });
+      $('gap-panel').innerHTML = '<div class="tag">' + L('Lacuna ', 'Gap ') + (i + 1) + '</div><h3>' + G[i].t + '</h3><p>' + G[i].p + '</p>';
+    }
+    show(4);
+  })();
+
+  /* ================= 06 · AS NOTAS ================= */
+  (function(){
+    function draw(y){
+      y = +y;
+      var h = '<tr><th>' + L('Nota','Rating') + '</th><th>' + L('Chance de calote (PD)','Chance of default (PD)') + '</th><th>' + L('Perda se der calote (LGD)','Loss if default (LGD)') + '</th></tr>';
+      RATES.forEach(function(r){
+        var pd = r.y[y][0], lg = r.y[y][1];
+        var odd = (y === 0 && (r.r === 'AA'));
+        h += '<tr' + (odd ? ' class="odd"' : '') + '><td>' + r.r + '</td><td><span class="bar" style="width:' + (pd / 6.6 * 80) + 'px; background:var(--red)"></span>' + pct(pd, 2) + '</td><td>' + (lg === null ? L('sem dado','no data') : '<span class="bar" style="width:' + (lg / 75 * 80) + 'px; background:var(--navy)"></span>' + lg + '%') + '</td></tr>';
+      });
+      $('rt').innerHTML = h;
+      $('r-panel').innerHTML = y === 0
+        ? '<h3>' + L('Em 1998, AA aparece mais arriscada que A','In 1998, AA looks riskier than A') + '</h3><p>' + L('A nota AA tinha PD maior que a A (0,03% × 0,01%) e LGD de 75%. A tese explica: com pouquíssimos calotes nas notas altas, um único caso grave mexe muito na média.','The AA rating had a higher PD than A (0.03% vs 0.01%) and an LGD of 75%. The thesis explains: with very few defaults among high ratings, a single bad case moves the average a lot.') + '</p>'
+        : '<h3>' + L('Em 2002, a LGD da nota AA caiu para 33%','In 2002, the LGD of the AA rating fell to 33%') + '</h3><p>' + L('Já a da nota A subiu de 17% para 26%, e a da BBB, de 25% para 35%. Essas mudanças alteram o capital que o banco precisa guardar, como mostra a próxima tela.','Meanwhile A rose from 17% to 26%, and BBB from 25% to 35%. These changes alter the capital the bank must hold, as the next screen shows.') + '</p>';
+    }
+    segBtns('r-seg', draw); draw(0);
+  })();
+
+  /* ================= 07 · SIMULADOR DE CAPITAL ================= */
+  (function(){
+    var sc = $('cap-scene'), st = makeStage(sc, 440, 160, {ay:'66%'});
+    var SCALE = 2.2, bs = [], cols = ['#0f172a', '#1f3b73', '#5a73a6', '#94a3b8'];
+    TARGETS.forEach(function(t, i){
+      var b = box({w:70, d:70, x:20 + i * 106, y:45, h:20, c:cols[i], top:''});
+      st.appendChild(b); bs.push(b);
+      flatLabel(st, L('meta ', 'target ') + t, 10 + i * 106, 122, 90, 'text-align:center');
+    });
+    // lâmina dos 8%
+    var bl = box({w:430, d:150, x:5, y:5, z:8 * SCALE, h:1, c:'color-mix(in srgb, var(--red) 40%, transparent)'});
+    bl.style.pointerEvents = 'none'; st.appendChild(bl);
+    rotatable(sc, st, 0, 4);
+    var bor = 0, yr = 0;
+    function draw(){
+      var lgd = +$('c-lgd').value, li = (lgd - 10) / 5;
+      $('c-lgd-v').textContent = lgd + '%';
+      var v = EC[yr][bor][li];
+      bs.forEach(function(b, i){
+        var x = v[i];
+        b.style.setProperty('--h', Math.max(2, Math.min(100, x) * SCALE) + 'px');
+        b.querySelector('.f-top').innerHTML = '<span class="top-label">' + (x > 100 ? '>100%' : pct(x, x < 10 ? 2 : 0)) + '</span>';
+      });
+      var msg;
+      var same = Math.abs(v[2] - v[3]) < 0.06;
+      if (bor === 0 && same) msg = L('<b>Mesmo capital, nota melhor.</b> Com tomador A e LGD de ' + lgd + '%, mirar A custa ' + pct(v[2], 2) + ', praticamente o mesmo que mirar BBB (' + pct(v[3], 2) + '). Mirar AA exige ' + (v[1] > 100 ? 'mais de 100%' : pct(v[1], 0)) + '.', '<b>Same capital, better rating.</b> With an A borrower and an LGD of ' + lgd + '%, aiming at A costs ' + pct(v[2], 2) + ', practically the same as aiming at BBB (' + pct(v[3], 2) + '). Aiming at AA takes ' + (v[1] > 100 ? 'over 100%' : pct(v[1], 0)) + '.');
+      else if (same) msg = L('<b>Mesmo capital para A e BBB</b> nesta combinação.', '<b>Same capital for A and BBB</b> in this combination.');
+      else if (bor === 0) msg = L('Com perda maior, mirar A começa a custar mais que mirar BBB (' + pct(v[2], 2) + ' contra ' + pct(v[3], 0) + ').', 'With a larger loss, aiming at A starts to cost more than aiming at BBB (' + pct(v[2], 2) + ' versus ' + pct(v[3], 0) + ').');
+      else msg = L('Com tomador ' + BORR[bor] + ', mirar BBB pede ' + pct(v[3], 2) + ' e mirar A, ' + pct(v[2], 2) + '. Quanto pior a nota do tomador, mais caro fica subir.', 'With a ' + BORR[bor] + ' borrower, aiming at BBB takes ' + pct(v[3], 2) + ' and aiming at A, ' + pct(v[2], 2) + '. The worse the borrower’s rating, the costlier it is to move up.');
+      $('cap-panel').innerHTML = '<div class="tag">' + L('Tomador ', 'Borrower ') + BORR[bor] + ' · ' + (yr ? 2002 : 1998) + ' · LGD ' + lgd + '%</div><p>' + msg + '</p>';
+    }
+    segBtns('c-bor', function(k){ bor = +k; draw(); });
+    segBtns('c-yr', function(k){ yr = +k; draw(); });
+    $('c-lgd').addEventListener('input', draw);
+    draw();
+  })();
+
+  /* ================= 08 · AS VARIÁVEIS ================= */
+  (function(){
+    var V = [
+      {k:'X1', g:0, n:L('Liquidez','Liquidity'), f:L('capital de giro líquido ÷ ativos totais','net working capital ÷ total assets')},
+      {k:'X2', g:0, n:L('Lucros retidos','Retained earnings'), f:L('lucros retidos ÷ ativos totais','retained earnings ÷ total assets')},
+      {k:'X3', g:0, n:L('Rentabilidade','Profitability'), f:L('lucro antes de juros e impostos ÷ ativos totais','earnings before interest and taxes ÷ total assets')},
+      {k:'X4', g:0, n:L('Alavancagem','Leverage'), f:L('valor de mercado das ações ÷ dívida total','market value of equity ÷ total debt')},
+      {k:'X5', g:0, n:L('Giro','Turnover'), f:L('vendas ÷ ativos totais','sales ÷ total assets')},
+      {k:'OM', g:1, n:L('Margem operacional','Operating margin'), f:L('lucro antes de juros e impostos ÷ vendas','earnings before interest and taxes ÷ sales')},
+      {k:'GA', g:1, n:L('Cresc. dos ativos','Asset growth'), f:L('variação dos ativos totais em relação ao ano anterior','change in total assets from the previous year')},
+      {k:'GS', g:1, n:L('Cresc. das vendas','Sales growth'), f:L('variação das vendas em relação ao ano anterior','change in sales from the previous year')},
+      {k:'GE', g:1, n:L('Cresc. de empregados','Employee growth'), f:L('variação do número de empregados em relação ao ano anterior','change in the number of employees from the previous year')},
+      {k:'CROE', g:1, n:L('Mudança no ROE','Change in ROE'), f:L('ROE deste ano menos o do ano anterior (ROE = lucro líquido ÷ patrimônio)','this year’s ROE minus last year’s (ROE = net income ÷ equity)')},
+      {k:'CPB', g:1, n:L('Mudança no P/VPA','Change in P/B'), f:L('preço ÷ valor contábil da ação deste ano menos o do ano anterior','this year’s price-to-book minus last year’s')}
+    ];
+    var w = $('vars');
+    V.forEach(function(v, i){
+      var b = document.createElement('button'); b.type = 'button';
+      b.style.setProperty('--vc', v.g ? 'var(--red)' : 'var(--navy)');
+      b.textContent = v.n; b.addEventListener('click', function(){ show(i); }); w.appendChild(b);
+    });
+    function show(i){
+      each(w.children, function(b, j){ b.classList.toggle('on', j === i); b.setAttribute('aria-pressed', j === i); });
+      var v = V[i];
+      $('var-panel').innerHTML = '<div class="tag">' + v.k + ' · ' + (v.g ? 'Carton ' + L('e', 'and') + ' Hofer (2006)' : 'Z-Score ' + L('de Altman (1968)', 'by Altman (1968)')) + '</div><h3>' + v.n + '</h3><p>' + v.f + '.</p>';
+    }
+    show(7);
+  })();
+
+  /* ================= 09 · A CORRIDA ================= */
+  var raceSel = 0;
+  (function(){
+    var sc = $('race-scene'), st = makeStage(sc, 500, 150, {ay:'66%'});
+    var SCALE = 1.9, bs = [];
+    MODELS.forEach(function(m, i){
+      var b = box({w:44, d:44, x:6 + i * 62, y:52, h:20, c:FCOL[m.f], top:''});
+      b.addEventListener('click', function(){ if (!M.wasDrag(sc)) pick(i); });
+      st.appendChild(b); bs.push(b);
+      flatLabel(st, m.sn, i * 62 - 4, 104, 64, 'text-align:center');
+    });
+    var blade = box({w:500, d:150, x:0, y:0, z:50 * SCALE, h:1, c:'color-mix(in srgb, var(--red) 35%, transparent)'});
+    blade.style.pointerEvents = 'none'; st.appendChild(blade);
+    rotatable(sc, st, 0, 4);
+    var met = 'auc';
+    var chips = $('race-chips');
+    MODELS.forEach(function(m, i){
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = m.n; b.style.setProperty('--mc', FCSS[m.f]);
+      b.addEventListener('click', function(){ pick(i); }); chips.appendChild(b);
+    });
+    function val(m){ return met === 'auc' ? m.auc : met === 'acc' ? m.acc : met === 'caught' ? caught(m) : m.e2; }
+    function pick(i){ raceSel = i; draw(); }
+    function draw(){
+      MODELS.forEach(function(m, i){
+        var v = val(m);
+        bs[i].style.setProperty('--h', Math.max(2, v * SCALE) + 'px');
+        bs[i].querySelector('.f-top').innerHTML = '<span class="top-label">' + num(v, 0) + '</span>';
+        bs[i].classList.toggle('active', i === raceSel);
+      });
+      each(chips.children, function(b, j){ b.classList.toggle('on', j === raceSel); b.setAttribute('aria-pressed', j === raceSel); });
+      var bl = met === 'auc' ? 50 : met === 'acc' ? 99 : null;
+      blade.style.display = bl === null ? 'none' : '';
+      if (bl !== null) blade.style.setProperty('--z', bl * SCALE + 'px');
+      var m = MODELS[raceSel];
+      var why = {
+        auc:L('<b>AUC:</b> de 50% (sorteio, a lâmina) a 100% (separa perfeitamente falidas e sãs).','<b>AUC:</b> from 50% (coin toss, the blade) to 100% (perfectly separates bankrupt and healthy).'),
+        acc:L('<b>Acerto total:</b> empresas classificadas certo ÷ 13.300. A lâmina, em 99%, é o “modelo” que diz que ninguém vai falir (leitura nossa).','<b>Overall accuracy:</b> companies classified correctly ÷ 13,300. The blade, at 99%, is the “model” that says nobody will go bankrupt (our reading).'),
+        caught:L('<b>Falidas pegas:</b> das 133 que faliram, quantas receberam o alarme (100% − erro do tipo I).','<b>Bankrupt caught:</b> of the 133 that went bankrupt, how many got the alarm (100% − type I error).'),
+        fa:L('<b>Alarmes falsos:</b> das 13.167 que não faliram, quantas receberam o alarme (erro do tipo II). Aqui, menor é melhor.','<b>False alarms:</b> of the 13,167 that did not go bankrupt, how many got the alarm (type II error). Here, lower is better.')
+      }[met];
+      $('race-panel').innerHTML = '<div class="tag">' + m.n + '</div><p>' + DESC[m.k] + '</p><p>AUC ' + pct(m.auc, 1) + ' · ' + L('acerto total ', 'overall accuracy ') + pct(m.acc, 1) + ' · ' + L('falidas pegas ', 'bankrupt caught ') + pct(caught(m), 1) + ' · ' + L('alarmes falsos ', 'false alarms ') + pct(m.e2, 1) + '</p><p style="font-size:.8rem; color:var(--muted)">' + why + '</p>';
+    }
+    segBtns('race-met', function(k){ met = k; draw(); });
+    draw();
+  })();
+
+  /* ================= 10 · ALARMES ================= */
+  (function(){
+    var NONE = {k:'none', n:L('“Ninguém vai falir”','“Nobody goes bankrupt”'), f:'none', tp:0, fn:133, fp:0, tn:13167};
+    var LIST = MODELS.concat([NONE]);
+    var chips = $('al-chips');
+    LIST.forEach(function(m, i){
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = m.n; b.style.setProperty('--mc', m.f === 'none' ? '#94a3b8' : FCSS[m.f]);
+      b.addEventListener('click', function(){ show(i); }); chips.appendChild(b);
+    });
+    function show(i){
+      each(chips.children, function(b, j){ b.classList.toggle('on', j === i); b.setAttribute('aria-pressed', j === i); });
+      var m = LIST[i], pf = 100 * m.tp / 133, pn = 100 * m.fp / 13167;
+      $('bar-f').innerHTML = '<i style="width:' + pf + '%; background:var(--red)">' + (pf > 12 ? m.tp : '') + '</i><i style="width:' + (100 - pf) + '%; background:#cbd5e1; color:var(--ink-2)">' + (100 - pf > 12 ? m.fn : '') + '</i>';
+      $('bar-nf').innerHTML = '<i style="width:' + pn + '%; background:var(--red)">' + (pn > 12 ? num(m.fp) : '') + '</i><i style="width:' + (100 - pn) + '%; background:#cbd5e1; color:var(--ink-2)">' + num(m.tn) + '</i>';
+      $('q1').textContent = m.tp + L(' de 133', ' of 133');
+      $('q2').textContent = num(m.fp);
+      $('q3').textContent = m.tp + m.fp ? num(100 * m.tp / (m.tp + m.fp), 1) : '—';
+      var acc = 100 * (m.tp + m.tn) / 13300;
+      $('al-panel').innerHTML = m.k === 'none'
+        ? '<p>' + L('Acerto total de <b>99,0%</b>, maior que o de qualquer modelo, e nenhuma falência pega. Por isso o acerto total sozinho engana quando o evento é raro.', 'Overall accuracy of <b>99.0%</b>, higher than any model, and not one bankruptcy caught. That is why overall accuracy alone misleads when the event is rare.') + '</p>'
+        : '<p>' + L('Acerto total de <b>' + pct(acc, 1) + '</b>. Para pegar ' + m.tp + ' falidas, soou ' + num(m.fp) + ' alarmes em empresas que não faliram: cerca de <b>' + num(m.fp / m.tp, 0) + ' alarmes falsos para cada falência pega</b>.', 'Overall accuracy of <b>' + pct(acc, 1) + '</b>. To catch ' + m.tp + ' bankrupt companies, it raised ' + num(m.fp) + ' alarms on companies that did not go bankrupt: about <b>' + num(m.fp / m.tp, 0) + ' false alarms for each bankruptcy caught</b>.') + '</p>';
+    }
+    show(0);
+  })();
+
+  /* ================= 11 · CRESCIMENTO ================= */
+  (function(){
+    var met = 'caught', sel = 0, w = $('pairs');
+    function v(m, alt){
+      if (met === 'caught') return alt ? 100 - m.ae1 : 100 - m.e1;
+      if (met === 'fa') return alt ? m.ae2 : m.e2;
+      return alt ? m.aauc : m.auc;
+    }
+    function draw(){
+      w.innerHTML = '';
+      MODELS.forEach(function(m, i){
+        var a = v(m, false), b = v(m, true);
+        var r = document.createElement('button'); r.type = 'button'; r.className = 'pr' + (i === sel ? ' on' : '');
+        r.setAttribute('aria-pressed', i === sel);
+        r.innerHTML = '<span class="nm">' + m.n + '</span><span class="bb"><span class="ln"><span class="tr"><i style="width:' + a + '%; background:var(--navy)"></i></span><b>' + pct(a, 1) + '</b></span><span class="ln"><span class="tr"><i style="width:' + b + '%; background:#94a3b8"></i></span><b>' + pct(b, 1) + '</b></span></span>';
+        r.addEventListener('click', function(){ sel = i; draw(); });
+        w.appendChild(r);
+      });
+      var m = MODELS[sel];
+      $('gr-panel').innerHTML = '<div class="tag">' + m.n + '</div><p>' +
+        L('Com as 11 variáveis: pegou <b>' + m.tp + ' de 133</b> falidas (' + pct(100 - m.e1, 1) + ') com ' + pct(m.e2, 1) + ' de alarmes falsos. Só com Altman: <b>' + m.atp + ' de 147</b> (' + pct(100 - m.ae1, 1) + ') com ' + pct(m.ae2, 1) + ' de alarmes falsos. AUC ' + pct(m.auc, 1) + ' → ' + pct(m.aauc, 1) + '.',
+          'With the 11 variables: caught <b>' + m.tp + ' of 133</b> bankrupt companies (' + pct(100 - m.e1, 1) + ') with ' + pct(m.e2, 1) + ' false alarms. With Altman only: <b>' + m.atp + ' of 147</b> (' + pct(100 - m.ae1, 1) + ') with ' + pct(m.ae2, 1) + ' false alarms. AUC ' + pct(m.auc, 1) + ' → ' + pct(m.aauc, 1) + '.') + '</p>' +
+        (m.aauc > m.auc ? '<p style="font-size:.8rem; color:var(--muted)">' + L('Aqui a AUC subiu um pouco só com Altman, como a tese registra para as redes neurais e o SVM radial.', 'Here the AUC rose slightly with Altman only, as the thesis notes for neural networks and radial SVM.') + '</p>' : '');
+    }
+    segBtns('gr-seg', function(k){ met = k; draw(); });
+    draw();
+  })();
+
+  M.init();
+})();
+</script>
+</body>
+</html>
