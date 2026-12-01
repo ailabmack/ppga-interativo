@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["sentence-transformers>=3", "numpy", "scikit-learn"]
+# dependencies = ["sentence-transformers>=3", "numpy", "scikit-learn", "umap-learn"]
 # ///
 """
 Mapa 3D das pesquisas: gera dados/grafo.json a partir dos meta.json.
@@ -89,6 +89,8 @@ def texto_embedding(m: dict) -> str:
 
 
 class Embedder:
+    modelo = MODELO
+
     def __init__(self):
         self._m = None
 
@@ -368,6 +370,10 @@ def main():
     cache["temas"] = [vet_b64(c) for c in C]
     info_temas = rotula_temas(trabalhos, rotulos, len(C))
 
+    # espaço de palavras (modo "Palavras" do mapa): trabalhos + palavras das apresentações, UMAP 3D
+    import palavras_mapa
+    pos_u = palavras_mapa.gera(RAIZ, trabalhos, E, np.asarray(rotulos), emb, args.refazer, STOP_PT, STOP_EN_EXTRA)
+
     # layout
     anterior = None
     if SAIDA.exists():
@@ -394,6 +400,7 @@ def main():
             "ods": [o["n"] for o in m.get("ods", [])],
             "tema": int(rotulos[i]),
             "p": [round(float(x), 2) for x in P[i]],
+            "u": pos_u[m["slug"]],
             "viz": [[int(j), round(float(S[i, j]), 3)] for j in ordem[i, :VIZINHOS_LISTA]],
         })
 

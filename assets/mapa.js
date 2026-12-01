@@ -14,7 +14,8 @@ const RAIZ_LANG = document.body.dataset.raizLang; // raiz da versão no idioma d
 
 const T = {
   pt: {
-    lentes: {temas:'Temas', ods:'ODS', orientador:'Orientadores', linha:'Linhas', ano:'Anos'},
+    lentes: {temas:'Temas', palavras:'Palavras', ods:'ODS', orientador:'Orientadores', linha:'Linhas', ano:'Anos'},
+    emN:(k)=> k === 1 ? 'em 1 pesquisa' : `em ${k} pesquisas`, legPal:'Palavras das apresentações (pontos claros)', legOri:'Orientador(a), no centro das suas pesquisas', orientDe:(k)=> `orientou ${k} ${k === 1 ? 'pesquisa' : 'pesquisas'} · clique para filtrar`,
     cor: {auto:'Automática', tema:'Tema', linha:'Linha de pesquisa', ods:'ODS principal', nivel:'Tipo'},
     nivel: {doutorado:'Tese de doutorado', mestrado:'Dissertação de mestrado'},
     nivelCurto: {doutorado:'Teses', mestrado:'Dissertações'},
@@ -27,7 +28,8 @@ const T = {
     ODS: {1:'Erradicação da pobreza',2:'Fome zero',3:'Saúde e bem-estar',4:'Educação de qualidade',5:'Igualdade de gênero',6:'Água potável e saneamento',7:'Energia limpa',8:'Trabalho decente e crescimento econômico',9:'Indústria, inovação e infraestrutura',10:'Redução das desigualdades',11:'Cidades sustentáveis',12:'Consumo e produção responsáveis',13:'Ação climática',14:'Vida na água',15:'Vida terrestre',16:'Paz, justiça e instituições',17:'Parcerias'},
   },
   en: {
-    lentes: {temas:'Themes', ods:'SDGs', orientador:'Advisors', linha:'Lines', ano:'Years'},
+    lentes: {temas:'Themes', palavras:'Words', ods:'SDGs', orientador:'Advisors', linha:'Lines', ano:'Years'},
+    emN:(k)=> k === 1 ? 'in 1 study' : `in ${k} studies`, legPal:'Words from the presentations (light dots)', legOri:'Advisor, at the center of their studies', orientDe:(k)=> `advised ${k} ${k === 1 ? 'study' : 'studies'} · click to filter`,
     cor: {auto:'Automatic', tema:'Theme', linha:'Research line', ods:'Main SDG', nivel:'Type'},
     nivel: {doutorado:'Doctoral thesis', mestrado:'Master’s dissertation'},
     nivelCurto: {doutorado:'Theses', mestrado:'Dissertations'},
@@ -192,6 +194,76 @@ function rio() {
       ...anos.map((a) => ({txt: String(a), pos: new THREE.Vector3(xAno(a), yMin - 16, 0), cls:'ano'})),
     ]};
 }
+/* ------------------------------------------------------------------ espaço de palavras
+   Pontos claros: as ~40 palavras mais típicas de cada apresentação, no mesmo espaço de sentido
+   das pesquisas (embeddings + UMAP, ver scripts/palavras_mapa.py). Esferas: as pesquisas, no meio
+   do vocabulário mais parecido com elas. Losangos: cada orientador(a), no centro das suas pesquisas. */
+const media = (lista) => lista.reduce((c, v) => c.add(v), new THREE.Vector3()).divideScalar(Math.max(lista.length, 1));
+const U = NOS.map((n) => new THREE.Vector3(...n.u));
+const temaCentroU = G.temas.map((t) => media(NOS.filter((n) => n.tema === t.id).map((n) => U[n.i])));
+const ORIENT_U = ORIENTADORES.map((o) => {
+  const ws = NOS.filter((n) => n.orientador === o);
+  return {nome:o, n:ws.length, pos: media(ws.map((n) => U[n.i])), cor: COR_LINHA[linhaDe(o)]};
+});
+const losangos = ORIENT_U.map((o, k) => {
+  const m = new THREE.Mesh(new THREE.OctahedronGeometry(4), new THREE.MeshStandardMaterial({color:o.cor, roughness:.35, metalness:.1}));
+  m.position.copy(o.pos); m.visible = false; m.userData.orient = k;
+  cena.add(m);
+  return m;
+});
+let PAL = null, nuvem = null, marcas = null, marcados = [];
+function disco() {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.beginPath(); g.arc(32, 32, 30, 0, 2 * Math.PI); g.fill();
+  return new THREE.CanvasTexture(c);
+}
+async function carregaPalavras() {
+  if (PAL) return;
+  PAL = await fetch(RAIZ + `dados/palavras-${LANG}.json`).then((r) => r.json());
+  PAL.forEach((w) => { w.s = semAcento(w.t); });
+  const posA = new Float32Array(PAL.length * 3), corA = new Float32Array(PAL.length * 3), c = new THREE.Color();
+  PAL.forEach((w, i) => {
+    posA.set(w.p, i * 3);
+    c.set(COR_TEMA[w.c % COR_TEMA.length]).lerp(COR_FUNDO, 0.65);
+    corA.set([c.r, c.g, c.b], i * 3);
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(posA, 3));
+  g.setAttribute('color', new THREE.BufferAttribute(corA, 3));
+  const tex = disco();
+  nuvem = new THREE.Points(g, new THREE.PointsMaterial({size:2.4, vertexColors:true, map:tex, alphaTest:.4, transparent:true, opacity:.9, depthWrite:false}));
+  cena.add(nuvem);
+  const gm = new THREE.BufferGeometry();
+  gm.setAttribute('position', new THREE.BufferAttribute(new Float32Array(600 * 3), 3));
+  marcas = new THREE.Points(gm, new THREE.PointsMaterial({size:3.6, color:'#e80734', map:tex, alphaTest:.4, transparent:true}));
+  marcas.renderOrder = 2;
+  cena.add(marcas);
+}
+/* palavras que batem com a busca (só na lente Palavras) */
+function buscaPalavras(q) {
+  marcados = [];
+  if (!PAL || E.lente !== 'palavras' || !q) return;
+  const partes = q.split(/\s+/);
+  PAL.forEach((w, i) => { if (partes.every((p) => w.s.includes(p))) marcados.push(i); });
+  marcados.sort((a, b) => ((PAL[b].s === q) - (PAL[a].s === q)) || (PAL[b].w.length - PAL[a].w.length) || (PAL[a].t.length - PAL[b].t.length));
+}
+function desenhaMarcas() {
+  if (!marcas) return;
+  const arr = marcas.geometry.attributes.position.array;
+  const k = Math.min(marcados.length, 600);
+  for (let j = 0; j < k; j++) arr.set(PAL[marcados[j]].p, j * 3);
+  marcas.geometry.setDrawRange(0, k);
+  marcas.geometry.attributes.position.needsUpdate = true;
+  marcas.geometry.computeBoundingSphere();
+  nuvem.material.opacity = k ? 0.35 : 0.9;
+}
+LENTES.palavras = {alvo: U.map((v) => v.clone()), cor:'tema', margem:1.1,
+  rotulos: () => [
+    ...G.temas.map((t) => ({txt: t[LANG], pos: temaCentroU[t.id].clone().add(new THREE.Vector3(0, 9, 0)), cls:'tema', cor: COR_TEMA[t.id % COR_TEMA.length], prio:2})),
+    ...ORIENT_U.map((o) => ({txt: o.nome, pos: o.pos.clone().add(new THREE.Vector3(0, -6.5, 0)), cls:'orient', cor:o.cor, prio:1})),
+    ...marcados.slice(0, 14).map((i) => ({txt: PAL[i].t, pos: new THREE.Vector3(...PAL[i].p).add(new THREE.Vector3(0, 3, 0)), cls:'pal', prio:3})),
+  ]};
+
 const rotuloGrupo = {
   ods: (g) => ({txt: `${g.id} · ${T.ODS[g.id]}`, cls:'grupo', cor: COR_ODS[g.id]}),
   orientador: (g) => ({txt: g.id, cls:'grupo', cor: COR_LINHA[linhaDe(g.id)]}),
@@ -209,6 +281,10 @@ const COR_POR = {
   nivel: (n) => COR_NIVEL[n.nivel],
 };
 function legenda(modo) {
+  if (E.lente === 'palavras') return [...legendaBase(modo), ['#cbd5e1', T.legPal], ['#334155', T.legOri]];
+  return legendaBase(modo);
+}
+function legendaBase(modo) {
   if (modo === 'tema') return G.temas.map((t) => [COR_TEMA[t.id % COR_TEMA.length], t[LANG], `${T.palavrasTema}: ${t.palavras[LANG].join(' · ')}`]);
   if (modo === 'linha') return Object.keys(COR_LINHA).map((k) => [COR_LINHA[k], `${k} · ${T.linha[k]}`]);
   if (modo === 'ods') return [...new Set(NOS.map((n) => n.ods[0]))].filter(Boolean).sort((a, b) => a - b).map((k) => [COR_ODS[k], `${k} · ${T.ODS[k]}`]);
@@ -225,10 +301,12 @@ function corModo() { return E.cor === 'auto' ? LENTES[E.lente].cor : E.cor; }
 
 function filtra() {
   const q = semAcento(E.busca.trim());
+  buscaPalavras(q);
+  const porPalavra = new Set(marcados.flatMap((i) => PAL[i].w));
   let k = 0;
   NOS.forEach((n, i) => {
     const f = E.f;
-    const ok = (!q || q.split(/\s+/).every((p) => n.busca.includes(p))) &&
+    const ok = (!q || q.split(/\s+/).every((p) => n.busca.includes(p)) || porPalavra.has(i)) &&
       (!f.nivel || n.nivel === f.nivel) && (!f.ano || String(n.ano) === f.ano) &&
       (!f.orientador || n.orientador === f.orientador || n.coorientador === f.orientador) &&
       (!f.linha || n.linha === f.linha) && (!f.ods || n.ods.includes(+f.ods));
@@ -236,16 +314,22 @@ function filtra() {
   });
   $('#contagem').textContent = T.n(k);
   $('#limpar').hidden = !(q || Object.values(E.f).some(Boolean));
+  desenhaMarcas();
+  if (E.lente === 'palavras') montaRotulos();
   pinta();
 }
 
 function pinta() {
   const modo = corModo();
   const viz = E.sel != null ? new Set([E.sel, ...NOS[E.sel].viz.map((v) => v[0])]) : null;
+  /* na lente Palavras as pesquisas ficam em tons pastel, para os orientadores (losangos) se
+     destacarem; voltam à cor plena quando aparecem numa busca, num filtro ou numa seleção */
+  const destacado = !!(E.busca.trim() || Object.values(E.f).some(Boolean) || viz);
   NOS.forEach((n, i) => {
     const m = esferas[i].material;
     m.color.set(COR_POR[modo](n));
     const ativo = visivel[i] && (!viz || viz.has(i));
+    if (E.lente === 'palavras' && !(destacado && ativo)) m.color.lerp(COR_FUNDO, 0.3);
     m.opacity = ativo ? 1 : 0.1;
     m.depthWrite = ativo;
     esferas[i].renderOrder = ativo ? 1 : 0;
@@ -256,6 +340,7 @@ function pinta() {
     const forca = (w - wMin) / (wMax - wMin);
     let alfa = E.ligacoes && visivel[a] && visivel[b] ? 0.25 + 0.45 * forca : 0;
     if (viz && !(viz.has(a) && viz.has(b))) alfa *= 0.15;
+    else if (E.lente === 'palavras') alfa *= 0.35;
     else if (E.lente !== 'temas') alfa *= 0.6;   /* nas outras lentes as ligações cruzam o mapa: mais discretas */
     c.copy(COR_FUNDO).lerp(COR_ARESTA, alfa);
     cores.set([c.r, c.g, c.b, c.r, c.g, c.b], k * 6);
@@ -317,7 +402,7 @@ function montaRotulos() {
     el.textContent = r.txt;
     el.title = r.txt;
     camadaRot.appendChild(el);
-    return {el, pos: r.pos, fixo: r.lado};
+    return {el, pos: r.pos, fixo: r.lado, prio: r.prio || 0};
   });
 }
 const v3 = new THREE.Vector3();
@@ -335,7 +420,7 @@ function posicionaRotulos() {
     r.lado = r.fixo ?? (anelado ? (r.x > cx + 30 ? 1 : r.x < cx - 30 ? -1 : 0) : 0);
   });
   /* os mais próximos da câmera primeiro; quem encostar num já posto fica oculto */
-  rotulos.slice().sort((a, b) => a.z - b.z).forEach((r) => {
+  rotulos.slice().sort((a, b) => (b.prio - a.prio) || (a.z - b.z)).forEach((r) => {
     const x0 = r.x - r.w / 2 * (1 - r.lado);
     const caixa = {x0: x0 - 4, x1: x0 + r.w + 4, y0: r.y - r.h / 2 - 2, y1: r.y + r.h / 2 + 2};
     r.el.style.transform = `translate(${-50 * (1 - r.lado)}%, -50%)`;
@@ -349,7 +434,11 @@ function posicionaRotulos() {
 
 /* ------------------------------------------------------------------ lente */
 function mudaLente(nome, instantaneo) {
+  if (nome === 'palavras' && !PAL) { carregaPalavras().then(() => mudaLente(nome, instantaneo)); return; }
   E.lente = nome;
+  if (nuvem) nuvem.visible = marcas.visible = nome === 'palavras';
+  losangos.forEach((m) => { m.visible = nome === 'palavras'; });
+  buscaPalavras(semAcento(E.busca.trim())); filtra();
   document.querySelectorAll('.lentes button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.l === nome));
   const de = pos.map((p) => p.clone()), para = LENTES[nome].alvo;
   montaRotulos();
@@ -363,8 +452,13 @@ function mudaLente(nome, instantaneo) {
 function enquadra() {
   const alvo = LENTES[E.lente].alvo;
   const box = new THREE.Box3().setFromPoints(alvo);
-  const centro = box.getCenter(new THREE.Vector3());
-  const raio = box.getSize(new THREE.Vector3()).length() / 2;
+  let centro = box.getCenter(new THREE.Vector3());
+  let raio = box.getSize(new THREE.Vector3()).length() / 2;
+  if (LENTES[E.lente].margem) {             /* espaço de palavras: ignora pesquisas isoladas nas bordas */
+    centro = media(alvo.map((v) => v.clone()));
+    const d = alvo.map((v) => v.distanceTo(centro)).sort((a, b) => a - b);
+    raio = d[Math.floor(d.length * 0.9)] * LENTES[E.lente].margem;
+  }
   const w = palco.clientWidth, h = palco.clientHeight;
   const livre = w > 760 ? w - 332 : w;                       /* largura útil, sem o painel */
   const vfov = camera.fov * Math.PI / 180;
@@ -432,7 +526,14 @@ $('#ficha').addEventListener('click', (e) => {
 /* ------------------------------------------------------------------ hover / clique */
 const ray = new THREE.Raycaster();
 const ptr = new THREE.Vector2();
-let sobre = null, ptrPos = null, arrastou = false, ptrDown = null;
+let sobre = null, sobrePal = null, sobreOri = null, ptrPos = null, arrastou = false, ptrDown = null;
+ray.params.Points.threshold = 0.9;
+function vaiParaPalavra(i) {
+  const p = new THREE.Vector3(...PAL[i].p);
+  const dir = camera.position.clone().sub(controles.target).normalize();
+  voa(p, p.clone().add(dir.multiplyScalar(130)));
+  controles.autoRotate = false;
+}
 renderer.domElement.addEventListener('pointermove', (e) => {
   const r = renderer.domElement.getBoundingClientRect();
   ptrPos = {x: e.clientX - r.left, y: e.clientY - r.top};
@@ -445,18 +546,60 @@ renderer.domElement.addEventListener('pointerup', () => {
   ptrDown = null;
   if (arrastou) return;
   if (sobre != null) seleciona(sobre);
-  else if (E.sel != null) seleciona(null);
+  else if (sobreOri != null) {
+    const sel = document.querySelector('#filtros select[data-f="orientador"]');
+    const nome = ORIENT_U[sobreOri].nome;
+    E.f.orientador = sel.value = E.f.orientador === nome ? '' : nome;
+    oriPorClique = !!E.f.orientador;
+    filtra();
+  } else if (sobrePal != null) {
+    E.busca = $('#busca').value = PAL[sobrePal].t;
+    filtra();
+    vaiParaPalavra(sobrePal);
+  } else voltaAoInicio();
 });
+/* clique no vazio: fecha a ficha, limpa a busca e o filtro de orientador(a) ligado pelo losango
+   e volta a câmera para a vista inteira (filtros escolhidos nas listas continuam) */
+let oriPorClique = false;
+function voltaAoInicio() {
+  const tinhaAlgo = E.sel != null || E.busca || oriPorClique;
+  if (!tinhaAlgo) return;
+  if (E.sel != null) seleciona(null);
+  E.busca = $('#busca').value = '';
+  if (oriPorClique) {
+    E.f.orientador = document.querySelector('#filtros select[data-f="orientador"]').value = '';
+    oriPorClique = false;
+  }
+  filtra();
+  enquadra();
+}
 function testaHover() {
   const dica = $('#dica-hover');
+  sobrePal = sobreOri = null;
   if (!ptrPos || anim) { sobre = null; dica.style.opacity = 0; renderer.domElement.classList.remove('sobre'); return; }
   ray.setFromCamera(ptr, camera);
   const hit = ray.intersectObjects(esferas.filter((m) => m.material.opacity > .5), false)[0];
   sobre = hit ? hit.object.userData.i : null;
-  renderer.domElement.classList.toggle('sobre', sobre != null);
-  if (sobre == null) { dica.style.opacity = 0; return; }
-  const n = NOS[sobre];
-  dica.innerHTML = `${esc(n.titulo[LANG])}<small>${esc(n.autor)} · ${n.ano} · ${n.linha}</small>`;
+  if (sobre == null && E.lente === 'palavras') {
+    const ho = ray.intersectObjects(losangos, false)[0];
+    if (ho) sobreOri = ho.object.userData.orient;
+    else if (nuvem) {
+      const hp = ray.intersectObject(marcados.length ? marcas : nuvem, false)[0];
+      if (hp) sobrePal = marcados.length ? marcados[hp.index] : hp.index;
+    }
+  }
+  renderer.domElement.classList.toggle('sobre', sobre != null || sobrePal != null || sobreOri != null);
+  if (sobre == null && sobrePal == null && sobreOri == null) { dica.style.opacity = 0; return; }
+  if (sobreOri != null) {
+    const o = ORIENT_U[sobreOri];
+    dica.innerHTML = `${esc(o.nome)}<small>${T.orientDe(o.n)}</small>`;
+  } else if (sobrePal != null) {
+    const w = PAL[sobrePal];
+    dica.innerHTML = `${esc(w.t)}<small>${T.emN(w.w.length)}</small>`;
+  } else {
+    const n = NOS[sobre];
+    dica.innerHTML = `${esc(n.titulo[LANG])}<small>${esc(n.autor)} · ${n.ano} · ${n.linha}</small>`;
+  }
   dica.style.left = Math.min(ptrPos.x + 14, palco.clientWidth - 290) + 'px';
   dica.style.top = (ptrPos.y + 14) + 'px';
   dica.style.opacity = 1;
@@ -470,6 +613,7 @@ function montaControles() {
   cor.innerHTML = Object.entries(T.cor).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
   cor.addEventListener('change', () => { E.cor = cor.value; pinta(); if (E.sel != null) seleciona(E.sel, false); });
   $('#busca').addEventListener('input', (e) => { E.busca = e.target.value; filtra(); });
+  $('#busca').addEventListener('keydown', (e) => { if (e.key === 'Enter' && marcados.length) { e.preventDefault(); vaiParaPalavra(marcados[0]); } });
   const opcoes = {
     nivel: [['', T.todos], ...Object.entries(T.nivel)],
     ano: [['', T.todos], ...[...new Set(NOS.map((n) => n.ano))].sort((a, b) => b - a).map((a) => [a, a])],

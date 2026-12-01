@@ -14,8 +14,9 @@ assets/               motor compartilhado das apresentações (motor.css, motor.
 dados/linhas.json     linhas de pesquisa e docentes do PPGA
 dados/grafo.json      dados do mapa 3D (gerado, não editar à mão)
 dados/embeddings.json cache dos vetores do mapa (gerado)
+dados/palavras-*.json espaço de palavras do mapa (gerado)
 mapa/                 mapa 3D das pesquisas (en/mapa/ em inglês)
-scripts/              atualizar_grafo.py, que gera o mapa
+scripts/              atualizar_grafo.py, que gera o mapa (e palavras_mapa.py, o modo Palavras)
 teses/                uma pasta por tese de doutorado
 dissertacoes/         uma pasta por dissertação de mestrado
 ```
@@ -55,6 +56,8 @@ Cada tema tem:
   `{"3": {"pt": "ESG nas empresas de países emergentes", "en": "...", "palavras": [as palavras do tema quando o título foi escrito]}}`.
   Sem título, o mapa usa as 3 primeiras palavras do tema.
 
+**Modo Palavras.** Um espaço 3D no estilo do Embedding Projector: as pesquisas (esferas fortes, coloridas pelo tema) são posicionadas por UMAP sobre os embeddings dos seus textos; em volta delas ficam, em cores claras, as cerca de 40 palavras e expressões mais típicas de cada apresentação interativa (o texto dos slides, não o PDF), escolhidas por TF-IDF e sem nomes de pessoas. Cada palavra fica entre as pesquisas que a usam. Os losangos marcam cada orientador(a), no centro das suas pesquisas. A busca acende as palavras que batem e as pesquisas que as usam; Enter leva até a palavra. Arquivos: `dados/palavras-pt.json`, `dados/palavras-en.json` e `dados/palavras-posicoes.json` (posições fixas das pesquisas nesse espaço). Os vetores das palavras ficam em `dados/cache/` (fora do git, cerca de 30 MB): num clone novo são recalculados na primeira execução.
+
 **Depois de publicar um trabalho novo** (ou alterar um resumo), atualize o mapa na raiz do repositório:
 
 ```
@@ -63,7 +66,7 @@ uv run scripts/atualizar_grafo.py
 
 - Só os trabalhos novos ou alterados são recalculados (cache em `dados/embeddings.json`). Na primeira vez, o modelo (cerca de 2 GB) é baixado.
 - Quem já estava no mapa quase não se mexe: o trabalho novo nasce perto dos seus vizinhos e se acomoda. Os temas mantêm número e cores.
-- Para recalcular tudo do zero (posições e temas), use `--refazer`. Faça isso de vez em quando, por exemplo depois de muitos trabalhos novos.
+- Para recalcular tudo do zero (posições, temas e o espaço de palavras), use `--refazer`. Atenção: isso refaz os temas, e os títulos em `dados/temas_nomes.json` precisam ser conferidos. Faça isso de vez em quando, por exemplo depois de muitos trabalhos novos.
 - Se um tema mudar muito (menos de 4 das 7 palavras em comum com as que estavam em `palavras` quando o título foi escrito), o script avisa para revisar o título. Ele também avisa se um título passar de 7 palavras ou se o número de temas mudar (por exemplo, depois de um `--refazer`).
 - Não troque o modelo sem recalcular: vetores de modelos diferentes não se misturam (o script detecta e recalcula tudo).
 
