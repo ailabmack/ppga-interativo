@@ -1,0 +1,803 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Capital, lucro e risco dos bancos brasileiros · PPGA Interativo</title>
+<meta name="description" content="A dissertação de mestrado de Antonio Carbonari Filho (PPGA Mackenzie) sobre como o capital dos 50 maiores bancos brasileiros andou junto com a rentabilidade e o risco de 2006 a 2014, explicada em 12 telas interativas.">
+<link rel="alternate" hreflang="pt-BR" href="./">
+<link rel="alternate" hreflang="en" href="../../en/dissertacoes/2015-carbonari-filho-capital-bancos-risco/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%23e80734%22/><rect x=%227%22 y=%2218%22 width=%2218%22 height=%227%22 rx=%222%22 fill=%22white%22/><rect x=%2212%22 y=%227%22 width=%228%22 height=%227%22 fill=%22white%22/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:ital,wght@0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/motor.css">
+<link rel="stylesheet" href="../../assets/ods.css">
+<style>
+  /* Motor compartilhado em assets/motor.css. Aqui: cores de conceito e componentes desta dissertação. */
+  :root{
+    --prof:var(--red);     /* rentabilidade */
+    --risk:var(--navy);    /* risco */
+    --cap:#334155;         /* capital */
+    --pos:#15803d;
+  }
+  .prof-t{color:var(--prof); font-weight:700;} .risk-t{color:var(--risk); font-weight:700;} .cap-t{color:var(--cap); font-weight:700;}
+  .note{font-size:.78rem; color:var(--muted); border-left:3px solid var(--neutral); padding:4px 0 4px 12px; margin-top:14px;}
+  .note b{color:var(--ink-2);}
+  .ill{display:inline-block; font-size:.66rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#b45309; border:1px solid color-mix(in srgb, #b45309 45%, white); border-radius:999px; padding:2px 9px; margin-bottom:6px;}
+  .sw{display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:6px; vertical-align:-1px;}
+  .panel{background:var(--card); border:1px solid var(--border); border-radius:14px; padding:12px 16px; box-shadow:var(--shadow);}
+  .panel h3{font-size:1rem; margin-bottom:6px; color:var(--ink);}
+  .panel .tag{font-size:.7rem; letter-spacing:.12em; text-transform:uppercase; font-weight:700; color:var(--muted); margin-bottom:4px;}
+  .panel p{margin:0 0 6px; font-size:.86rem;}
+  .panel p:last-child{margin-bottom:0;}
+  .seg{display:inline-flex; flex-wrap:wrap; border:1px solid var(--border); border-radius:999px; padding:3px; background:var(--card); gap:2px;}
+  .seg button{border:0; background:transparent; border-radius:999px; padding:7px 13px; font-size:.8rem; cursor:pointer; color:var(--ink-2);}
+  .seg button[aria-pressed="true"]{background:var(--ink); color:#fff;}
+  .ctrls{display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; justify-content:center; margin:4px 0 10px;}
+  .zleg{display:flex; flex-wrap:wrap; justify-content:center; gap:4px 16px; font-size:.78rem; color:var(--ink-2); margin-top:4px;}
+  .range{width:100%; accent-color:var(--red);}
+  svg text{font-family:var(--sans);}
+  .slab.dim > i{opacity:.25;}
+  .slab .f-top .top-label{text-shadow:0 1px 2px rgb(15 23 42 / .35);}
+  .facts{display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-top:12px;}
+  .facts div{background:var(--card); border:1px solid var(--border); border-radius:12px; padding:8px 11px; font-size:.74rem; color:var(--ink-2); line-height:1.3;}
+  .facts b{display:block; font-family:var(--serif); font-size:1.2rem; color:var(--ink);}
+  .out{font-size:.88rem; color:var(--ink-2); margin-top:8px; min-height:2.8em;}
+  .out b{color:var(--ink);}
+  @media (max-width:600px){
+    .facts{grid-template-columns:1fr 1fr;}
+    .svgbig text{font-size:17px !important;}
+    .svgbig text.s{font-size:15px !important;}
+  }
+
+  /* ---------- 01 · Capa ---------- */
+  #capa h1{font-size:clamp(1.7rem, 2.8vw, 2.3rem);}
+  #capa .sub{font-size:1rem;}
+  .meta{display:grid; gap:2px; margin-top:16px; font-size:.86rem; color:var(--muted);}
+  .meta b{color:var(--ink); font-weight:600;}
+  .cap-legend{font-size:.76rem; color:var(--muted); margin-top:4px; text-align:center; line-height:1.4;}
+  #cap-read{text-align:center; font-size:.9rem; color:var(--ink-2); margin:4px 0 0; min-height:3em;}
+  #cap-read b{color:var(--ink);}
+  #hero-scene .slab{cursor:pointer;}
+  #hero-scene .face-label{font-size:22px; font-weight:800;}
+
+  /* ---------- 02 · Colchão ---------- */
+  #cu-svg{width:100%; display:block; max-width:460px; margin:0 auto;}
+  .sl{display:grid; gap:4px; margin:8px 0;}
+  .sl label{font-size:.84rem; color:var(--ink-2);}
+  .sl label b{color:var(--ink);}
+
+  /* ---------- 03 · Basileia ---------- */
+  .bas{display:grid; gap:6px;}
+  .brow{display:grid; grid-template-columns:1.4fr 44px 1.3fr 70px; gap:8px; align-items:center; font-size:.8rem; color:var(--ink-2);}
+  .brow .w{font-weight:700; color:var(--ink); text-align:center; background:var(--bg-soft); border:1px solid var(--border); border-radius:8px; padding:2px 0;}
+  .brow .v{text-align:right; font-variant-numeric:tabular-nums;}
+  .brow.h{font-size:.68rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); font-weight:700;}
+  .gauge{position:relative; height:26px; background:#f1f5f9; border-radius:8px; margin-top:12px; overflow:hidden; border:1px solid var(--border);}
+  .gauge i{position:absolute; left:0; top:0; bottom:0; background:var(--cap); border-radius:8px 0 0 8px; transition:width .35s;}
+  .gauge .mk{position:absolute; top:-2px; bottom:-2px; width:2px; background:var(--red);}
+  .gauge .mk.n{background:var(--navy);}
+  .glab{position:relative; height:30px; font-size:.68rem; color:var(--muted);}
+  .glab span{position:absolute; transform:translateX(-50%); white-space:nowrap;}
+  #bs-out{font-size:.9rem;}
+  .okb{color:var(--pos); font-weight:700;} .nob{color:var(--red); font-weight:700;}
+  @media (max-width:600px){ .brow{grid-template-columns:1.2fr 40px 1fr 60px; font-size:.74rem;} }
+
+  /* ---------- 04 · Países ---------- */
+  #ct-svg{width:100%; display:block;}
+
+  /* ---------- 05 · 50 bancos ---------- */
+  #bk-svg{width:100%; display:block;}
+  #bk-svg circle{cursor:pointer;}
+
+  /* ---------- 06 · Réguas ---------- */
+  .rulers{display:grid; grid-template-columns:repeat(2, 1fr); gap:8px;}
+  .rcard{border:1px solid var(--border); background:var(--card); border-radius:12px; padding:9px 11px; text-align:left; border-top:5px solid var(--rc); cursor:pointer; transition:all .2s;}
+  .rcard b{display:block; font-family:var(--serif); font-size:.95rem; color:var(--ink);}
+  .rcard small{display:block; font-size:.72rem; color:var(--muted); line-height:1.3; margin-top:2px;}
+  .rcard[aria-pressed="true"]{background:color-mix(in srgb, var(--rc) 8%, white); border-color:var(--rc);}
+  .rgroup{font-size:.7rem; letter-spacing:.12em; text-transform:uppercase; font-weight:700; margin:8px 0 4px;}
+  .qz{display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;}
+  .qz button{border:1px solid var(--border); background:var(--bg-soft); border-radius:9px; padding:6px 10px; font-size:.78rem; cursor:pointer; color:var(--ink-2); font-weight:600;}
+  .qz button.right{background:var(--pos); border-color:var(--pos); color:#fff;}
+  .qz button.wrong{background:#fee2e2; border-color:#fca5a5; color:#991b1b; text-decoration:line-through;}
+  #rl-panel{margin-top:10px; min-height:150px;}
+
+  /* ---------- 07 e 08 · Efeitos ---------- */
+  .fx{display:grid; gap:8px;}
+  .fxrow{display:grid; grid-template-columns:120px 1fr; gap:10px; align-items:center; cursor:pointer;}
+  .fxrow .nm{font-size:.84rem; font-weight:700; color:var(--ink); line-height:1.2;}
+  .fxrow .nm small{display:block; font-weight:400; font-size:.7rem; color:var(--muted);}
+  .fxbar{position:relative; height:34px; background:var(--bg-soft); border-radius:8px; border:1px solid var(--border);}
+  .fxbar .mid{position:absolute; left:50%; top:-4px; bottom:-4px; width:2px; background:var(--ink-2);}
+  .fxbar i{position:absolute; top:5px; bottom:5px; border-radius:5px; transition:all .45s;}
+  .fxbar span{position:absolute; top:50%; transform:translateY(-50%); font-size:.8rem; font-weight:700; white-space:nowrap; transition:all .45s;}
+  .fxrow.on .fxbar{box-shadow:0 0 0 2px var(--ink);}
+  .fxaxis{display:grid; grid-template-columns:120px 1fr 1fr; gap:10px; font-size:.7rem; color:var(--muted);}
+  .fxaxis span:nth-child(2){text-align:left;} .fxaxis span:nth-child(3){text-align:right;}
+  .fxpanel{margin-top:10px; min-height:96px;}
+  @media (max-width:600px){ .fxrow, .fxaxis{grid-template-columns:96px 1fr;} .fxaxis span:first-child{display:none;} .fxaxis{grid-template-columns:1fr 1fr;} }
+
+  /* ---------- 09 · Grade ---------- */
+  #gd-scene .slab{cursor:pointer;}
+  .slab.pos{--c:var(--red);} .slab.neg{--c:var(--navy);}
+  #gd-panel{margin-top:8px; min-height:92px;}
+  .glist{font-size:.78rem; color:var(--ink-2);}
+  .glist summary{cursor:pointer; font-weight:600;}
+  .glist table{border-collapse:collapse; margin-top:6px; font-size:.72rem;}
+  .glist td, .glist th{border:1px solid var(--border); padding:2px 5px; text-align:center;}
+
+  /* ---------- 10 · Memória ---------- */
+  #mm-scene .slab{cursor:default;}
+
+  /* ---------- 11 · Na prática ---------- */
+  .cards4{display:grid; grid-template-columns:1fr; gap:10px; margin-top:12px;}
+  @media (min-width:860px){ .cards4{grid-template-columns:repeat(2, 1fr);} }
+  .pcard{background:var(--card); border-radius:12px; padding:10px 13px; box-shadow:var(--shadow); border-top:5px solid var(--pc, var(--ink));}
+  .pcard h3{font-size:.95rem; margin-bottom:4px; color:var(--ink);}
+  .pcard ul{margin:0; padding-left:16px; display:grid; gap:3px; font-size:.8rem; line-height:1.4; color:var(--ink-2);}
+  .pcard em{font-style:normal; font-size:.7rem; color:var(--muted);}
+
+  /* ---------- 12 · Limites e créditos ---------- */
+  .end{display:grid; grid-template-columns:1fr; gap:20px; margin-top:14px;}
+  @media (min-width:920px){ .end{grid-template-columns:1.1fr .9fr; gap:36px;} }
+  .end h3{font-size:1.04rem; margin-bottom:4px;}
+  .limits{display:grid; gap:5px; margin:6px 0 0; padding:0; list-style:none;}
+  .limits li{padding:6px 11px; background:var(--card); border:1px solid var(--border); border-radius:10px; font-size:.77rem; color:var(--ink-2);}
+  .limits li b{color:var(--ink);}
+  .limits li em{font-style:normal; font-size:.7rem; color:var(--muted); white-space:nowrap;}
+  .cite{font-size:.78rem; color:var(--muted); background:var(--card); border:1px solid var(--border); border-radius:12px; padding:10px 13px; line-height:1.5; margin-top:6px;}
+  .cite b{color:var(--ink);}
+  .also{font-size:.78rem; margin-top:8px; color:var(--ink-2);}
+  .also a{color:var(--red); font-weight:600;}
+</style>
+<!-- Contagem anônima de visitas (GoatCounter, sem cookies) -->
+<script data-goatcounter="https://ppga-interativo.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../"><span class="sq">PPGA</span><span>PPGA<br>Interativo</span></a>
+  <div class="counter">
+    <a class="lang" href="../../en/dissertacoes/2015-carbonari-filho-capital-bancos-risco/" hreflang="en" lang="en" title="Read in English"><img class="lang-flag" src="../../assets/bandeira-gb.svg" width="24" height="12" alt="">EN</a>
+    <span id="count">01 / 12</span>
+    <button class="nav-btn" id="prev" aria-label="Tela anterior">↑</button>
+    <button class="nav-btn" id="next" aria-label="Próxima tela">↓</button>
+  </div>
+</header>
+<div class="progress" id="progress"></div>
+<nav class="dots" id="dots" aria-label="Navegação entre telas"></nav>
+
+<main>
+
+<!-- 01 · CAPA -->
+<section class="slide" id="capa" data-label="Início">
+  <div class="inner grid2 wide-right">
+    <div>
+      <div class="kicker rv">Dissertação de mestrado · PPGA Mackenzie · 2015</div>
+      <h1 class="rv" style="--d:.1s">Bancos com mais capital próprio lucraram mais, e o capital subiu junto com o risco</h1>
+      <p class="sub rv" style="--d:.2s">Capital é o dinheiro dos donos que o banco tem para cobrir perdas. A dissertação olhou os <strong>50 maiores bancos do Brasil</strong>, de 2006 a 2014, e mediu como esse colchão andou junto com quatro réguas de lucro e quatro de risco. Mais capital veio com mais retorno sobre o ativo e sobre o patrimônio, mas com margem de juros menor; e veio também com lucro mais instável e mais provisão para calotes, o que o autor lê como bancos que reforçam o capital quando arriscam mais. Explicada em 12 telas.</p>
+      <div class="meta rv" style="--d:.3s">
+        <span><b>Autor:</b> Antonio Carbonari Filho</span>
+        <span><b>Orientador:</b> Prof. Dr. Denis Forte</span>
+        <span><b>Programa:</b> Pós-Graduação em Administração de Empresas · Universidade Presbiteriana Mackenzie</span>
+      </div>
+      <div class="ctas rv" style="--d:.4s">
+        <a class="btn" href="#colchao">Começar →</a>
+        <a class="btn ghost" href="#lucro">Ir direto ao resultado</a>
+      </div>
+    </div>
+    <div class="rv" style="--d:.3s">
+      <div class="fit-wrap"><div class="scene draggable" id="hero-scene" data-fit="460x300" role="img" aria-label="Oito colunas, uma por régua. Quatro vermelhas de lucro: retorno sobre o patrimônio (+), retorno sobre o ativo (+), margem de juros (−) e receita de juros (+). Quatro azuis de risco: distância da quebra (+), sobe e desce do retorno do ativo (+), do retorno do patrimônio (+) e provisão para perdas (+). A altura é o número de estrelas de significância (1 a 3) da ligação com o capital na Tabela 4 e na Tabela 5."></div></div>
+      <p id="cap-read" aria-live="polite"></p>
+      <div class="zleg"><span><span class="sw" style="background:var(--prof)"></span>lucro</span><span><span class="sw" style="background:var(--risk)"></span>risco</span><span>+ ou − = direção; altura = estrelas (1 a 3)</span></div>
+      <div class="cap-legend">Ligação do capital com cada régua (Tabelas 4 e 5). Toque numa coluna; arraste para girar.</div>
+      <div class="ods-wrap rv" style="--d:.45s">
+        <span class="ods-h">ODS da ONU mais próximos</span>
+        <ul class="ods">
+          <li class="ods-8"><a href="https://brasil.un.org/pt-br/sdgs/8" target="_blank" rel="noopener" title="ODS 8 · Trabalho decente e crescimento econômico: Mede como o capital dos maiores bancos brasileiros anda junto com o lucro e o risco deles, tema de quem quer instituições financeiras sólidas."><b>8</b>Trabalho decente e crescimento econômico</a></li>
+          <li class="ods-10"><a href="https://brasil.un.org/pt-br/sdgs/10" target="_blank" rel="noopener" title="ODS 10 · Redução das desigualdades: Discute as regras de capital de Basileia, que regulam e monitoram os bancos no mundo e no Brasil."><b>10</b>Redução das desigualdades</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-cue">role<span></span></div>
+</section>
+
+<!-- 02 · COLCHÃO -->
+<section class="slide" id="colchao" data-label="O colchão">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">02</span> A ideia</div>
+      <h2 class="rv" style="--d:.1s">O capital é o colchão que apara as perdas antes que elas cheguem ao depositante</h2>
+      <p class="lede rv" style="--d:.15s">Um banco empresta, em grande parte, o dinheiro que os clientes depositaram. Só uma fatia do que ele tem é dos donos: o patrimônio líquido. A dissertação mede o capital assim, como patrimônio dividido pelo ativo total.</p>
+      <p class="rv" style="--d:.2s; font-size:.88rem">Quando um empréstimo não volta, a perda sai primeiro dessa fatia. Mexa no capital e na perda para ver quando o colchão acaba.</p>
+      <p class="note rv" style="--d:.25s">Fonte: seções 1.1 e 2.1 (o capital como “colchão” contra perdas) e Quadro 3 (capital = patrimônio ÷ ativo). Os 9,3% são a média ponderada dos 50 maiores bancos em dez./2014 (Tabela 1). O banco de 100 é ilustração nossa.</p>
+    </div>
+    <div class="rv" style="--d:.25s">
+      <span class="ill">ilustração</span>
+      <svg id="cu-svg" viewBox="0 0 440 300" role="img" aria-label="Um banco com 100 de ativo: uma coluna de depósitos e outra de capital dos donos; a perda escolhida come primeiro o capital"></svg>
+      <div class="sl"><label for="cu-cap">Capital dos donos: <b id="cu-cap-v"></b></label><input class="range" type="range" id="cu-cap" min="2" max="20" step="0.1" value="9.3"></div>
+      <div class="sl"><label for="cu-loss">Perda com calotes: <b id="cu-loss-v"></b></label><input class="range" type="range" id="cu-loss" min="0" max="20" step="0.5" value="4"></div>
+      <div class="out" id="cu-out" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 · BASILEIA -->
+<section class="slide" id="basileia" data-label="A regra de Basileia">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">03</span> A regra</div>
+      <h2 class="rv" style="--d:.1s">As regras de Basileia pedem mais capital a quem empresta com mais risco</h2>
+      <p class="lede rv" style="--d:.15s">Desde 1988, os acordos de Basileia dão um peso a cada tipo de ativo: dinheiro em caixa pesa zero, empréstimo a empresa pesa 100%. O capital tem de cobrir uma parte desse total “pesado pelo risco”: 8% pela regra internacional e 11% no Brasil.</p>
+      <p class="rv" style="--d:.2s; font-size:.88rem">O exemplo é o do próprio autor. Mude os valores e veja o índice de Basileia.</p>
+      <p class="note rv" style="--d:.25s">Fonte: seção 2.2 e Quadro 1 (exemplo hipotético do autor; índice de 9,40 no quadro). Basileia II (2004) e III, depois de 2008, acrescentaram outros riscos e mais exigência de capital. A comparação com os 11% é conta nossa.</p>
+    </div>
+    <div class="rv" style="--d:.25s">
+      <div class="panel">
+        <div class="bas" id="bs-rows"></div>
+        <div class="sl" style="margin-top:10px"><label for="bs-cap">Capital do banco (nível 1 + nível 2): <b id="bs-cap-v"></b></label><input class="range" type="range" id="bs-cap" min="200" max="1400" step="10" value="700"></div>
+        <div class="gauge" id="bs-g"><i id="bs-bar"></i><span class="mk n" id="bs-m8"></span><span class="mk" id="bs-m11"></span></div>
+        <div class="glab" id="bs-gl"></div>
+        <div class="out" id="bs-out" aria-live="polite"></div>
+        <button class="seg" type="button" id="bs-reset" style="padding:6px 12px; font-size:.76rem; cursor:pointer">Voltar ao exemplo do autor</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 04 · PAÍSES -->
+<section class="slide" id="paises" data-label="Brasil e o G-20">
+  <div class="inner grid2 wide-right">
+    <div>
+      <div class="kicker rv"><span class="n">04</span> O Brasil</div>
+      <h2 class="rv" style="--d:.1s">Os bancos brasileiros guardam mais capital do que a regra pede</h2>
+      <p class="lede rv" style="--d:.15s">Em dezembro de 2014, o índice de Basileia dos 50 maiores bancos do país era de 16,7%, bem acima dos 11% exigidos. Entre 18 países do G-20, só Alemanha e Indonésia tinham índice maior.</p>
+      <p class="rv" style="--d:.2s; font-size:.88rem">Troque a régua. Pelo capital sobre o ativo total, sem os pesos de risco, o Brasil fica no meio da lista.</p>
+      <p class="note rv" style="--d:.25s">Fonte: Tabela 1 (Bacen, dez./2014; Brasil = média ponderada dos 50 maiores bancos) e seção 2.7. As posições (3º e 7º de 18) são contagem nossa. Entre 2009 e 2014, o lucro somado desses 50 bancos subiu 57%, de R$ 28,6 bilhões para R$ 45,1 bilhões (seção 2.7).</p>
+    </div>
+    <div class="rv" style="--d:.25s">
+      <div class="ctrls"><div class="seg" id="ct-seg"></div></div>
+      <svg id="ct-svg" class="svgbig" viewBox="0 0 520 490" role="img" aria-label="Barras dos 18 países da Tabela 1, ordenadas pela régua escolhida, com o Brasil em vermelho"></svg>
+      <div class="out" id="ct-out" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 · 50 BANCOS -->
+<section class="slide" id="bancos" data-label="Os 50 bancos">
+  <div class="inner grid2 wide-right">
+    <div>
+      <div class="kicker rv"><span class="n">05</span> Quem foi estudado</div>
+      <h2 class="rv" style="--d:.1s">Cinquenta bancos, nove anos, retratos bem diferentes</h2>
+      <p class="lede rv" style="--d:.15s">O autor pegou os 50 maiores bancos do país pelo tamanho do ativo, cerca de 90% de tudo o que os 96 bancos tinham em 2014, e reuniu os balanços de cada semestre de 2006 a 2014 no site do Banco Central.</p>
+      <p class="rv" style="--d:.2s; font-size:.88rem">Cada ponto é um banco, com a média do período. Troque a régua e toque num ponto.</p>
+      <div class="facts rv" style="--d:.22s">
+        <div><b>50</b>bancos, de 96</div>
+        <div><b>~90%</b>do ativo do setor</div>
+        <div><b>2006–2014</b>dados semestrais</div>
+      </div>
+      <p class="note rv" style="--d:.25s">Fonte: seções 3.3 e 3.4 e Tabela 2 (médias por banco, nomes como na tabela). Também entraram dados do IBGE e do Banco Mundial. A amostra não é aleatória; o autor diz que ela não permite generalizar para todos os bancos.</p>
+    </div>
+    <div class="rv" style="--d:.25s">
+      <div class="ctrls"><div class="seg" id="bk-seg"></div></div>
+      <svg id="bk-svg" class="svgbig" viewBox="0 0 520 220" role="img" aria-label="Pontos dos 50 bancos ao longo de uma régua, com a média geral marcada"></svg>
+      <div class="out" id="bk-out" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 · RÉGUAS -->
+<section class="slide" id="reguas" data-label="Oito réguas">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">06</span> Como mediu</div>
+      <h2 class="rv" style="--d:.1s">Quatro réguas de lucro e quatro de risco, todas comparadas com o capital</h2>
+      <p class="lede rv" style="--d:.15s">O autor não ficou com uma medida só. Para cada régua, estimou quanto ela muda quando o capital do banco muda, descontando o tamanho do banco, os calotes, os empréstimos, a liquidez, a concentração do setor, os juros, a inflação, o PIB e a crise de 2009.</p>
+      <p class="rv" style="--d:.2s; font-size:.88rem">Toque numa régua. Em cada uma, adivinhe: número mais alto é bom ou ruim para o banco?</p>
+      <p class="note rv" style="--d:.25s">Fonte: Quadros 2 e 3 e seção 3.5. Método: painel dinâmico pelo método generalizado dos momentos (GMM de Arellano e Bond, no Stata), que compara cada banco com ele mesmo ao longo do tempo e usa valores passados para lidar com causa e efeito misturados. As explicações das réguas são simplificações nossas.</p>
+    </div>
+    <div class="rv" style="--d:.25s">
+      <div class="rgroup prof-t">Lucro</div>
+      <div class="rulers" id="rl-p"></div>
+      <div class="rgroup risk-t">Risco</div>
+      <div class="rulers" id="rl-r"></div>
+      <div class="panel" id="rl-panel" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 07 · CAPITAL E LUCRO -->
+<section class="slide" id="lucro" data-label="Capital e lucro">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">07</span> Resultado 1 · lucro</div>
+      <h2 class="rv" style="--d:.1s">Mais capital veio com mais retorno, mas com margem de juros menor</h2>
+      <p class="lede rv" style="--d:.15s">Nos bancos com mais capital, o retorno sobre o patrimônio, o retorno sobre o ativo e a receita de juros foram maiores. A margem líquida de juros foi na direção contrária.</p>
+      <p class="rv" style="--d:.2s; font-size:.88rem">Para o autor, capital dá confiança ao mercado e barateia o dinheiro que o banco capta. A margem menor ele lê pela sinalização: quando o mercado acha que o banco já tem capital de sobra, mais capital pode soar como má notícia. Troque o modelo: com o resultado do período anterior na conta, as quatro direções se mantêm.</p>
+      <p class="note rv" style="--d:.25s">Fonte: Tabela 4 (principal) e Tabela 6 (com a régua do período anterior), linha do capital. A barra mostra a direção e o número de estrelas (* p&lt;0,05, ** p&lt;0,01, *** p&lt;0,001). Os coeficientes estão em escalas diferentes e não são comparados entre si.</p>
+    </div>
+    <div class="rv" style="--d:.25s">
+      <div class="ctrls"><div class="seg" id="lu-seg"></div></div>
+      <div class="fxaxis"><span></span><span>← cai com mais capital</span><span>sobe com mais capital →</span></div>
+      <div class="fx" id="lu-fx"></div>
+      <div class="panel fxpanel" id="lu-panel" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 08 · CAPITAL E RISCO -->
+<section class="slide" id="risco" data-label="Capital e risco">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">08</span> Resultado 2 · risco</div>
+      <h2 class="rv" style="--d:.1s">Mais capital andou junto com mais risco, e também com mais distância da quebra</h2>
+      <p class="lede rv" style="--d:.15s">Antes de ver, aposte: num banco com mais capital, o lucro fica mais estável ou mais instável?</p>
+      <div class="qz rv" style="--d:.18s" id="rk-bet"></div>
+      <p class="rv" style="--d:.2s; font-size:.88rem">As quatro réguas subiram com o capital. Três delas medem risco: o sobe e desce do lucro e a provisão para perdas. A quarta, o Z-score, mede segurança. O autor lê o conjunto assim: os bancos reforçam o capital quando ficam mais expostos, por pressão do regulador, pelo custo de quebrar e por cautela dos gestores.</p>
+      <p class="note rv" style="--d:.25s">Fonte: Tabela 5 (principal) e Tabela 7 (com a régua do período anterior), linha do capital, e seção 3.6. No modelo com o período anterior, o sobe e desce do retorno do ativo perde as estrelas. Observação nossa: o Z-score tem o capital dentro da própria conta, o que ajuda a explicar por que ele sobe junto.</p>
+    </div>
+    <div class="rv" style="--d:.25s">
+      <div class="ctrls"><div class="seg" id="rk-seg"></div></div>
+      <div class="fxaxis"><span></span><span>← cai com mais capital</span><span>sobe com mais capital →</span></div>
+      <div class="fx" id="rk-fx"></div>
+      <div class="panel fxpanel" id="rk-panel" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 09 · OUTROS FATORES -->
+<section class="slide" id="fatores" data-label="Os outros fatores">
+  <div class="inner grid2 wide-right">
+    <div>
+      <div class="kicker rv"><span class="n">09</span> O que mais pesou</div>
+      <h2 class="rv" style="--d:.1s">Calote corta o lucro, concentração engorda a margem, e os grandes ganham mais</h2>
+      <p class="lede rv" style="--d:.15s">Além do capital, o modelo tinha nove outros fatores. A grade mostra onde cada um teve ligação clara com cada régua: vermelho quando a régua sobe, azul quando cai.</p>
+      <ul class="rv" style="--d:.2s; font-size:.84rem; color:var(--ink-2); padding-left:18px; display:grid; gap:4px">
+        <li>Mais reserva para calotes: retorno sobre o patrimônio e sobre o ativo menores.</li>
+        <li>Setor mais concentrado: margem e receita de juros maiores; o autor vê aí poder de mercado.</li>
+        <li>Dez maiores bancos: retorno sobre o patrimônio e sobre o ativo maiores.</li>
+        <li>Mais liquidez: lucro menos instável.</li>
+      </ul>
+      <p class="note rv" style="--d:.25s">Fonte: Tabelas 4 a 7. Cubo = ligação com ao menos uma estrela (p&lt;0,05); altura = número de estrelas. O PIB não teve ligação clara com nenhuma régua. Contagem dos cubos e resumo das linhas: nossos.</p>
+    </div>
+    <div class="rv" style="--d:.25s">
+      <div class="ctrls"><div class="seg" id="gd-seg"></div></div>
+      <div class="fit-wrap"><div class="scene draggable" id="gd-scene" data-fit="560x380" role="img" aria-label="Grade 3D: nove fatores nas linhas e oito réguas nas colunas; cubos vermelhos ou azuis onde há ligação clara"></div></div>
+      <div class="zleg"><span><span class="sw" style="background:var(--red)"></span>a régua sobe</span><span><span class="sw" style="background:var(--navy)"></span>a régua cai</span><span>toque num cubo</span></div>
+      <div class="panel" id="gd-panel" aria-live="polite"></div>
+      <details class="glist"><summary>Ver a grade em texto</summary><div id="gd-table"></div></details>
+    </div>
+  </div>
+</section>
+
+<!-- 10 · MEMÓRIA -->
+<section class="slide" id="memoria" data-label="A memória">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">10</span> O teste de robustez</div>
+      <h2 class="rv" style="--d:.1s">O risco tem mais memória que o lucro: um terço passa para o período seguinte</h2>
+      <p class="lede rv" style="--d:.15s">Para conferir os resultados, o autor pôs na conta o valor da própria régua no período anterior. Esse peso mostra quanto de um semestre fora do normal ainda aparece no seguinte.</p>
+      <p class="rv" style="--d:.2s; font-size:.88rem">Escolha a régua: o bloco da esquerda é um período 10% acima do normal; os seguintes, o que sobra dele, com todo o resto igual.</p>
+      <p class="note rv" style="--d:.25s">Fonte: Tabelas 6 e 7, linha da régua do período anterior (lucro: 0,120 a 0,164; risco: 0,343 a 0,356; provisão para perdas: 0,016, sem estrelas). A margem de juros (−0,225) ficou de fora por estar em outra escala. Os blocos são conta nossa (10% × peso elevado ao número de períodos).</p>
+    </div>
+    <div class="rv" style="--d:.25s">
+      <div class="ctrls"><div class="seg" id="mm-seg"></div></div>
+      <div class="fit-wrap"><div class="scene draggable" id="mm-scene" data-fit="460x260" role="img" aria-label="Cinco blocos que encolhem, do período fora do normal aos quatro seguintes, para a régua escolhida"></div></div>
+      <div class="out" id="mm-out" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 · NA PRÁTICA -->
+<section class="slide" id="pratica" data-label="Na prática">
+  <div class="inner">
+    <div class="kicker rv"><span class="n">11</span> E daí?</div>
+    <h2 class="rv" style="--d:.1s">Ser sólido e lucrativo ao mesmo tempo foi possível nesses bancos</h2>
+    <p class="lede rv" style="--d:.15s">O autor conclui que os bancos brasileiros, mesmo com capital acima do exigido, foram lucrativos e mostraram segurança a depositantes e investidores.</p>
+    <div class="cards4">
+      <div class="pcard rv" style="--d:.15s; --pc:var(--navy)"><h3>Para quem regula</h3><ul><li>Exigir capital não pareceu custar rentabilidade nesses bancos: retorno sobre ativo e patrimônio subiram com ele. <em>(tela 07; leitura nossa)</em></li><li>O estudo pode indicar caminhos para políticas que preservem a estabilidade do setor. <em>(dissertação)</em></li></ul></div>
+      <div class="pcard rv" style="--d:.2s; --pc:var(--red)"><h3>Para quem dirige bancos</h3><ul><li>Capital é também um sinal para o mercado de que o banco é saudável. <em>(dissertação)</em></li><li>Calotes e provisões pesaram contra o lucro; liquidez segurou o sobe e desce. <em>(tela 09)</em></li></ul></div>
+      <div class="pcard rv" style="--d:.25s; --pc:#334155"><h3>Para clientes e investidores</h3><ul><li>O nível de capital pode servir de sinal da solidez de um banco e da capacidade de gerar resultado. <em>(dissertação)</em></li><li>Esta página não é recomendação de investimento.</li></ul></div>
+      <div class="pcard rv" style="--d:.3s; --pc:#94a3b8"><h3>Para quem pesquisa</h3><ul><li>Repetir a análise por tipo de banco (comercial, de investimento, de desenvolvimento…), público × privado e nacional × estrangeiro. <em>(dissertação)</em></li><li>Estudar como os bancos se ajustam às regras de Basileia III. <em>(dissertação)</em></li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 · LIMITES E CRÉDITOS -->
+<section class="slide" id="creditos" data-label="Limites e créditos">
+  <div class="inner">
+    <div class="kicker rv"><span class="n">12</span> Para terminar</div>
+    <h2 class="rv" style="--d:.1s">Pistas sobre capital, lucro e risco, não medidas exatas</h2>
+    <div class="end">
+      <div class="rv" style="--d:.3s">
+        <h3>O que esta pesquisa não diz</h3>
+        <ul class="limits">
+          <li><b>Só os 50 maiores, de 2006 a 2014.</b> A amostra foi escolhida pelo tamanho; não vale automaticamente para bancos menores nem para outros períodos. <em>· segundo a dissertação</em></li>
+          <li><b>Andar junto não é causar.</b> O modelo põe o capital como causa, mas o próprio autor lê a ligação com o risco ao contrário: o capital sobe porque o risco subiu. <em>· leitura nossa</em></li>
+          <li><b>Os testes do modelo pedem cautela.</b> Nas tabelas, o teste de validade dos instrumentos (Sargan) fica abaixo de 0,05 em todos os modelos, e o de autocorrelação de 2ª ordem também em alguns; isso costuma indicar que os números são aproximados. <em>· Tabelas 4 a 7; leitura nossa</em></li>
+          <li><b>Margem de juros em outra escala.</b> Os valores dessa régua na Tabela 2 não são proporções como os das outras; por isso mostramos só a direção e as estrelas dela. <em>· observação nossa</em></li>
+          <li><b>Sem separar tipos de banco.</b> Públicos, privados, nacionais e estrangeiros entraram juntos, só com a marca dos dez maiores. <em>· segundo a dissertação</em></li>
+        </ul>
+      </div>
+      <div class="rv" style="--d:.35s">
+        <h3>Créditos</h3>
+        <div class="cite">
+          <b>Como citar</b><br>
+          CARBONARI FILHO, Antonio. <em>O impacto do capital dos bancos na rentabilidade e risco no sistema financeiro brasileiro.</em> Dissertação (Mestrado em Administração de Empresas), Universidade Presbiteriana Mackenzie, São Paulo, 2015. Orientador: Prof. Dr. Denis Forte.
+        </div>
+        <p style="margin-top:8px; font-size:.76rem">Dados do Banco Central do Brasil, do IBGE e do Banco Mundial; modelos rodados no Stata (xtabond2). Esta versão simplifica o trabalho para o público em geral e não é recomendação de investimento.</p>
+        <p class="also">Leia também, do mesmo orientador: <a href="../../dissertacoes/2016-gama-desempenho-retorno-acionista/">Gama (2016)</a>, desempenho e retorno ao acionista; e, sobre bancos e dívida, <a href="../../teses/2015-silva-bancos-mercado-divida/">Silva (2015)</a>.</p>
+        <div class="ctas" style="margin-top:10px">
+          <a class="btn" id="full-text" href="#" target="_blank" rel="noopener" style="display:none">Ler a dissertação completa</a>
+          <a class="btn ghost" href="#capa">↑ Voltar ao início</a>
+          <a class="btn ghost" href="../../">Outras pesquisas</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script src="../../assets/motor.js"></script>
+<script>
+(function(){
+  "use strict";
+  var M = Motor, $ = M.$, each = M.each, fmt = M.fmt;
+  var box = M.box, makeStage = M.makeStage, rotatable = M.rotatable, flatLabel = M.flatLabel;
+  var EN = M.lang === 'en';
+  function L(p, e){ return EN ? e : p; }
+  function segInit(el, items, cur, fn){
+    el.innerHTML = items.map(function(t, i){ return '<button type="button" data-v="' + i + '" aria-pressed="' + (i === cur) + '">' + t + '</button>'; }).join('');
+    each(el.children, function(b){ b.addEventListener('click', function(){ each(el.children, function(x){ x.setAttribute('aria-pressed', x === b); }); fn(+b.dataset.v); }); });
+  }
+  function mf(v, d){ return fmt(v, d).replace('-', '−'); }
+  function stars(n){ return n ? new Array(n + 1).join('*') : L('sem estrelas', 'no stars'); }
+  function stxt(n){ return n ? n + (n > 1 ? L(' estrelas', ' stars') : L(' estrela', ' star')) : L('nenhuma estrela', 'no stars'); }
+
+  /* ================= DADOS DA DISSERTAÇÃO ================= */
+  // Oito réguas (Quadro 2). g: 'p' lucro, 'r' risco; up: o que significa subir
+  var RG = [
+    {k:'ROE', g:'p', n:L('Retorno sobre o patrimônio', 'Return on equity'), s:'ROE', d:L('Lucro líquido ÷ patrimônio dos donos.', 'Net income ÷ owners’ equity.'), good:true},
+    {k:'ROA', g:'p', n:L('Retorno sobre o ativo', 'Return on assets'), s:'ROA', d:L('Lucro líquido ÷ tudo o que o banco tem (ativo).', 'Net income ÷ everything the bank holds (assets).'), good:true},
+    {k:'RBIMA', g:'p', n:L('Margem de juros', 'Interest margin'), s:'RBIMA', d:L('Resultado bruto da intermediação (o que cobra menos o que paga de juros) ÷ ativo médio.', 'Gross result of intermediation (interest charged minus interest paid) ÷ average assets.'), good:true},
+    {k:'RIFA', g:'p', n:L('Receita de juros', 'Interest income'), s:'RIFA', d:L('Receitas da intermediação financeira ÷ ativo.', 'Income from financial intermediation ÷ assets.'), good:true},
+    {k:'Z', g:'r', n:L('Distância da quebra', 'Distance to failure'), s:'Z-score', d:L('Quantos “desvios” o lucro teria de cair para acabar com o capital. Quanto maior, mais seguro.', 'How many “deviations” profit would have to fall to wipe out capital. The higher, the safer.'), good:true},
+    {k:'VROA', g:'r', n:L('Sobe e desce do ROA', 'Swings in ROA'), s:'VROA', d:L('Desvio-padrão do retorno sobre o ativo em três anos: quanto o lucro oscila.', 'Standard deviation of return on assets over three years: how much profit fluctuates.'), good:false},
+    {k:'VROE', g:'r', n:L('Sobe e desce do ROE', 'Swings in ROE'), s:'VROE', d:L('Desvio-padrão do retorno sobre o patrimônio em três anos.', 'Standard deviation of return on equity over three years.'), good:false},
+    {k:'CLD', g:'r', n:L('Provisão para perdas', 'Loan-loss provisions'), s:'CLD', d:L('Provisão para perda de crédito ÷ ativo: o dinheiro separado para calotes esperados.', 'Provision for credit losses ÷ assets: money set aside for expected defaults.'), good:false}
+  ];
+  // Linha do capital: [coef, t, estrelas] — principal (Tabelas 4 e 5) e defasado (Tabelas 6 e 7)
+  var CAP = {
+    main:{ROE:[0.0259,1.96,1], ROA:[0.00716,3.91,3], RBIMA:[-5.564,-4.46,3], RIFA:[0.354,6.96,3], Z:[0.704,5.71,3], VROA:[0.703,6.57,3], VROE:[0.484,3.74,3], CLD:[0.546,3.03,2]},
+    lag:{ROE:[0.0347,2.47,1], ROA:[0.00782,4.38,3], RBIMA:[-4.440,-2.97,2], RIFA:[0.272,4.88,3], Z:[0.643,4.44,3], VROA:[0.239,1.15,0], VROE:[0.991,1.99,1], CLD:[0.121,1.96,1]}
+  };
+  var NOBS = {main:{ROE:731, ROA:731, RBIMA:666, RIFA:731, Z:660, VROA:661, VROE:665, CLD:731}, lag:{ROE:691, ROA:691, RBIMA:587, RIFA:691, Z:585, VROA:586, VROE:596, CLD:686}};
+  // Outros fatores: sinal × estrelas por régua [ROE, ROA, RBIMA, RIFA, Z, VROA, VROE, CLD] (Tabelas 4–7)
+  var FAC = [
+    {k:'RPC', n:L('Reserva para calotes', 'Bad-loan reserves'), d:L('provisão ÷ empréstimos', 'provisions ÷ loans')},
+    {k:'IEL', n:L('Peso dos empréstimos', 'Share of loans'), d:L('empréstimos ÷ ativo', 'loans ÷ assets')},
+    {k:'IL', n:L('Liquidez', 'Liquidity'), d:L('caixa e aplicações de curto prazo ÷ depósitos à vista', 'cash and short-term placements ÷ demand deposits')},
+    {k:'HHI', n:L('Concentração do setor', 'Sector concentration'), d:L('índice de Herfindahl-Hirschman', 'Herfindahl-Hirschman index')},
+    {k:'PIB', n:L('PIB', 'GDP'), d:L('crescimento real', 'real growth')},
+    {k:'IPCA', n:L('Inflação', 'Inflation'), d:L('IPCA', 'IPCA, the official consumer price index')},
+    {k:'SELIC', n:L('Juros básicos', 'Policy rate'), d:L('taxa Selic', 'Selic rate')},
+    {k:'CRI', n:L('Crise de 2009', '2009 crisis'), d:L('ano da crise do subprime', 'year of the subprime crisis')},
+    {k:'BIG', n:L('Dez maiores bancos', 'Ten largest banks'), d:L('marca para os dez de maior ativo', 'flag for the ten with the most assets')}
+  ];
+  var GRID = {
+    main:{
+      RPC:[-2,-1,0,3, -3,2,1,3], IEL:[0,0,-1,3, 0,-1,0,0], IL:[0,0,0,1, 3,-3,-3,3], HHI:[0,0,3,1, 0,0,0,0], PIB:[0,0,0,0, 0,0,0,0],
+      IPCA:[0,0,0,-3, 0,0,0,-2], SELIC:[0,0,3,0, 0,0,0,0], CRI:[0,0,3,0, 0,-1,-2,0], BIG:[2,2,-3,3, 0,0,0,2]
+    },
+    lag:{
+      RPC:[-2,-1,0,2, 0,0,1,3], IEL:[0,0,-3,3, 0,0,0,3], IL:[0,0,-3,2, 2,-1,0,2], HHI:[0,0,3,0, 0,0,-1,0], PIB:[0,0,0,0, 0,0,0,0],
+      IPCA:[0,0,-3,-3, 0,0,0,0], SELIC:[1,0,0,3, -1,0,0,0], CRI:[0,0,-3,0, -1,0,0,0], BIG:[0,2,3,3, 0,0,0,0]
+    }
+  };
+  // Peso da régua do período anterior (Tabelas 6 e 7)
+  var MEM = [
+    {k:'ROE', v:0.120, st:3}, {k:'ROA', v:0.145, st:3}, {k:'RIFA', v:0.164, st:3},
+    {k:'Z', v:0.343, st:3}, {k:'VROA', v:0.352, st:3}, {k:'VROE', v:0.356, st:3}, {k:'CLD', v:0.0159, st:0}
+  ];
+  // Tabela 1: [país, capital/ativo %, índice de Basileia %]
+  var CT = [
+    [L('Austrália','Australia'),5.6,12.1],[L('França','France'),5.8,15.4],[L('Índia','India'),7.0,12.7],['China',6.6,12.2],[L('Itália','Italy'),5.9,15.0],
+    [L('Rússia','Russia'),10.8,12.6],[L('Japão','Japan'),5.5,15.6],[L('Coreia do Sul','South Korea'),8.3,14.5],[L('EUA','USA'),11.8,14.4],[L('Reino Unido','United Kingdom'),5.0,16.4],
+    [L('África do Sul','South Africa'),7.7,14.6],[L('Canadá','Canada'),4.9,14.0],['Argentina',12.8,14.0],[L('México','Mexico'),10.4,15.6],[L('Brasil','Brazil'),9.3,16.7],
+    [L('Indonésia','Indonesia'),12.7,18.9],[L('Turquia','Turkey'),11.3,15.9],[L('Alemanha','Germany'),5.7,19.2]
+  ];
+  // Tabela 2: médias por banco [nome, ROE, ROA, Z-score, CLD]
+  var BK = [["ABC-Brasil",0.071,0.010,133.865,0.021],["Alfa",0.052,0.007,171.224,0.024],["Bancoob",0.049,0.001,103.413,0.005],["Banestes",0.105,0.007,80.872,0.023],["Banif",-0.083,-0.014,19.760,0.063],["Banrisul",0.109,0.012,65.623,0.045],["BB",0.122,0.008,88.403,0.028],["Bco da Amazônia",0.049,0.008,47.784,0.021],["Bco Daycoval",0.072,0.014,87.712,0.035],["Bco do Est. de S…",0.154,0.011,59.236,0.014],["Bco do Nordeste",0.087,0.009,29.987,0.024],["Bco Ford",0.082,0.020,40.921,0.013],["Bco GMAC",0.064,0.010,63.055,0.012],["Bco La Nación Ar.",-0.002,-0.004,58.280,0.002],["Bco Modal",0.067,0.014,31.427,0.007],["Bco Rabobank Int.",0.067,0.005,132.321,0.011],["Bco Sumitomo Mit.",-0.017,-0.002,61.881,0.000],["Bco Toyota do Br.",0.071,0.006,48.285,0.011],["Bco Volkswagen",0.052,0.005,44.470,0.039],["Bco Volvo Brasil",0.064,0.009,52.893,0.037],["BIC",0.028,0.005,56.222,0.026],["BMG",0.087,0.019,23.810,0.040],["BNP Paribas",0.060,0.005,70.640,0.010],["Bonsucesso",0.088,0.019,21.824,0.032],["Bradesco",0.104,0.010,243.938,0.028],["BTG Pactual",0.167,0.019,35.595,0.002],["Caixa Econômica",0.130,0.005,62.078,0.025],["Citibank",0.089,0.010,29.415,0.024],["CNH Capital",0.014,0.008,68.825,0.073],["Crédit Agricole",0.008,0.003,83.062,0.001],["Credit Suisse",0.124,0.014,25.717,0.008],["Deutsche",0.098,0.003,18.655,0.000],["Fibra",-0.016,-0.004,32.862,0.022],["Honda",0.085,0.013,139.167,0.046],["HSBC",0.067,0.004,77.256,0.023],["Industrial do Br.",0.051,0.008,60.017,0.017],["Indusval",0.018,0.003,32.815,0.026],["Itaú",0.100,0.010,111.485,0.030],["John Deere",0.059,0.008,30.693,0.053],["JP Morgan Chase",0.047,0.006,50.859,0.000],["Mizuho",0.054,0.008,52.649,0.003],["Pine",0.075,0.009,104.271,0.013],["PSA Finance",0.058,0.009,115.326,0.013],["Rendimento",0.113,0.015,39.453,0.013],["Safra",0.098,0.006,174.278,0.013],["Santander",0.036,0.004,287.042,0.023],["Société Générale",-0.114,-0.010,13.450,0.019],["Sofisa",0.033,0.005,65.088,0.017],["Tricury",0.085,0.025,63.408,0.014],["Votorantim",0.031,0.003,151.100,0.020]];
+  var BKMEAN = [0.062, 0.008, 75.214, 0.021];
+  // Quadro 1: [ativo, peso, valor]; capital 700; índice 9,40
+  var BS = [[L('Caixa (disponibilidades)', 'Cash'),0,6000],[L('Empréstimos a países da OCDE', 'Loans to OECD members'),0.2,1200],[L('Empréstimos hipotecários', 'Mortgage loans'),0.5,4400],[L('Empréstimos a empresas', 'Corporate loans'),1,5000]];
+
+  /* ================= 01 · CAPA ================= */
+  (function(){
+    var sc = $('hero-scene'), st = makeStage(sc, 430, 90, {ay:'64%'});
+    rotatable(sc, st, -18, 8);
+    var K = 46, BW = 40, GAP = 12, cols = [];
+    RG.forEach(function(r, i){
+      var c = CAP.main[r.k], x = i * (BW + GAP) + (i > 3 ? 18 : 0);
+      var b = box({w:BW, d:40, x:x, y:22, h:c[2] * K, c:r.g === 'p' ? 'var(--prof)' : 'var(--risk)', label:c[0] > 0 ? '+' : '−'});
+      b.dataset.i = i; st.appendChild(b); cols.push(b);
+      flatLabel(st, r.s, x - 8, 70, BW + 16, 'text-align:center; font-weight:700; font-size:11px');
+    });
+    flatLabel(st, L('LUCRO', 'PROFIT'), 0, -4, 200, 'text-align:center; font-weight:700; font-size:12px; color:var(--red)');
+    flatLabel(st, L('RISCO', 'RISK'), 226, -4, 200, 'text-align:center; font-weight:700; font-size:12px; color:var(--navy)');
+    var read = $('cap-read');
+    function pick(i){
+      cols.forEach(function(c, k){ c.classList.toggle('active', k === i); });
+      var r = RG[i], c = CAP.main[r.k];
+      read.innerHTML = '<b>' + r.n + '</b> (' + r.s + ') ' + (c[0] > 0 ? L('<b>sobe</b>', '<b>rises</b>') : L('<b>cai</b>', '<b>falls</b>')) + L(' com mais capital · ', ' with more capital · ') + stxt(c[2]) + ' (t = ' + mf(c[1], 2) + ')';
+    }
+    sc.addEventListener('click', function(e){ if (M.wasDrag(sc)) return; var s = e.target.closest('.slab'); if (s && s.dataset.i) pick(+s.dataset.i); });
+    read.innerHTML = L('Sete das oito réguas <b>subiram</b> com o capital; só a margem de juros <b>caiu</b>', 'Seven of the eight yardsticks <b>rose</b> with capital; only the interest margin <b>fell</b>');
+  })();
+
+  /* ================= 02 · COLCHÃO ================= */
+  (function(){
+    var svg = $('cu-svg'), cap = $('cu-cap'), loss = $('cu-loss');
+    var X0 = 20, Y0 = 30, H = 240, W = 130;
+    function draw(){
+      var c = +cap.value, l = +loss.value, k = H / 100;
+      var dep = 100 - c, hitCap = Math.min(l, c), hitDep = Math.max(0, l - c);
+      var s = '';
+      s += '<text x="' + (X0 + W / 2) + '" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">' + L('O banco: 100 de ativo', 'The bank: 100 in assets') + '</text>';
+      // ativo (esquerda)
+      s += '<rect x="' + X0 + '" y="' + Y0 + '" width="' + W + '" height="' + H + '" rx="6" fill="#e2e8f0" stroke="#94a3b8"/>';
+      s += '<text x="' + (X0 + W / 2) + '" y="' + (Y0 + H / 2) + '" text-anchor="middle" font-size="13" fill="#334155">' + L('empréstimos e', 'loans and') + '</text>';
+      s += '<text x="' + (X0 + W / 2) + '" y="' + (Y0 + H / 2 + 16) + '" text-anchor="middle" font-size="13" fill="#334155">' + L('outros ativos', 'other assets') + '</text>';
+      if (l > 0) s += '<rect x="' + X0 + '" y="' + (Y0 + H - l * k) + '" width="' + W + '" height="' + (l * k) + '" fill="url(#hatch)" stroke="#e80734"/>';
+      // passivo (direita): depósitos em cima, capital em baixo
+      var X1 = X0 + W + 40;
+      s += '<rect x="' + X1 + '" y="' + Y0 + '" width="' + W + '" height="' + (dep * k) + '" rx="6" fill="#dbe4f3" stroke="#1f3b73"/>';
+      s += '<text x="' + (X1 + W / 2) + '" y="' + (Y0 + dep * k / 2 + 5) + '" text-anchor="middle" font-size="13" fill="#1f3b73" font-weight="700">' + L('depósitos e dívidas', 'deposits and debts') + '</text><text x="' + (X1 + W / 2) + '" y="' + (Y0 + dep * k / 2 + 21) + '" text-anchor="middle" font-size="13" fill="#1f3b73">' + fmt(dep, 1) + '</text>';
+      s += '<rect x="' + X1 + '" y="' + (Y0 + dep * k) + '" width="' + W + '" height="' + (c * k) + '" fill="#334155"/>';
+      s += '<path d="M' + (X1 + W + 4) + ',' + (Y0 + dep * k) + ' h6 v' + (c * k) + ' h-6" fill="none" stroke="#334155" stroke-width="2"/>';
+      s += '<text x="' + (X1 + W + 14) + '" y="' + (Y0 + dep * k + c * k / 2 - 2) + '" font-size="13" fill="#334155" font-weight="700">' + L('capital', 'capital') + '</text><text x="' + (X1 + W + 14) + '" y="' + (Y0 + dep * k + c * k / 2 + 14) + '" font-size="13" fill="#334155">' + fmt(c, 1) + '</text>';
+      if (hitCap > 0) s += '<rect x="' + X1 + '" y="' + (Y0 + H - hitCap * k) + '" width="' + W + '" height="' + (hitCap * k) + '" fill="url(#hatch)" stroke="#e80734"/>';
+      if (hitDep > 0) s += '<rect x="' + X1 + '" y="' + (Y0 + dep * k - hitDep * k) + '" width="' + W + '" height="' + (hitDep * k) + '" fill="#e80734" opacity=".85"/>';
+      s += '<text x="' + (X0 + W / 2) + '" y="' + (Y0 + H + 20) + '" text-anchor="middle" font-size="12" fill="#64748b">' + L('o que o banco tem', 'what the bank holds') + '</text>';
+      s += '<text x="' + (X1 + W / 2) + '" y="' + (Y0 + H + 20) + '" text-anchor="middle" font-size="12" fill="#64748b">' + L('de quem é o dinheiro', 'whose money it is') + '</text>';
+      svg.innerHTML = '<defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#fde2e7"/><line x1="0" y1="0" x2="0" y2="8" stroke="#e80734" stroke-width="3"/></pattern></defs>' + s;
+      $('cu-cap-v').textContent = fmt(c, 1) + L('% do ativo', '% of assets');
+      $('cu-loss-v').textContent = fmt(l, 1) + L('% do ativo', '% of assets');
+      var o = $('cu-out');
+      if (l === 0) o.innerHTML = L('Sem perdas, o capital fica inteiro.', 'With no losses, capital stays whole.');
+      else if (hitDep === 0) o.innerHTML = L('O capital <b>absorve toda a perda</b>: sobram ', 'Capital <b>absorbs the whole loss</b>: ') + '<b>' + fmt(c - l, 1) + '</b>' + L(' de colchão e os depositantes não perdem nada.', ' of cushion is left and depositors lose nothing.');
+      else o.innerHTML = L('O colchão <b>acabou</b>: ', 'The cushion <b>ran out</b>: ') + '<b class="nob">' + fmt(hitDep, 1) + '</b>' + L(' da perda chega ao dinheiro dos depositantes. O banco quebrou.', ' of the loss reaches depositors’ money. The bank has failed.');
+    }
+    cap.addEventListener('input', draw); loss.addEventListener('input', draw); draw();
+  })();
+
+  /* ================= 03 · BASILEIA ================= */
+  (function(){
+    var vals = BS.map(function(b){ return b[2]; }), capV = 700;
+    var rows = $('bs-rows');
+    rows.innerHTML = '<div class="brow h"><span>' + L('Ativo', 'Asset') + '</span><span>' + L('Peso', 'Weight') + '</span><span>' + L('Valor', 'Amount') + '</span><span style="text-align:right">' + L('Pesado', 'Weighted') + '</span></div>' +
+      BS.map(function(b, i){ return '<div class="brow"><span>' + b[0] + '</span><span class="w">' + Math.round(b[1] * 100) + '%</span><input class="range" type="range" min="0" max="10000" step="100" value="' + b[2] + '" data-i="' + i + '" aria-label="' + b[0] + '"><span class="v" id="bs-v' + i + '"></span></div>'; }).join('');
+    function nf(v, d){ var s = fmt(v, d || 0); return EN ? s.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : s.replace(/\B(?=(\d{3})+(?!\d)(,|$))/g, '.'); }
+    function upd(){
+      var apr = 0;
+      BS.forEach(function(b, i){ var w = vals[i] * b[1]; apr += w; $('bs-v' + i).innerHTML = nf(vals[i]) + '<br><small style="color:var(--muted)">→ ' + nf(w) + '</small>'; });
+      $('bs-cap-v').textContent = nf(capV);
+      var idx = apr > 0 ? capV / apr * 100 : 0, MAX = 25;
+      $('bs-bar').style.width = Math.min(100, idx / MAX * 100) + '%';
+      $('bs-m8').style.left = (8 / MAX * 100) + '%'; $('bs-m11').style.left = (11 / MAX * 100) + '%';
+      $('bs-gl').innerHTML = '<span style="left:0%; transform:none">0%</span><span style="left:' + (8 / MAX * 100) + '%">8% ' + L('Basileia', 'Basel') + '</span><span style="left:' + (11 / MAX * 100) + '%; top:14px; color:var(--red)">11% ' + L('Brasil', 'Brazil') + '</span><span style="left:100%; transform:translateX(-100%)">25%</span>';
+      var o = $('bs-out');
+      if (apr === 0){ o.innerHTML = L('Sem ativos com risco, não há exigência.', 'With no risky assets, there is no requirement.'); return; }
+      o.innerHTML = L('Ativo pesado pelo risco: <b>', 'Risk-weighted assets: <b>') + nf(apr) + '</b> · ' + L('índice de Basileia: <b>', 'Basel ratio: <b>') + fmt(idx, 1) + '%</b><br>' +
+        L('Regra internacional (8%, pede ', 'International rule (8%, needs ') + nf(apr * 0.08, 2) + '): ' + (idx >= 8 ? '<span class="okb">' + L('cumpre', 'meets it') + '</span>' : '<span class="nob">' + L('não cumpre', 'falls short') + '</span>') + ' · ' +
+        L('regra brasileira (11%, pede ', 'Brazilian rule (11%, needs ') + nf(apr * 0.11, 2) + '): ' + (idx >= 11 ? '<span class="okb">' + L('cumpre', 'meets it') + '</span>' : '<span class="nob">' + L('não cumpre', 'falls short') + '</span>');
+    }
+    each(rows.querySelectorAll('input'), function(inp){ inp.addEventListener('input', function(){ vals[+inp.dataset.i] = +inp.value; upd(); }); });
+    $('bs-cap').addEventListener('input', function(){ capV = +this.value; upd(); });
+    $('bs-reset').addEventListener('click', function(){ vals = BS.map(function(b){ return b[2]; }); capV = 700; $('bs-cap').value = 700; each(rows.querySelectorAll('input'), function(inp){ inp.value = vals[+inp.dataset.i]; }); upd(); });
+    upd();
+  })();
+
+  /* ================= 04 · PAÍSES ================= */
+  (function(){
+    var svg = $('ct-svg'), mode = 1, BR = L('Brasil', 'Brazil');
+    function draw(){
+      var col = mode === 1 ? 2 : 1, max = mode === 1 ? 20 : 14;
+      var arr = CT.slice().sort(function(a, b){ return b[col] - a[col]; });
+      var x0 = 120, w = 360, rh = 24, s = '', top = mode === 1 ? 22 : 4;
+      if (mode === 1){
+        [8, 11].forEach(function(v){ var x = x0 + v / max * w; s += '<line x1="' + x + '" x2="' + x + '" y1="' + (top - 4) + '" y2="' + (top + arr.length * rh + 2) + '" stroke="' + (v === 11 ? '#e80734' : '#1f3b73') + '" stroke-dasharray="4 3"/><text class="s" x="' + x + '" y="' + (v === 11 ? top + arr.length * rh + 18 : top - 8) + '" text-anchor="middle" font-size="12" fill="' + (v === 11 ? '#e80734' : '#1f3b73') + '">' + (v === 11 ? L('11% exigido no Brasil', '11% required in Brazil') : L('8% Basileia', '8% Basel')) + '</text>'; });
+      }
+      arr.forEach(function(r, i){
+        var y = top + i * rh, br = r[0] === BR, bw = r[col] / max * w;
+        s += '<text x="' + (x0 - 8) + '" y="' + (y + 15) + '" text-anchor="end" font-size="13" fill="' + (br ? '#e80734' : '#334155') + '" font-weight="' + (br ? 700 : 400) + '">' + r[0] + '</text>';
+        s += '<rect x="' + x0 + '" y="' + (y + 3) + '" width="' + bw + '" height="' + (rh - 8) + '" rx="3" fill="' + (br ? '#e80734' : '#cbd5e1') + '"/>';
+        s += '<text x="' + (x0 + bw + 6) + '" y="' + (y + 15) + '" font-size="12" fill="#0f172a" font-weight="' + (br ? 700 : 400) + '">' + fmt(r[col], 1) + '%</text>';
+      });
+      svg.innerHTML = s;
+      var rank = arr.map(function(r){ return r[0]; }).indexOf(BR) + 1;
+      $('ct-out').innerHTML = mode === 1 ?
+        L('Índice de Basileia do Brasil: <b>16,7%</b>, o <b>' + rank + 'º</b> de 18 (contagem nossa).', 'Brazil’s Basel ratio: <b>16.7%</b>, <b>' + rank + 'rd</b> of 18 (our count).') :
+        L('Capital sobre o ativo no Brasil: <b>9,3%</b>, o <b>' + rank + 'º</b> de 18 (contagem nossa). Argentina, Indonésia e EUA ficam à frente.', 'Capital over assets in Brazil: <b>9.3%</b>, <b>' + rank + 'th</b> of 18 (our count). Argentina, Indonesia and the USA come first.');
+    }
+    segInit($('ct-seg'), [L('Índice de Basileia', 'Basel ratio'), L('Capital ÷ ativo', 'Capital ÷ assets')], 0, function(v){ mode = v === 0 ? 1 : 0; draw(); });
+    draw();
+  })();
+
+  /* ================= 05 · 50 BANCOS ================= */
+  (function(){
+    var svg = $('bk-svg'), m = 0, sel = -1;
+    var MS = [
+      {n:L('Retorno sobre o patrimônio', 'Return on equity'), c:1, pct:true, lo:-0.12, hi:0.18, d:1},
+      {n:L('Retorno sobre o ativo', 'Return on assets'), c:2, pct:true, lo:-0.016, hi:0.026, d:1},
+      {n:L('Distância da quebra (Z-score)', 'Distance to failure (Z-score)'), c:3, pct:false, lo:0, hi:300, d:0},
+      {n:L('Provisão para perdas', 'Loan-loss provisions'), c:4, pct:true, lo:0, hi:0.08, d:1}
+    ];
+    function vv(v, ms){ return ms.pct ? fmt(v * 100, ms.d) + '%' : fmt(v, 0); }
+    function draw(){
+      var ms = MS[m], x0 = 30, w = 460, s = '', y = 120;
+      function X(v){ return x0 + (v - ms.lo) / (ms.hi - ms.lo) * w; }
+      s += '<line x1="' + x0 + '" x2="' + (x0 + w) + '" y1="' + y + '" y2="' + y + '" stroke="#cbd5e1" stroke-width="2"/>';
+      if (ms.lo < 0) s += '<line x1="' + X(0) + '" x2="' + X(0) + '" y1="' + (y - 70) + '" y2="' + (y + 40) + '" stroke="#94a3b8"/><text class="s" x="' + X(0) + '" y="' + (y + 56) + '" text-anchor="middle" font-size="12" fill="#64748b">0</text>';
+      var mean = BKMEAN[ms.c - 1];
+      s += '<line x1="' + X(mean) + '" x2="' + X(mean) + '" y1="' + (y - 80) + '" y2="' + (y + 30) + '" stroke="#0f172a" stroke-dasharray="4 3"/><text class="s" x="' + X(mean) + '" y="' + (y - 86) + '" text-anchor="middle" font-size="12" fill="#0f172a" font-weight="700">' + L('média ', 'average ') + vv(mean, ms) + '</text>';
+      // empilha pontos próximos
+      var bins = {};
+      var pts = BK.map(function(b, i){ var x = X(b[ms.c]), k = Math.round(x / 9); bins[k] = (bins[k] || 0) + 1; return {i:i, x:x, lvl:bins[k] - 1}; });
+      pts.forEach(function(p){
+        var on = p.i === sel, b = BK[p.i], neg = b[ms.c] < 0;
+        s += '<circle data-i="' + p.i + '" cx="' + p.x + '" cy="' + (y - 8 - p.lvl * 10) + '" r="' + (on ? 7 : 5) + '" fill="' + (on ? '#e80734' : (neg ? '#1f3b73' : '#64748b')) + '" stroke="#fff" stroke-width="1.5"><title>' + b[0] + ': ' + vv(b[ms.c], ms) + '</title></circle>';
+      });
+      s += '<text class="s" x="' + x0 + '" y="' + (y + 24) + '" font-size="12" fill="#64748b">' + vv(ms.lo, ms) + '</text><text class="s" x="' + (x0 + w) + '" y="' + (y + 24) + '" text-anchor="end" font-size="12" fill="#64748b">' + vv(ms.hi, ms) + '</text>';
+      svg.innerHTML = s;
+      var o = $('bk-out');
+      if (sel >= 0){ var b = BK[sel]; o.innerHTML = '<b>' + b[0] + '</b>: ' + L('retorno sobre o patrimônio ', 'return on equity ') + vv(b[1], MS[0]) + ' · ' + L('sobre o ativo ', 'on assets ') + vv(b[2], MS[1]) + ' · Z-score ' + fmt(b[3], 0) + ' · ' + L('provisão ', 'provisions ') + vv(b[4], MS[3]); }
+      else {
+        var lo = BK.slice().sort(function(a, b){ return a[ms.c] - b[ms.c]; });
+        var nneg = BK.filter(function(b){ return b[ms.c] < 0; }).length;
+        o.innerHTML = L('De ', 'From ') + '<b>' + vv(lo[0][ms.c], ms) + '</b> (' + lo[0][0] + L(') a ', ') to ') + '<b>' + vv(lo[49][ms.c], ms) + '</b> (' + lo[49][0] + ').' + (nneg ? L(' Em azul, os ' + nneg + ' bancos com média negativa (contagem nossa).', ' In blue, the ' + nneg + ' banks with a negative average (our count).') : '');
+      }
+    }
+    svg.addEventListener('click', function(e){ var c = e.target.closest('circle'); if (!c) return; sel = +c.dataset.i === sel ? -1 : +c.dataset.i; draw(); });
+    segInit($('bk-seg'), MS.map(function(x, i){ return [L('ROE', 'ROE'), L('ROA', 'ROA'), 'Z-score', L('Provisão', 'Provisions')][i]; }), 0, function(v){ m = v; draw(); });
+    draw();
+  })();
+
+  /* ================= 06 · RÉGUAS ================= */
+  (function(){
+    var cards = [];
+    function mk(el, g){
+      RG.forEach(function(r, i){
+        if (r.g !== g) return;
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'rcard'; b.setAttribute('aria-pressed', 'false');
+        b.style.setProperty('--rc', g === 'p' ? 'var(--prof)' : 'var(--risk)');
+        b.innerHTML = '<b>' + r.n + '</b><small>' + r.s + '</small>';
+        b.addEventListener('click', function(){ show(i); });
+        el.appendChild(b); cards[i] = b;
+      });
+    }
+    mk($('rl-p'), 'p'); mk($('rl-r'), 'r');
+    var answered = {};
+    function show(i){
+      cards.forEach(function(c, k){ c.setAttribute('aria-pressed', k === i); });
+      var r = RG[i], p = $('rl-panel');
+      p.innerHTML = '<div class="tag">' + (r.g === 'p' ? L('Lucro', 'Profit') : L('Risco', 'Risk')) + ' · ' + r.s + '</div><h3>' + r.n + '</h3><p>' + r.d + '</p><p style="font-size:.82rem"><b>' + L('Mais alto é…', 'Higher is…') + '</b></p><div class="qz"><button type="button" data-a="1">' + L('bom para o banco', 'good for the bank') + '</button><button type="button" data-a="0">' + L('sinal de risco', 'a sign of risk') + '</button></div><p id="rl-fb" style="margin-top:6px; font-size:.82rem"></p>';
+      each(p.querySelectorAll('.qz button'), function(b){ b.addEventListener('click', function(){
+        var ok = (b.dataset.a === '1') === r.good;
+        each(p.querySelectorAll('.qz button'), function(x){ x.classList.remove('right', 'wrong'); if ((x.dataset.a === '1') === r.good) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
+        $('rl-fb').innerHTML = (ok ? L('Isso. ', 'Right. ') : L('Não exatamente. ', 'Not quite. ')) + (r.k === 'Z' ? L('O Z-score é uma régua de risco ao contrário: quanto maior, mais longe da quebra.', 'The Z-score is a risk yardstick in reverse: the higher, the further from failure.') : r.good ? L('Quanto maior, mais o banco ganha.', 'The higher, the more the bank earns.') : L('Quanto maior, mais arriscado o banco.', 'The higher, the riskier the bank.'));
+      }); });
+    }
+    show(4);
+  })();
+
+  /* ================= 07 e 08 · EFEITOS DO CAPITAL ================= */
+  function effects(g, segId, fxId, panelId, onRead){
+    var mode = 'main', sel = -1, idx = [];
+    RG.forEach(function(r, i){ if (r.g === g) idx.push(i); });
+    var fx = $(fxId);
+    fx.innerHTML = idx.map(function(i){ var r = RG[i]; return '<div class="fxrow" data-i="' + i + '" role="button" tabindex="0"><div class="nm">' + r.n + '<small>' + r.s + '</small></div><div class="fxbar"><span class="mid"></span><i></i><span></span></div></div>'; }).join('');
+    function draw(){
+      each(fx.children, function(row){
+        var i = +row.dataset.i, c = CAP[mode][RG[i].k], n = c[2], w = n / 3 * 34;
+        var bar = row.querySelector('i'), lab = row.querySelector('.fxbar > span:last-child');
+        var col = RG[i].g === 'p' ? 'var(--prof)' : 'var(--risk)';
+        bar.style.background = n ? col : 'transparent';
+        bar.style.border = n ? '0' : '1px dashed #94a3b8';
+        if (c[0] >= 0){ bar.style.left = '50%'; bar.style.right = (50 - Math.max(w, 2)) + '%'; lab.style.left = 'calc(' + (50 + Math.max(w, 2)) + '% + 6px)'; lab.style.right = 'auto'; }
+        else { bar.style.right = '50%'; bar.style.left = (50 - Math.max(w, 2)) + '%'; lab.style.right = 'calc(' + (50 + Math.max(w, 2)) + '% + 6px)'; lab.style.left = 'auto'; }
+        lab.textContent = (c[0] > 0 ? '+ ' : '− ') + (n ? stars(n) : L('n.s.', 'n.s.'));
+        lab.style.color = n ? 'var(--ink)' : 'var(--muted)';
+        row.classList.toggle('on', i === sel);
+      });
+      var p = $(panelId);
+      if (sel < 0){ p.innerHTML = L('<p>Toque numa régua para ver o número da tabela.</p>', '<p>Tap a yardstick to see the table figure.</p>'); return; }
+      var r = RG[sel], c = CAP[mode][r.k];
+      p.innerHTML = '<div class="tag">' + (mode === 'main' ? L('Modelo principal', 'Main model') : L('Com o período anterior', 'With the previous period')) + ' · ' + NOBS[mode][r.k] + L(' observações', ' observations') + '</div><h3>' + r.n + ' (' + r.s + ')</h3><p>' + L('Coeficiente do capital: ', 'Capital coefficient: ') + '<b>' + mf(c[0], Math.abs(c[0]) < 0.1 ? 4 : 3) + '</b> · t = ' + mf(c[1], 2) + ' · ' + stxt(c[2]) + '</p><p style="font-size:.82rem">' + onRead(r, c, mode) + '</p>';
+    }
+    each(fx.children, function(row){ var f = function(){ sel = +row.dataset.i; draw(); }; row.addEventListener('click', f); row.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); f(); } }); });
+    segInit($(segId), [L('Modelo principal', 'Main model'), L('Com o período anterior', 'With the previous period')], 0, function(v){ mode = v ? 'lag' : 'main'; draw(); });
+    draw();
+  }
+  effects('p', 'lu-seg', 'lu-fx', 'lu-panel', function(r, c){
+    if (r.k === 'RBIMA') return L('A única régua de lucro que caiu com mais capital. O autor liga isso à teoria da sinalização (Paroush e Schreiber; Berger).', 'The only profit yardstick that fell with more capital. The author links this to signaling theory (Paroush and Schreiber; Berger).');
+    if (r.k === 'RIFA') return L('Para o autor, os bancos reagem ao aumento de capital cobrando juros maiores.', 'For the author, banks respond to more capital by charging higher interest.');
+    return L('Para o autor, banco mais capitalizado capta mais barato e tem menor custo de quebra, e por isso lucra mais.', 'For the author, a better-capitalized bank raises funds more cheaply and has a lower cost of failure, and so earns more.');
+  });
+  effects('r', 'rk-seg', 'rk-fx', 'rk-panel', function(r, c, mode){
+    if (r.k === 'Z') return L('Z-score maior = mais longe da quebra. Lembre que o capital entra na própria conta do Z-score (observação nossa).', 'Higher Z-score = further from failure. Remember that capital enters the Z-score’s own formula (our note).');
+    if (r.k === 'CLD') return L('Mais capital, mais provisão para calotes: para o autor, os bancos reforçam o colchão quando a carteira fica mais arriscada.', 'More capital, more provisions for bad loans: for the author, banks reinforce the cushion when the loan book gets riskier.');
+    if (r.k === 'VROA' && mode === 'lag') return L('Aqui a ligação perde as estrelas: com o período anterior na conta, o sobe e desce do ROA não acompanha mais o capital com clareza.', 'Here the link loses its stars: with the previous period in the equation, swings in ROA no longer clearly track capital.');
+    return L('Mais capital, lucro mais instável: para o autor, os bancos sobem o capital quando o risco sobe.', 'More capital, less stable profits: for the author, banks raise capital when risk rises.');
+  });
+  (function(){
+    var bet = $('rk-bet');
+    bet.innerHTML = '<button type="button" data-a="0">' + L('mais estável', 'more stable') + '</button><button type="button" data-a="1">' + L('mais instável', 'less stable') + '</button>';
+    each(bet.children, function(b){ b.addEventListener('click', function(){ each(bet.children, function(x){ x.classList.remove('right', 'wrong'); if (x.dataset.a === '1') x.classList.add('right'); else if (x === b) x.classList.add('wrong'); }); }); });
+  })();
+
+  /* ================= 09 · GRADE DE FATORES ================= */
+  (function(){
+    var sc = $('gd-scene'), st = makeStage(sc, 500, 340, {ay:'56%', rx:'52deg'});
+    rotatable(sc, st, -24, 6);
+    var CW = 44, RH = 34, X0 = 140, Y0 = 10, mode = 'main', slabs = [];
+    RG.forEach(function(r, j){ flatLabel(st, r.s.replace('Z-score', 'Z'), X0 + j * CW - 4, Y0 + FAC.length * RH + 2, CW + 8, 'text-align:center; font-weight:700; font-size:11px; color:' + (r.g === 'p' ? 'var(--red)' : 'var(--navy)')); });
+    FAC.forEach(function(f, i){ flatLabel(st, f.n, 0, Y0 + i * RH + 8, X0 - 8, 'text-align:right; font-size:12px; font-weight:600; white-space:nowrap'); });
+    for (var i = 0; i < FAC.length; i++) for (var j = 0; j < 8; j++){
+      var t = document.createElement('div'); t.className = 'floor-cell'; t.style.cssText = 'position:absolute; left:' + (X0 + j * CW + 2) + 'px; top:' + (Y0 + i * RH + 2) + 'px; width:' + (CW - 4) + 'px; height:' + (RH - 4) + 'px; border:1px dashed #cbd5e1; border-radius:3px;';
+      st.appendChild(t);
+    }
+    function draw(){
+      slabs.forEach(function(s){ s.remove(); }); slabs = [];
+      var n = 0;
+      FAC.forEach(function(f, i){
+        GRID[mode][f.k].forEach(function(v, j){
+          if (!v) return; n++;
+          var b = box({w:CW - 12, d:RH - 10, x:X0 + j * CW + 6, y:Y0 + i * RH + 5, h:Math.abs(v) * 11, c:v > 0 ? 'var(--red)' : 'var(--navy)'});
+          b.dataset.i = i; b.dataset.j = j; st.appendChild(b); slabs.push(b);
+        });
+      });
+      $('gd-panel').innerHTML = '<p>' + L('<b>' + n + '</b> ligações claras de 72 possíveis neste modelo (contagem nossa). Toque num cubo.', '<b>' + n + '</b> clear links out of 72 possible in this model (our count). Tap a cube.') + '</p>';
+      var tb = '<table><tr><th></th>' + RG.map(function(r){ return '<th>' + r.s + '</th>'; }).join('') + '</tr>' + FAC.map(function(f){ return '<tr><th style="text-align:left">' + f.n + '</th>' + GRID[mode][f.k].map(function(v){ return '<td>' + (v ? (v > 0 ? '+' : '−') + stars(Math.abs(v)) : '·') + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>';
+      $('gd-table').innerHTML = tb;
+    }
+    sc.addEventListener('click', function(e){
+      if (M.wasDrag(sc)) return; var s = e.target.closest('.slab'); if (!s) return;
+      var f = FAC[+s.dataset.i], r = RG[+s.dataset.j], v = GRID[mode][f.k][+s.dataset.j];
+      slabs.forEach(function(x){ x.classList.toggle('active', x === s); });
+      $('gd-panel').innerHTML = '<div class="tag">' + f.n + ' · ' + f.d + '</div><p>' + L('Quando o fator sobe, ', 'When the factor rises, ') + '<b>' + r.n + '</b> (' + r.s + ') ' + (v > 0 ? L('<b>sobe</b>', '<b>rises</b>') : L('<b>cai</b>', '<b>falls</b>')) + ' · ' + stxt(Math.abs(v)) + (f.k === 'CRI' || f.k === 'BIG' ? L(' (comparado aos outros anos ou bancos).', ' (compared with other years or banks).') : '.') + '</p>';
+    });
+    segInit($('gd-seg'), [L('Modelo principal', 'Main model'), L('Com o período anterior', 'With the previous period')], 0, function(v){ mode = v ? 'lag' : 'main'; draw(); });
+    draw();
+  })();
+
+  /* ================= 10 · MEMÓRIA ================= */
+  (function(){
+    var sc = $('mm-scene'), st = makeStage(sc, 420, 80, {ay:'66%'});
+    rotatable(sc, st, -16, 6);
+    var cur = 3, slabs = [];
+    for (var k = 0; k < 5; k++) flatLabel(st, k === 0 ? L('agora', 'now') : '+' + k, k * 84 - 4, 64, 64, 'text-align:center; font-size:12px; font-weight:700');
+    function draw(){
+      slabs.forEach(function(s){ s.remove(); }); slabs = [];
+      var m = MEM[cur], r = RG.filter(function(x){ return x.k === m.k; })[0];
+      for (var k = 0; k < 5; k++){
+        var v = 10 * Math.pow(m.v, k), h = Math.max(v * 15, 1.5);
+        var b = box({w:56, d:40, x:k * 84, y:16, h:h, c:r.g === 'p' ? 'var(--prof)' : 'var(--risk)', label:v >= 1 ? fmt(v, 1) + '%' : ''});
+        st.appendChild(b); slabs.push(b);
+      }
+      $('mm-out').innerHTML = '<b>' + r.n + '</b>: ' + L('peso do período anterior ', 'weight of the previous period ') + '<b>' + fmt(m.v, m.v < 0.1 ? 4 : 3) + '</b> (' + stxt(m.st) + '). ' +
+        (m.st ? L('Um período 10% acima do normal ainda deixa ', 'A period 10% above normal still leaves ') + '<b>' + fmt(10 * m.v, 1) + '%</b>' + L(' no seguinte (conta nossa).', ' in the next one (our calculation).') : L('Sem estrelas: a provisão de um período quase não passa para o seguinte.', 'No stars: one period’s provisions barely carry into the next.'));
+    }
+    segInit($('mm-seg'), MEM.map(function(m){ return RG.filter(function(x){ return x.k === m.k; })[0].s; }), cur, function(v){ cur = v; draw(); });
+    draw();
+  })();
+
+  M.init();
+})();
+</script>
+</body>
+</html>
