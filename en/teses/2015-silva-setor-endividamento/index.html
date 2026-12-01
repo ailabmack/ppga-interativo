@@ -1,0 +1,802 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Industry and company debt · PPGA Interativo</title>
+<meta name="description" content="The doctoral thesis by Marcos Roberto Alves da Silva (PPGA Mackenzie) on what explains the debt of 415 companies on the Brazilian stock exchange, 2001 to 2014, explained in 12 interactive screens.">
+<link rel="alternate" hreflang="pt-BR" href="../../../teses/2015-silva-setor-endividamento/">
+<link rel="alternate" hreflang="en" href="./">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%23e80734%22/><path d=%22M7 22 L9 11 L13 16 L16 9 L19 16 L23 11 L25 22 Z%22 fill=%22white%22/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:ital,wght@0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/motor.css">
+<link rel="stylesheet" href="../../../assets/ods.css">
+<style>
+  /* Motor compartilhado em assets/motor.css. Aqui: cores de conceito e componentes desta tese. */
+  :root{
+    --sec:var(--navy);     /* setor */
+    --firm:var(--red);     /* empresa / dívida */
+    --book:#64748b;        /* régua do balanço */
+    --ok:#1f3b73; --rev:#b45309; --ns:#94a3b8;
+  }
+  .note{font-size:.78rem; color:var(--muted); border-left:3px solid var(--neutral); padding:4px 0 4px 12px; margin-top:14px;}
+  .note b{color:var(--ink-2);}
+  .ill{display:inline-block; font-size:.66rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:var(--rev); border:1px solid color-mix(in srgb, var(--rev) 45%, white); border-radius:999px; padding:2px 9px; margin-bottom:6px;}
+  .panel{background:var(--card); border:1px solid var(--border); border-radius:14px; padding:12px 16px; box-shadow:var(--shadow);}
+  .panel h3{font-size:1rem; margin-bottom:6px; color:var(--ink);}
+  .panel .tag{font-size:.7rem; letter-spacing:.12em; text-transform:uppercase; font-weight:700; color:var(--muted); margin-bottom:4px;}
+  .panel p{margin:0 0 6px; font-size:.86rem; color:var(--ink-2);}
+  .panel p:last-child{margin-bottom:0;}
+  .seg{display:inline-flex; flex-wrap:wrap; border:1px solid var(--border); border-radius:18px; padding:3px; background:var(--card); gap:2px;}
+  .seg button{border:0; background:transparent; border-radius:999px; padding:7px 12px; font-size:.8rem; cursor:pointer; color:var(--ink-2);}
+  .seg button[aria-pressed="true"]{background:var(--ink); color:#fff;}
+  .ctrls{display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; justify-content:center; margin:4px 0 10px;}
+  .range{width:100%; accent-color:var(--red);}
+  .sl{display:grid; gap:4px; margin:6px 0 8px;}
+  .sl label{font-size:.84rem; color:var(--ink-2);}
+  .sl label b{color:var(--ink);}
+  .slab.dim > i{opacity:.28;}
+  .slab .f-top .top-label{text-shadow:0 1px 2px rgb(15 23 42 / .35);}
+  .facts{display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-top:12px;}
+  .facts div{background:var(--card); border:1px solid var(--border); border-radius:12px; padding:8px 11px; font-size:.74rem; color:var(--ink-2); line-height:1.3;}
+  .facts b{display:block; font-family:var(--serif); font-size:1.25rem; color:var(--ink);}
+  @media (max-width:600px){ .facts{grid-template-columns:1fr 1fr;} }
+
+  /* ---------- 01 · Capa ---------- */
+  #capa h1{font-size:clamp(1.7rem, 2.8vw, 2.3rem);}
+  #capa .sub{font-size:1rem;}
+  .meta{display:grid; gap:2px; margin-top:16px; font-size:.86rem; color:var(--muted);}
+  .meta b{color:var(--ink); font-weight:600;}
+  .cap-legend{font-size:.76rem; color:var(--muted); margin-top:4px; text-align:center; line-height:1.4;}
+  #cap-read{text-align:center; font-size:.9rem; color:var(--ink-2); margin:4px 0 0; min-height:2.9em; line-height:1.4;}
+  #cap-read b{color:var(--ink);}
+  #hero-scene .slab{cursor:pointer;}
+
+  /* ---------- 02 · Régua ---------- */
+  .bars2{display:grid; gap:14px; margin-top:6px;}
+  .bar2 .lab{display:flex; justify-content:space-between; font-size:.84rem; color:var(--ink-2); margin-bottom:4px; gap:8px;}
+  .bar2 .lab b{color:var(--ink); font-family:var(--serif); font-size:1.1rem;}
+  .track{display:flex; height:38px; border-radius:10px; overflow:hidden; border:1px solid var(--border); background:var(--card);}
+  .track span{display:flex; align-items:center; justify-content:center; font-size:.74rem; font-weight:600; color:#fff; transition:width .35s; white-space:nowrap; overflow:hidden;}
+  .track .d{background:var(--firm);} .track .e{background:var(--sec);} .track .eb{background:var(--book);}
+
+  /* ---------- 03 · Teorias ---------- */
+  .thead{display:grid; grid-template-columns:repeat(3,1fr); gap:8px;}
+  .tbtn{border:1px solid var(--border); background:var(--card); border-radius:12px; padding:10px 10px; cursor:pointer; text-align:left; font:inherit; color:var(--ink-2); border-top:5px solid var(--tc);}
+  .tbtn b{display:block; color:var(--ink); font-size:.9rem;}
+  .tbtn small{font-size:.72rem; color:var(--muted);}
+  .tbtn[aria-pressed="true"]{box-shadow:var(--shadow); border-color:var(--ink); border-top-color:var(--tc);}
+  #th-panel{margin-top:10px; min-height:210px;}
+  .pred{display:grid; gap:4px; margin-top:6px;}
+  .pred div{display:flex; justify-content:space-between; gap:10px; font-size:.8rem; color:var(--ink-2); border-bottom:1px dashed var(--border); padding:3px 0;}
+  .pred div b{color:var(--ink); white-space:nowrap;}
+  @media (max-width:600px){ .thead{grid-template-columns:1fr;} }
+
+  /* ---------- 04 · Amostra ---------- */
+  #waffle{display:grid; grid-template-columns:repeat(25, 1fr); gap:2px; margin:6px 0 8px;}
+  #waffle i{display:block; aspect-ratio:1; border-radius:2px; background:#cbd5e1; transition:background .2s;}
+  #waffle i.on{background:var(--red);}
+  .chips{display:flex; flex-wrap:wrap; gap:5px;}
+  .chips button{border:1px solid var(--border); background:var(--card); border-radius:999px; padding:4px 10px; font-size:.74rem; cursor:pointer; color:var(--ink-2);}
+  .chips button[aria-pressed="true"]{background:var(--ink); color:#fff; border-color:var(--ink);}
+  #wf-out{font-size:.86rem; color:var(--ink-2); margin-top:6px; min-height:2.6em;}
+  #wf-out b{color:var(--ink);}
+
+  /* ---------- 05 · Setores ---------- */
+  .db{display:grid; gap:2px; margin-top:4px;}
+  .dbrow{display:grid; grid-template-columns:150px 1fr; align-items:center; gap:8px; border:0; background:transparent; font:inherit; text-align:left; cursor:pointer; padding:2px 4px; border-radius:6px; color:var(--ink-2);}
+  .dbrow:hover, .dbrow[aria-pressed="true"]{background:color-mix(in srgb, var(--navy) 8%, white);}
+  .dbrow .nm{font-size:.74rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .dbrow[aria-pressed="true"] .nm{color:var(--ink); font-weight:700;}
+  .dbtrack{position:relative; height:14px;}
+  .dbtrack .ln{position:absolute; top:6px; height:2px; background:var(--neutral);}
+  .dbtrack .pt{position:absolute; top:2px; width:10px; height:10px; border-radius:50%; margin-left:-5px; transition:left .35s;}
+  .dbtrack .pm{background:var(--sec);} .dbtrack .pb{background:#fff; border:2px solid var(--book); box-sizing:border-box;}
+  .dbaxis{display:grid; grid-template-columns:150px 1fr; gap:8px; font-size:.68rem; color:var(--muted);}
+  .dbaxis div:last-child{position:relative; height:14px;}
+  .dbaxis div:last-child span{position:absolute; transform:translateX(-50%);}
+  .dbleg{display:flex; gap:14px; flex-wrap:wrap; font-size:.76rem; color:var(--ink-2); margin:2px 0 4px;}
+  .dbleg i{display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:-1px;}
+  #db-panel{margin-top:8px; min-height:92px;}
+  @media (max-width:600px){ .dbrow, .dbaxis{grid-template-columns:110px 1fr;} }
+
+  /* ---------- 06 · Aposta ---------- */
+  .bets{display:grid; gap:6px;}
+  .bet{display:grid; grid-template-columns:1fr auto; gap:6px 10px; align-items:center; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:7px 12px;}
+  .bet p{margin:0; font-size:.82rem; color:var(--ink);}
+  .bet small{display:block; font-size:.7rem; color:var(--muted);}
+  .bopts{display:flex; gap:4px;}
+  .bopts button{border:1px solid var(--border); background:var(--bg-soft); border-radius:8px; padding:5px 8px; font-size:.74rem; cursor:pointer; color:var(--ink-2); font-weight:600; white-space:nowrap;}
+  .bopts button[aria-pressed="true"]{background:var(--ink); color:#fff; border-color:var(--ink);}
+  #bet-ok{font-size:.8rem; color:var(--muted); margin-top:8px; min-height:1.2em;}
+  @media (max-width:1100px){ .bet{grid-template-columns:1fr;} }
+
+  /* ---------- 07 · Placar ---------- */
+  .board{display:grid; grid-template-columns:repeat(4, 1fr); gap:8px;}
+  .bcol h4{font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin:0 0 5px; font-family:var(--sans);}
+  .tile{display:block; width:100%; text-align:left; font:inherit; cursor:pointer; background:var(--card); border:1px solid var(--border); border-left:6px solid var(--tc); border-radius:10px; padding:6px 8px; margin-bottom:6px; color:var(--ink-2);}
+  .tile b{display:block; font-size:.78rem; color:var(--ink); line-height:1.25;}
+  .tile small{font-size:.68rem;}
+  .tile[aria-pressed="true"]{box-shadow:var(--shadow); border-color:var(--ink); border-left-color:var(--tc);}
+  .tile.dim{opacity:.35;}
+  .tally{display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:8px 0 10px;}
+  .tally button{border:1px solid var(--border); background:var(--card); border-radius:12px; padding:6px 10px; font:inherit; font-size:.74rem; cursor:pointer; color:var(--ink-2); text-align:left; border-top:4px solid var(--tc);}
+  .tally button b{display:block; font-family:var(--serif); font-size:1.3rem; color:var(--ink);}
+  .tally button[aria-pressed="true"]{border-color:var(--ink); border-top-color:var(--tc); box-shadow:var(--shadow);}
+  #pl-panel{margin-top:6px; min-height:110px;}
+  #bet-rev{margin-top:10px; font-size:.84rem; color:var(--ink-2); background:var(--bg-soft); border:1px dashed var(--neutral); border-radius:10px; padding:8px 12px;}
+  #bet-rev b{color:var(--ink);}
+  @media (max-width:760px){ .board{grid-template-columns:1fr 1fr;} }
+
+  /* ---------- 08 · Setor ---------- */
+  #st-read{text-align:center; font-size:.9rem; color:var(--ink-2); margin-top:2px; min-height:2.8em; line-height:1.4;}
+  #st-read b{color:var(--ink);}
+  .tlist{display:grid; gap:3px; margin-top:10px;}
+  .trow{display:grid; grid-template-columns:150px 1fr 40px; align-items:center; gap:8px; font-size:.74rem; color:var(--ink-2);}
+  .trow i{display:block; height:10px; border-radius:3px; background:var(--neutral);}
+  .trow.top i{background:var(--sec);} .trow.top{color:var(--ink); font-weight:700;}
+  .trow span:last-child{text-align:right; font-variant-numeric:tabular-nums;}
+  @media (max-width:600px){ .trow{grid-template-columns:120px 1fr 36px;} }
+
+  /* ---------- 09 · Economia ---------- */
+  .eco{display:grid; gap:10px; margin-top:6px;}
+  .eco .row .lab{display:flex; justify-content:space-between; font-size:.82rem; color:var(--ink-2); gap:8px;}
+  .eco .row .lab b{color:var(--ink);}
+  .eco .row .bb{height:16px; border-radius:6px; background:#e2e8f0; position:relative; overflow:hidden; margin-top:3px;}
+  .eco .row .bb span{position:absolute; left:0; top:0; bottom:0; background:var(--sec); transition:width .4s; border-radius:6px;}
+  .eco .row.lev .bb span{background:var(--firm);}
+  .ecards{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px;}
+  .ecards div{background:var(--card); border:1px solid var(--border); border-radius:12px; padding:8px 11px; font-size:.76rem; color:var(--ink-2); line-height:1.35; border-top:4px solid var(--tc);}
+  .ecards b{display:block; font-size:.84rem; color:var(--ink);}
+
+  /* ---------- 10 · Inesperado ---------- */
+  .cmp{width:100%; border-collapse:collapse; font-size:.82rem;}
+  .cmp th, .cmp td{padding:6px 8px; border-bottom:1px solid var(--border); text-align:left; color:var(--ink-2);}
+  .cmp th{font-size:.7rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted);}
+  .cmp td b{color:var(--ink);}
+  .cmp .hide{visibility:hidden;}
+  .cmp tr.diff td:last-child{color:var(--rev); font-weight:700;}
+  .surp{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px;}
+  .flip{border:1px solid var(--border); background:var(--card); border-radius:12px; padding:10px 12px; cursor:pointer; text-align:left; font:inherit; color:var(--ink-2); border-top:4px solid var(--rev); min-height:128px;}
+  .flip b{display:block; color:var(--ink); font-size:.88rem; margin-bottom:4px;}
+  .flip span{font-size:.78rem; line-height:1.4; display:block;}
+  .flip em{font-style:normal; font-size:.7rem; color:var(--muted);}
+  @media (max-width:600px){ .surp{grid-template-columns:1fr;} }
+
+  /* ---------- 11/12 · Prática, limites e créditos ---------- */
+  .cards3{display:grid; grid-template-columns:1fr; gap:10px; margin-top:10px;}
+  @media (min-width:760px){ .cards3{grid-template-columns:repeat(3, 1fr);} }
+  .pcard{background:var(--card); border-radius:12px; padding:10px 13px; box-shadow:var(--shadow); border-top:5px solid var(--pc, var(--ink));}
+  .pcard h3{font-size:.92rem; margin-bottom:4px; color:var(--ink);}
+  .pcard ul{margin:0; padding-left:16px; display:grid; gap:3px; font-size:.78rem; line-height:1.4; color:var(--ink-2);}
+  .pcard em{font-style:normal; font-size:.7rem; color:var(--muted);}
+  .end{display:grid; grid-template-columns:1fr; gap:20px; margin-top:6px;}
+  @media (min-width:920px){ .end{grid-template-columns:1.1fr .9fr; gap:36px;} }
+  .end h3{font-size:1.04rem; margin-bottom:4px;}
+  .limits{display:grid; gap:5px; margin:6px 0 0; padding:0; list-style:none;}
+  .limits li{padding:6px 11px; background:var(--card); border:1px solid var(--border); border-radius:10px; font-size:.77rem; color:var(--ink-2);}
+  .limits li b{color:var(--ink);}
+  .limits li em{font-style:normal; font-size:.7rem; color:var(--muted); white-space:nowrap;}
+  .cite{font-size:.78rem; color:var(--muted); background:var(--card); border:1px solid var(--border); border-radius:12px; padding:10px 13px; line-height:1.5; margin-top:6px;}
+  .cite b{color:var(--ink);}
+  .also{font-size:.78rem; margin-top:8px; color:var(--ink-2);}
+  .also a{color:var(--red); font-weight:600;}
+</style>
+<!-- Contagem anônima de visitas (GoatCounter, sem cookies) -->
+<script data-goatcounter="https://ppga-interativo.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body data-meta="../../../teses/2015-silva-setor-endividamento/meta.json">
+
+<header class="topbar">
+  <a class="brand" href="../../../"><span class="sq">PPGA</span><span>PPGA<br>Interativo</span></a>
+  <div class="counter">
+    <a class="lang" href="../../../teses/2015-silva-setor-endividamento/" hreflang="pt-BR" lang="pt-BR" title="Ler em português"><img class="lang-flag" src="../../../assets/bandeira-br.svg" width="17" height="12" alt="">PT</a>
+    <span id="count">01 / 12</span>
+    <button class="nav-btn" id="prev" aria-label="Previous screen">↑</button>
+    <button class="nav-btn" id="next" aria-label="Next screen">↓</button>
+  </div>
+</header>
+<div class="progress" id="progress"></div>
+<nav class="dots" id="dots" aria-label="Screen navigation"></nav>
+
+<main>
+
+<!-- 01 · CAPA -->
+<section class="slide" id="capa" data-label="Start">
+  <div class="inner grid2 wide-right">
+    <div>
+      <div class="kicker rv">Doctoral thesis · PPGA Mackenzie · 2015</div>
+      <h1 class="rv" style="--d:.1s">Tell me the industry and a company’s debt gets easier to guess</h1>
+      <p class="sub rv" style="--d:.2s">The thesis followed <strong>415 companies on the Brazilian stock exchange</strong>, quarter by quarter, from 2001 to 2014, and tested 16 suspects that might move their debt. The strongest of all was the industry’s average debt: a company stays close to its neighbours in the same line of business. Explained in 12 screens.</p>
+      <div class="meta rv" style="--d:.3s">
+        <span><b>Author:</b> Marcos Roberto Alves da Silva</span>
+        <span><b>Advisor:</b> Prof. Dr. Wilson Toshiro Nakamura</span>
+        <span><b>Program:</b> Graduate Program in Business Administration (PPGA) · Mackenzie Presbyterian University</span>
+      </div>
+      <div class="ctas rv" style="--d:.4s">
+        <a class="btn" href="#regua">Start →</a>
+        <a class="btn ghost" href="#setor">Go straight to the finding</a>
+      </div>
+    </div>
+    <div class="rv" style="--d:.3s">
+      <div class="fit-wrap"><div class="scene draggable" id="hero-scene" data-fit="520x300" role="img" aria-label="Nineteen towers, one per industry, in order of height: the height is the average debt of the industry’s companies, measured against market value; Construction is the tallest and Mining the shortest"></div></div>
+      <p id="cap-read" aria-live="polite"></p>
+      <div class="cap-legend">One tower per industry; height = average debt ÷ company value (Table 5a). Tap a tower; drag to rotate.</div>
+      <div class="ods-wrap rv" style="--d:.45s">
+        <span class="ods-h">Closest UN Sustainable Development Goals</span>
+        <ul class="ods">
+          <li class="ods-8"><a href="https://sdgs.un.org/goals/goal8" target="_blank" rel="noopener" title="SDG 8 · Decent Work and Economic Growth: Shows what goes with the debt of Brazilian listed companies, from their industry to the economy, which matters to those widening companies’ access to credit and the stock market (target 8.10)."><b>8</b>Decent work and economic growth</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-cue">scroll<span></span></div>
+</section>
+
+<!-- 02 · RÉGUA -->
+<section class="slide" id="regua" data-label="The debt yardstick">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">02</span> What is measured</div>
+      <h2 class="rv" style="--d:.1s">Debt is everything the company owes, divided by what it is worth</h2>
+      <p class="lede rv" style="--d:.15s">Every company is financed with two kinds of money: what it borrows (banks, suppliers, bonds) and the owners’ money. The mix of the two is its “capital structure”.</p>
+      <p class="rv" style="--d:.2s; font-size:.9rem">The thesis measured debt in two ways. On the <b>balance sheet</b>, the owners’ share is the equity the accountant records. On the <b>market</b>, it is what the shares are worth on the stock exchange. The main yardstick is the market one. Move the share value and watch debt change without the company owing a cent more.</p>
+      <p class="note rv" style="--d:.25s">Source: sections 3.4.1 and 3.5 and Table 4. On average across the 415 companies, debt was <b>53.6%</b> on the market yardstick and <b>65.0%</b> on the balance-sheet one: the stock market usually valued companies above their book equity. The company in the drawing is illustrative.</p>
+    </div>
+    <div class="rv" style="--d:.25s">
+      <span class="ill">Illustrative company</span>
+      <div class="sl"><label for="rg-s">Value of the shares on the exchange: <b id="rg-v"></b></label><input class="range" id="rg-s" type="range" min="10" max="150" step="1" value="35"></div>
+      <div class="bars2">
+        <div class="bar2"><div class="lab"><span>Balance sheet: owes 65, book equity 35</span><b id="rg-b"></b></div><div class="track"><span class="d" style="width:65%">owes 65</span><span class="eb" style="width:35%">equity 35</span></div></div>
+        <div class="bar2"><div class="lab"><span>Market: owes 65, shares worth <span id="rg-v2"></span></span><b id="rg-m"></b></div><div class="track"><span class="d" id="rg-md">owes 65</span><span class="e" id="rg-me"></span></div></div>
+      </div>
+      <div class="panel" style="margin-top:12px" aria-live="polite"><p id="rg-out"></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 · TEORIAS -->
+<section class="slide" id="teorias" data-label="Three theories">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">03</span> What was known</div>
+      <h2 class="rv" style="--d:.1s">Three theories try to explain why one company owes more than another</h2>
+      <p class="lede rv" style="--d:.15s">After more than half a century of studies, no theory has won. Each gets part of the story right and part wrong, and most studies look only at the company’s own numbers.</p>
+      <p class="rv" style="--d:.2s; font-size:.9rem">The thesis combined what the three say and went further: it brought the company’s <b>industry</b> and the country’s <b>economy</b> (interest rates, stock market, GDP, inflation) into the picture, both still little studied in Brazil. Pick a theory.</p>
+      <p class="note rv" style="--d:.25s">Source: chapter 2, Tables (Quadros) 1, 2 and 4, and section 1.1.</p>
+    </div>
+    <div class="rv" style="--d:.25s">
+      <div class="thead" id="th-btns"></div>
+      <div class="panel" id="th-panel" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 04 · AMOSTRA -->
+<section class="slide" id="amostra" data-label="Who was studied">
+  <div class="inner grid2 wide-right">
+    <div>
+      <div class="kicker rv"><span class="n">04</span> The data</div>
+      <h2 class="rv" style="--d:.1s">415 companies, 19 industries, 55 quarters</h2>
+      <p class="lede rv" style="--d:.15s">In the Economática database, 621 listed companies had records between early 2001 and the third quarter of 2014. Without banks, insurers and funds, 555 were left; with usable data, 415.</p>
+      <div class="facts rv" style="--d:.2s">
+        <div><b>621 → 415</b>companies, after the filters</div>
+        <div><b>19</b>Economática industries</div>
+        <div><b>55</b>quarters, 2001 to 2014</div>
+      </div>
+      <p class="note rv" style="--d:.25s">Source: chapter 4, Table 3 and Annex A. “Others” was split into other industries and services; “Software and data” was dropped for lack of companies. Each small square is one company (our drawing, from Table 3).</p>
+    </div>
+    <div class="rv" style="--d:.25s">
+      <div id="waffle" role="img" aria-label="415 small squares, one per company, grouped by industry"></div>
+      <div class="chips" id="wf-chips"></div>
+      <p id="wf-out" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 05 · SETORES -->
+<section class="slide" id="setores" data-label="Industry by industry">
+  <div class="inner grid2 wide-right">
+    <div>
+      <div class="kicker rv"><span class="n">05</span> Industry by industry</div>
+      <h2 class="rv" style="--d:.1s">Construction and textiles owe the most; mining owes the least</h2>
+      <p class="lede rv" style="--d:.15s">On the market yardstick, average debt ranges from 39% of company value in mining to 61% in construction. The order changes with the balance-sheet yardstick: vehicles and parts and “other industries” rise to around 80%.</p>
+      <p class="rv" style="--d:.2s; font-size:.88rem">Sort by either yardstick and tap an industry to see how many companies it has and how concentrated it is.</p>
+      <p class="note rv" style="--d:.25s">Source: Tables 3, 5a and 5d (averages, 2001 to 2014). Concentration by the Herfindahl-Hirschman index computed from listed companies’ sales, 0 to 100: the higher, the fewer companies share the market.</p>
+    </div>
+    <div class="rv" style="--d:.25s">
+      <div class="ctrls"><div class="seg" id="db-sort"></div></div>
+      <div class="dbleg"><span><i style="background:var(--sec)"></i>market yardstick</span><span><i style="border:2px solid var(--book); box-sizing:border-box"></i>balance-sheet yardstick</span></div>
+      <div class="db" id="db"></div>
+      <div class="dbaxis"><div></div><div id="db-axis"></div></div>
+      <div class="panel" id="db-panel" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 · APOSTA -->
+<section class="slide" id="aposta" data-label="Your bet">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">06</span> Before the result</div>
+      <h2 class="rv" style="--d:.1s">Eight suspects: bet whether each one raises or lowers debt</h2>
+      <p class="lede rv" style="--d:.15s">The thesis tested 16 hypotheses, each with an expected direction drawn from the theories. Here are eight of them. Place your bets: the scoreboard is on the next screen.</p>
+      <p class="note rv" style="--d:.2s">Source: section 3.5, Tables (Quadros) 6a to 6d. “No difference” means the effect did not pass the statistical test.</p>
+    </div>
+    <div class="rv" style="--d:.25s">
+      <div class="bets" id="bets"></div>
+      <div id="bet-ok" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 07 · PLACAR -->
+<section class="slide" id="placar" data-label="The scoreboard">
+  <div class="inner grid2 wide-right">
+    <div>
+      <div class="kicker rv"><span class="n">07</span> 16 hypotheses</div>
+      <h2 class="rv" style="--d:.1s">Nine got the direction right, two came out reversed and five did not pass</h2>
+      <p class="lede rv" style="--d:.15s">After correcting the model’s errors, 11 of the 16 factors moved together with debt. Companies that earn more, hold more cash or have more highly valued shares owe less; an indebted industry, higher GDP and higher inflation come with more debt.</p>
+      <p class="note rv" style="--d:.2s">Source: Table 22 and Tables (Quadros) 7a to 7d (company fixed effects, errors corrected by industry). Tested at 5%. Our count from the tables. Tap a factor to see the numbers.</p>
+      <div id="bet-rev" aria-live="polite"></div>
+    </div>
+    <div class="rv" style="--d:.25s">
+      <div class="tally" id="pl-tally"></div>
+      <div class="board" id="board"></div>
+      <div class="panel" id="pl-panel" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 08 · SETOR -->
+<section class="slide" id="setor" data-label="The finding">
+  <div class="inner grid2 wide-right">
+    <div>
+      <div class="kicker rv"><span class="n">08</span> The finding</div>
+      <h2 class="rv" style="--d:.1s">The strongest factor is the debt of the industry neighbours</h2>
+      <p class="lede rv" style="--d:.15s">When the industry’s average debt rose by 10 points, the company’s rose by about 5.5 points on average in the same quarter. No other factor gave such a clear signal in the test.</p>
+      <p class="rv" style="--d:.2s; font-size:.88rem">The same holds in the US study by Frank and Goyal (2009), which the thesis uses as its benchmark. The industry’s size (its investment) also pushed debt up; the industry’s concentration did not. Pick an industry and move its average debt.</p>
+      <p class="note rv" style="--d:.25s">Source: Table 22 and Table (Quadro) 7a (coefficient 0.549, t = 11.59) and Table 19 (before the correction, 15 of 18 industries had debt different from the comparison industry). The simulator applies the coefficient to the Table 5a average, all else equal: <b>our reading</b>, to give a sense of scale, not a forecast. The bars show the strength of the signal (|t|) for the 11 factors that passed.</p>
+    </div>
+    <div class="rv" style="--d:.25s">
+      <div class="ctrls"><label for="st-sel" style="font-size:.84rem; color:var(--ink-2)">Industry:</label> <select id="st-sel" style="font:inherit; font-size:.84rem; padding:5px 8px; border-radius:8px; border:1px solid var(--border)"></select></div>
+      <div class="sl"><label for="st-s">Change in the industry’s average debt: <b id="st-v"></b></label><input class="range" id="st-s" type="range" min="-10" max="10" step="1" value="0"></div>
+      <div class="fit-wrap"><div class="scene draggable" id="st-scene" data-fit="440x230" role="img" aria-label="Two towers: the industry’s average debt, in blue, and the debt of a typical company in it, in red, which rises about half as much as the industry does"></div></div>
+      <p id="st-read" aria-live="polite"></p>
+      <div class="tlist" id="tlist"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 09 · ECONOMIA -->
+<section class="slide" id="economia" data-label="The economy and 2008">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">09</span> Outside the company</div>
+      <h2 class="rv" style="--d:.1s">After 2008, companies came to owe less</h2>
+      <p class="lede rv" style="--d:.15s">Average debt, on the market yardstick, fell from 57.0% up to 2007 to 50.4% from 2008 on, a difference that passed the test. The thesis reads this as the likely effect of the global crisis on credit.</p>
+      <p class="rv" style="--d:.2s; font-size:.88rem">In the economy, higher GDP and inflation came with more debt; a rising stock market, with less; the Selic interest rate made no difference. Switch the period.</p>
+      <p class="note rv" style="--d:.25s">Source: Table 6 (averages by period; Selic and IPCA are quarterly rates), Table 19 (period, t = −3.43) and Table 22. The author himself notes that the Ibovespa effect, though significant, is very small.</p>
+    </div>
+    <div class="rv" style="--d:.25s">
+      <div class="ctrls"><div class="seg" id="eco-seg"></div></div>
+      <div class="eco" id="eco"></div>
+      <div class="ecards">
+        <div style="--tc:var(--sec)"><b>GDP ↑ → debt ↑</b>With the economy growing, projects appear and the stock market cannot cover them: companies turn to debt (the author’s reading). p = 0.029</div>
+        <div style="--tc:var(--sec)"><b>Inflation ↑ → debt ↑</b>Same direction as the US study. p = 0.004</div>
+        <div style="--tc:var(--sec)"><b>Stock market ↑ → debt ↓</b>With the market up, issuing shares becomes more attractive. Small effect. p = 0.001</div>
+        <div style="--tc:var(--ns)"><b>Selic: no effect</b>The base interest rate did not move with debt, as in the US. p = 0.443</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 · INESPERADO -->
+<section class="slide" id="inesperado" data-label="The unexpected">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">10</span> The unexpected</div>
+      <h2 class="rv" style="--d:.1s">Size and physical assets, strong in the US, did not pass in Brazil</h2>
+      <p class="lede rv" style="--d:.15s">Frank and Goyal (2009) named six core factors for US companies from 1950 to 2003. In Brazil, four repeated the direction. Larger companies with more machinery and buildings had a positive coefficient, but without strength in the test.</p>
+      <p class="rv" style="--d:.2s; font-size:.88rem">Two surprises went further: growth and risk moved in the opposite direction to the hypotheses. Tap the cards.</p>
+      <p class="note rv" style="--d:.25s">Source: Table (Quadro) 8, Table (Quadro) 7d and conclusion. On the balance-sheet yardstick (Table 24), the Ibovespa and GDP lose strength and the link with market-to-book changes sign: the choice of yardstick matters.</p>
+    </div>
+    <div class="rv" style="--d:.25s">
+      <div class="ctrls"><div class="seg" id="cmp-seg"></div></div>
+      <table class="cmp" id="cmp"></table>
+      <div class="surp" id="surp"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 · NA PRÁTICA -->
+<section class="slide" id="pratica" data-label="So what?">
+  <div class="inner">
+    <div class="kicker rv"><span class="n">11</span> So what?</div>
+    <h2 class="rv" style="--d:.1s">Before judging a company’s debt, look at its industry</h2>
+    <p class="lede rv" style="--d:.15s">The same debt can be high for a mining company and normal for a builder. The thesis suggests treating the industry with its own numbers (average debt, size, concentration), not just as a label.</p>
+    <div class="cards3">
+      <div class="pcard rv" style="--d:.2s; --pc:var(--sec)">
+        <h3>For finance managers</h3>
+        <ul>
+          <li>Compare your own debt with the industry average, not with any company’s. <em>· our reading</em></li>
+          <li>Surplus profit and cash came with less debt: home-grown money came first. <em>· according to the thesis</em></li>
+          <li>Well-priced shares came with less debt, as if companies seized the stock-market window. <em>· according to the thesis</em></li>
+        </ul>
+      </div>
+      <div class="pcard rv" style="--d:.25s; --pc:var(--red)">
+        <h3>For analysts and lenders</h3>
+        <ul>
+          <li>The yardstick changes the reading: on the balance sheet, average debt was 65%; on the market, 54%. <em>· according to the thesis</em></li>
+          <li>Economic cycles (GDP, inflation, 2008) move all companies’ debt at the same time. <em>· according to the thesis</em></li>
+          <li>Nothing here is a credit or investment recommendation. <em>· our note</em></li>
+        </ul>
+      </div>
+      <div class="pcard rv" style="--d:.3s; --pc:#334155">
+        <h3>For researchers</h3>
+        <ul>
+          <li>Measure the industry with its own variables (average debt, investment, concentration), not only with dummy variables. <em>· according to the thesis</em></li>
+          <li>Test again the modified market-to-book and simplified Tobin’s Q proposed here. <em>· according to the thesis</em></li>
+          <li>Growth and risk remain without consensus and call for more study. <em>· according to the thesis</em></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 · LIMITES E CRÉDITOS -->
+<section class="slide" id="limites" data-label="Limits and credits">
+  <div class="inner">
+    <div class="kicker rv"><span class="n">12</span> Limits and credits</div>
+    <h2 class="rv" style="--d:.1s">What this research does not say</h2>
+    <div class="end">
+      <div class="rv" style="--d:.2s">
+        <ul class="limits">
+          <li><b>Moving together is not causing.</b> The model shows what goes with debt, not what drives it; the industry’s debt includes the company’s own. <em>· our note</em></li>
+          <li><b>Thinly traded shares.</b> Most companies had little liquidity on the exchange, which makes the true share value hard to know and may push them toward debt. <em>· according to the thesis</em></li>
+          <li><b>Small, mixed industries.</b> Some have 4 to 6 companies, in some quarters only one reported data, and very different companies share an industry. <em>· according to the thesis</em></li>
+          <li><b>Significant is not large.</b> The Ibovespa passed the test with a very small effect: little economic relevance. <em>· according to the thesis</em></li>
+          <li><b>The yardstick changes the result.</b> With debt measured on the balance sheet, several factors lose strength or change sign. <em>· according to the thesis</em></li>
+          <li><b>Scope.</b> Non-financial companies on the Brazilian exchange, 2001 to 2014; the growing corporate bond market was not studied separately. <em>· according to the thesis</em></li>
+        </ul>
+      </div>
+      <div class="rv" style="--d:.3s">
+        <h3>Credits</h3>
+        <div class="cite">
+          <b>How to cite</b><br>
+          SILVA, Marcos Roberto Alves da. <em>Decisões de estrutura de capital no Brasil: uma abordagem por setor de atividade, fatores econômicos e de mercado e desempenho empresarial.</em> Doctoral thesis (Business Administration), Universidade Presbiteriana Mackenzie, São Paulo, 2015. Advisor: Prof. Dr. Wilson Toshiro Nakamura.
+        </div>
+        <p style="margin-top:8px; font-size:.76rem">Data from Economática, 2001 to 2014, analysed in Stata 12. This version simplifies the work for a general audience; figures checked against the thesis tables.</p>
+        <p class="also">See also: <a href="../../../en/teses/2018-silva-diversificacao-estrutura-capital/">Silva (2018)</a>, same advisor, on diversification and debt; and <a href="../../../en/teses/2015-silva-bancos-mercado-divida/">Silva (2015)</a>, on banks, stock markets and debt in nine countries.</p>
+        <div class="ctas" style="margin-top:10px">
+          <a class="btn" id="full-text" href="#" target="_blank" rel="noopener" style="display:none">Read the full thesis (in Portuguese)</a>
+          <a class="btn ghost" href="#capa">↑ Back to start</a>
+          <a class="btn ghost" href="../../../">More research</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script src="../../../assets/motor.js"></script>
+<script>
+(function(){
+  "use strict";
+  var M = Motor, $ = M.$, each = M.each, fmt = M.fmt;
+  var box = M.box, makeStage = M.makeStage, rotatable = M.rotatable, flatLabel = M.flatLabel;
+  var EN = M.lang === 'en';
+  function L(p, e){ return EN ? e : p; }
+  function pc(v, d){ return fmt(v * 100, d === undefined ? 1 : d) + '%'; }
+  function segInit(el, items, cur, fn){
+    el.innerHTML = items.map(function(t, i){ return '<button data-v="' + i + '" aria-pressed="' + (i === cur) + '">' + t + '</button>'; }).join('');
+    each(el.children, function(b){ b.addEventListener('click', function(){ each(el.children, function(x){ x.setAttribute('aria-pressed', x === b); }); fn(+b.dataset.v); }); });
+  }
+
+  /* ================= DADOS DA TESE ================= */
+  // Tabelas 3, 5a e 5d: [nº, nome, empresas, dívida mercado, dívida balanço, concentração IHH (vendas), tangibilidade]
+  var SEC = [
+    [1, L('Agropecuária e pesca', 'Agriculture and fishing'), 6, 0.4865, 0.5020, 74.71, 0.458],
+    [2, L('Alimentos e bebidas', 'Food and beverages'), 29, 0.5628, 0.6689, 47.53, 0.347],
+    [3, L('Comércio', 'Retail and trade'), 23, 0.4453, 0.6256, 50.18, 0.243],
+    [4, L('Construção', 'Construction'), 32, 0.6092, 0.6258, 30.79, 0.064],
+    [5, L('Eletroeletrônicos', 'Electronics'), 8, 0.5308, 0.6734, 63.13, 0.170],
+    [6, L('Energia elétrica', 'Electric power'), 55, 0.5872, 0.6393, 22.96, 0.444],
+    [7, L('Máquinas industriais', 'Industrial machinery'), 6, 0.5034, 0.5267, 68.80, 0.219],
+    [8, L('Mineração', 'Mining'), 6, 0.3920, 0.6335, 90.57, 0.327],
+    [9, L('Minerais não metálicos', 'Non-metallic minerals'), 4, 0.4407, 0.5144, 59.86, 0.358],
+    [10, L('Outras indústrias', 'Other industries'), 21, 0.5532, 0.7985, 47.31, 0.323],
+    [11, L('Outros serviços', 'Other services'), 66, 0.4773, 0.6449, 32.65, 0.322],
+    [12, L('Papel e celulose', 'Pulp and paper'), 8, 0.5649, 0.5736, 49.45, 0.603],
+    [13, L('Petróleo e gás', 'Oil and gas'), 9, 0.4509, 0.6456, 86.73, 0.425],
+    [14, L('Química', 'Chemicals'), 23, 0.5092, 0.6108, 49.73, 0.376],
+    [15, L('Siderurgia e metalurgia', 'Steel and metals'), 30, 0.5313, 0.6234, 47.06, 0.348],
+    [16, L('Telecomunicações', 'Telecommunications'), 23, 0.4497, 0.4995, 39.33, 0.456],
+    [17, L('Têxtil', 'Textiles'), 29, 0.6061, 0.7344, 30.27, 0.384],
+    [18, L('Transporte (serviços)', 'Transport services'), 19, 0.5201, 0.6343, 42.61, 0.480],
+    [19, L('Veículos e peças', 'Vehicles and parts'), 18, 0.5863, 0.8015, 49.95, 0.351]
+  ];
+  // Quadros 6a–6d e 7a–7d, Tabela 22: [H, grupo, nome, explicação, esperado (+1/−1), resultado ('ok','rev','ns'), coeficiente (texto), t, p]
+  var GRP = [L('Setor', 'Industry'), L('Economia e bolsa', 'Economy and market'), L('Valor na bolsa', 'Market value'), L('A própria empresa', 'The company itself')];
+  var HYP = [
+    [1, 0, L('Dívida média do setor', 'Industry average debt'), L('média da dívida (régua do mercado) das empresas do mesmo setor', 'average debt (market yardstick) of companies in the same industry'), 1, 'ok', '0,549', 11.59, '< 0,001'],
+    [2, 0, L('Concentração do setor', 'Industry concentration'), L('quanto poucas empresas dividem as vendas do setor (índice IHH)', 'how much a few companies share the industry’s sales (HHI index)'), -1, 'ns', '−0,0010', -1.49, '0,152'],
+    [3, 0, L('Investimento do setor', 'Industry investment'), L('tamanho do setor: média do ativo total corrigido das empresas', 'industry size: average inflation-adjusted total assets of its companies'), 1, 'ok', '0,082', 3.42, '0,003'],
+    [4, 1, L('Juros (Selic)', 'Interest rate (Selic)'), L('taxa básica de juros por trimestre', 'quarterly base interest rate'), -1, 'ns', '0,0017', 0.78, '0,443'],
+    [5, 1, L('Ibovespa', 'Ibovespa'), L('pontuação do principal índice da bolsa brasileira', 'points of the main Brazilian stock index'), -1, 'ok', '−0,00000086', -3.78, '0,001'],
+    [6, 1, L('PIB', 'GDP'), L('produto interno bruto nominal corrigido', 'adjusted nominal gross domestic product'), 1, 'ok', '0,000061', 2.37, '0,029'],
+    [7, 1, L('Inflação (IPCA)', 'Inflation (IPCA)'), L('inflação oficial por trimestre', 'official quarterly inflation'), 1, 'ok', '0,0042', 3.32, '0,004'],
+    [8, 2, L('Market-to-book original', 'Original market-to-book'), L('valor das ações ÷ patrimônio contábil, sem os períodos de patrimônio negativo', 'share value ÷ book equity, excluding periods of negative equity'), -1, 'ns', '0,0021', 0.97, '0,344'],
+    [9, 2, L('Market-to-book modificado', 'Modified market-to-book'), L('versão proposta na tese, que aceita patrimônio negativo e cobre mais empresas', 'version proposed in the thesis, which allows negative equity and covers more companies'), -1, 'ok', '−0,0119', -2.84, '0,011'],
+    [10, 2, L('Q de Tobin simplificado', 'Simplified Tobin’s Q'), L('(valor das ações + dívidas) ÷ ativo total', '(share value + debts) ÷ total assets'), -1, 'ok', '−0,094', -9.06, '< 0,001'],
+    [11, 3, L('Lucratividade', 'Profitability'), L('lucro líquido ÷ ativo total', 'net profit ÷ total assets'), -1, 'ok', '−0,445', -4.27, '< 0,001'],
+    [12, 3, L('Liquidez', 'Liquidity'), L('ativo circulante ÷ passivo circulante: o dinheiro de curto prazo que sobra', 'current assets ÷ current liabilities: short-term money to spare'), -1, 'ok', '−0,014', -3.34, '0,004'],
+    [13, 3, L('Crescimento', 'Growth'), L('variação da lucratividade (pelo lucro operacional)', 'change in profitability (by operating profit)'), 1, 'rev', '−0,260', -4.03, '0,001'],
+    [14, 3, L('Risco do negócio', 'Business risk'), L('quanto a lucratividade oscila', 'how much profitability swings'), -1, 'rev', '0,216', 3.82, '0,001'],
+    [15, 3, L('Tamanho', 'Size'), L('logaritmo do ativo total corrigido', 'log of inflation-adjusted total assets'), 1, 'ns', '0,058', 1.68, '0,110'],
+    [16, 3, L('Tangibilidade', 'Tangibility'), L('máquinas, prédios e terrenos ÷ ativo total', 'machinery, buildings and land ÷ total assets'), 1, 'ns', '0,039', 1.44, '0,168']
+  ];
+  var RES = {
+    ok:{n:L('Como esperado', 'As expected'), c:'var(--ok)'},
+    rev:{n:L('Sinal contrário', 'Reversed sign'), c:'var(--rev)'},
+    ns:{n:L('Não passou', 'Did not pass'), c:'var(--ns)'}
+  };
+  function dec(s){ return EN ? s.replace(/,/g, '.') : s; }
+  var BETS = [1, 11, 12, 10, 13, 14, 15, 4];
+  var BET = {};
+  var MKT_AVG = 0.5361, BOOK_AVG = 0.6496;
+  // Tabela 6: [rótulo, até 2007, 2008+, máximo da escala, casas, sufixo, classe]
+  var ECO = [
+    [L('Dívida média (régua do mercado)', 'Average debt (market yardstick)'), 0.5701, 0.5038, 1, 1, '%', 'lev'],
+    [L('Selic por trimestre', 'Selic per quarter'), 4.037, 2.425, 5, 2, '%', ''],
+    [L('Inflação (IPCA) por trimestre', 'Inflation (IPCA) per quarter'), 1.751, 1.415, 2.5, 2, '%', ''],
+    [L('Ibovespa (pontos, média)', 'Ibovespa (points, average)'), 25901, 57591, 70000, 0, '', '']
+  ];
+
+  /* ================= 01 · CAPA ================= */
+  (function(){
+    var sc = $('hero-scene'), st = makeStage(sc, 500, 110, {ay:'70%'});
+    rotatable(sc, st, -26, 10);
+    var ord = SEC.slice().sort(function(a, b){ return b[3] - a[3]; });
+    var W = 18, G = 26, K = 230, bars = [];
+    ord.forEach(function(s, i){
+      var hi = i === 0 || i === ord.length - 1;
+      var c = i === 0 ? '#e80734' : (i === ord.length - 1 ? '#5b7bb4' : M.ramp('#1f3b73', i, ord.length + 6));
+      var b = box({w:W, d:24, x:4 + i * G, y:44, z:0, h:s[3] * K, c:c});
+      b.dataset.i = i; st.appendChild(b); bars.push(b);
+    });
+    flatLabel(st, L('mais dívida', 'more debt'), 0, 84, 110, 'font-weight:700; color:var(--red); font-size:12px');
+    flatLabel(st, L('menos dívida', 'less debt'), 390, 84, 110, 'font-weight:700; color:var(--navy); text-align:right; font-size:12px');
+    var read = $('cap-read');
+    function pick(i){
+      bars.forEach(function(b, k){ b.classList.toggle('dim', k !== i); });
+      var s = ord[i];
+      read.innerHTML = '<b>' + s[1] + '</b>: ' + L('dívida média de ', 'average debt of ') + '<b>' + pc(s[3]) + '</b>' + L(' do valor das empresas · ', ' of company value · ') + s[2] + L(' empresas', ' companies');
+    }
+    sc.addEventListener('click', function(e){ if (M.wasDrag(sc)) return; var s = e.target.closest('.slab'); if (s && s.dataset.i !== undefined) pick(+s.dataset.i); });
+    read.innerHTML = L('Da <b>Construção</b> (61%) à <b>Mineração</b> (39%): cada setor tem seu patamar de dívida. <b>Toque numa torre.</b>', 'From <b>Construction</b> (61%) to <b>Mining</b> (39%): each industry has its own debt level. <b>Tap a tower.</b>');
+  })();
+
+  /* ================= 02 · RÉGUA ================= */
+  (function(){
+    var s = $('rg-s');
+    function upd(){
+      var v = +s.value, m = 65 / (65 + v);
+      $('rg-v').textContent = fmt(v, 0); $('rg-v2').textContent = fmt(v, 0);
+      $('rg-b').textContent = '65%'; $('rg-m').textContent = pc(m, 0);
+      $('rg-md').style.width = (m * 100) + '%'; $('rg-me').style.width = ((1 - m) * 100) + '%';
+      $('rg-me').textContent = v >= 20 ? L('ações ', 'shares ') + fmt(v, 0) : '';
+      var t;
+      if (v > 37) t = L('A bolsa vale mais que o patrimônio do balanço: pela régua do mercado, a mesma dívida pesa <b>menos</b> (' + pc(m, 0) + ' em vez de 65%). Foi o caso médio das 415 empresas (53,6% contra 65,0%).', 'The market values the shares above book equity: on the market yardstick, the same debt weighs <b>less</b> (' + pc(m, 0) + ' instead of 65%). That was the average case for the 415 companies (53.6% vs 65.0%).');
+      else if (v < 33) t = L('A bolsa vale menos que o patrimônio do balanço: pela régua do mercado, a mesma dívida pesa <b>mais</b> (' + pc(m, 0) + ').', 'The market values the shares below book equity: on the market yardstick, the same debt weighs <b>more</b> (' + pc(m, 0) + ').');
+      else t = L('Com as ações valendo o mesmo que o patrimônio contábil, as duas réguas quase coincidem.', 'With the shares worth about the same as book equity, the two yardsticks almost match.');
+      $('rg-out').innerHTML = t;
+    }
+    s.addEventListener('input', upd); upd();
+  })();
+
+  /* ================= 03 · TEORIAS ================= */
+  (function(){
+    var T = [
+      {k:'TOT', c:'var(--navy)', n:L('Equilíbrio', 'Trade-off'), en:'Trade-Off Theory',
+       idea:L('Dívida tem um lado bom (os juros abatem imposto e obrigam a gestão a ser disciplinada) e um ruim (o risco de quebrar). Cada empresa buscaria o ponto em que os dois se equilibram, e setores diferentes teriam pontos diferentes.', 'Debt has a good side (interest cuts taxes and forces management discipline) and a bad one (the risk of going bust). Each company would seek the point where the two balance, and different industries would have different points.'),
+       p:[[L('Setor', 'Industry'), L('cada um com seu patamar', 'each with its own level')], [L('Lucro alto', 'High profit'), L('mais dívida', 'more debt')], [L('Tamanho e bens físicos', 'Size and physical assets'), L('mais dívida', 'more debt')], [L('Risco alto', 'High risk'), L('menos dívida', 'less debt')]]},
+      {k:'POT', c:'var(--red)', n:L('Fila de preferência', 'Pecking order'), en:'Pecking Order Theory',
+       idea:L('Quem decide sabe mais que o mercado, então a empresa usa primeiro o lucro guardado, depois a dívida e, só em último caso, a venda de novas ações. Não haveria uma meta de dívida.', 'Insiders know more than the market, so the company first uses retained profit, then debt and, only as a last resort, selling new shares. There would be no debt target.'),
+       p:[[L('Lucro alto', 'High profit'), L('menos dívida', 'less debt')], [L('Caixa sobrando', 'Spare cash'), L('menos dívida', 'less debt')], [L('Crescimento', 'Growth'), L('mais dívida (precisa de mais dinheiro)', 'more debt (needs more money)')]]},
+      {k:'EMT', c:'#334155', n:L('Momento do mercado', 'Market timing'), en:'Equity Market Timing',
+       idea:L('A dívida de hoje é a soma das janelas aproveitadas no passado: a empresa vende ações quando a bolsa as valoriza acima do balanço e recompra quando estão baratas.', 'Today’s debt is the sum of windows seized in the past: the company sells shares when the market values them above book and buys them back when they are cheap.'),
+       p:[[L('Ações valorizadas (market-to-book, Q de Tobin)', 'Highly valued shares (market-to-book, Tobin’s Q)'), L('menos dívida', 'less debt')], [L('Bolsa em alta', 'Rising stock market'), L('menos dívida', 'less debt')]]}
+    ];
+    var hb = $('th-btns'), pn = $('th-panel');
+    hb.innerHTML = T.map(function(t, i){ return '<button class="tbtn" style="--tc:' + t.c + '" data-i="' + i + '" aria-pressed="false"><b>' + t.n + '</b><small>' + t.en + '</small></button>'; }).join('');
+    function show(i){
+      each(hb.children, function(b, k){ b.setAttribute('aria-pressed', k === i); });
+      var t = T[i];
+      pn.innerHTML = '<div class="tag">' + t.en + '</div><h3>' + t.n + '</h3><p>' + t.idea + '</p><div class="pred"><div><span><b>' + L('O que a teoria espera', 'What the theory expects') + '</b></span></div>' + t.p.map(function(r){ return '<div><span>' + r[0] + '</span><b>' + r[1] + '</b></div>'; }).join('') + '</div>';
+    }
+    each(hb.children, function(b){ b.addEventListener('click', function(){ show(+b.dataset.i); }); });
+    show(0);
+  })();
+
+  /* ================= 04 · AMOSTRA ================= */
+  (function(){
+    var wf = $('waffle'), ch = $('wf-chips'), out = $('wf-out'), cells = [];
+    SEC.forEach(function(s, k){ for (var j = 0; j < s[2]; j++){ var i = document.createElement('i'); i.dataset.k = k; wf.appendChild(i); cells.push(i); } });
+    var ord = SEC.map(function(s, k){ return k; }).sort(function(a, b){ return SEC[b][2] - SEC[a][2]; });
+    ch.innerHTML = ord.map(function(k){ return '<button data-k="' + k + '" aria-pressed="false">' + SEC[k][1] + ' · ' + SEC[k][2] + '</button>'; }).join('');
+    function pick(k){
+      each(ch.children, function(b){ b.setAttribute('aria-pressed', +b.dataset.k === k); });
+      cells.forEach(function(c){ c.classList.toggle('on', +c.dataset.k === k); });
+      var s = SEC[k];
+      out.innerHTML = '<b>' + s[1] + '</b>: ' + s[2] + L(' empresas, ', ' companies, ') + pc(s[2] / 415, 1) + L(' da amostra.', ' of the sample.') + (s[2] <= 6 ? L(' Um dos setores pequenos, que a tese aponta como limite.', ' One of the small industries the thesis flags as a limitation.') : '');
+    }
+    each(ch.children, function(b){ b.addEventListener('click', function(){ pick(+b.dataset.k); }); });
+    out.innerHTML = L('Os maiores grupos são <b>outros serviços</b> (66) e <b>energia elétrica</b> (55); o menor, <b>minerais não metálicos</b> (4). Toque num setor.', 'The largest groups are <b>other services</b> (66) and <b>electric power</b> (55); the smallest, <b>non-metallic minerals</b> (4). Tap an industry.');
+  })();
+
+  /* ================= 05 · SETORES ================= */
+  (function(){
+    var db = $('db'), pn = $('db-panel'), lo = 0.3, hi = 0.85, sel = 3, key = 3;
+    function x(v){ return ((v - lo) / (hi - lo) * 100) + '%'; }
+    function render(){
+      var ord = SEC.map(function(s, k){ return k; }).sort(function(a, b){ return SEC[b][key] - SEC[a][key]; });
+      db.innerHTML = ord.map(function(k){
+        var s = SEC[k], a = Math.min(s[3], s[4]), b = Math.max(s[3], s[4]);
+        return '<button class="dbrow" data-k="' + k + '" aria-pressed="' + (k === sel) + '"><span class="nm">' + s[1] + '</span><span class="dbtrack"><span class="ln" style="left:' + x(a) + '; width:calc(' + x(b) + ' - ' + x(a) + ')"></span><span class="pt pb" style="left:' + x(s[4]) + '"></span><span class="pt pm" style="left:' + x(s[3]) + '"></span></span></button>';
+      }).join('');
+      each(db.children, function(r){ r.addEventListener('click', function(){ sel = +r.dataset.k; render(); }); });
+      var s = SEC[sel];
+      pn.innerHTML = '<div class="tag">' + s[2] + L(' empresas', ' companies') + '</div><h3>' + s[1] + '</h3><p>' + L('Dívida média: <b>', 'Average debt: <b>') + pc(s[3]) + '</b>' + L(' pela régua do mercado e <b>', ' on the market yardstick and <b>') + pc(s[4]) + '</b>' + L(' pela do balanço. Concentração: <b>', ' on the balance sheet. Concentration: <b>') + fmt(s[5], 1) + '</b>' + L(' de 100. Máquinas, prédios e terrenos: <b>', ' out of 100. Machinery, buildings and land: <b>') + pc(s[6], 0) + L('</b> do ativo.', '</b> of assets.') + '</p>';
+    }
+    $('db-axis').innerHTML = [0.3, 0.4, 0.5, 0.6, 0.7, 0.8].map(function(v){ return '<span style="left:' + x(v) + '">' + fmt(v * 100, 0) + '%</span>'; }).join('');
+    segInit($('db-sort'), [L('Ordenar pela régua do mercado', 'Sort by market yardstick'), L('Ordenar pela régua do balanço', 'Sort by balance-sheet yardstick')], 0, function(v){ key = v === 0 ? 3 : 4; render(); });
+    render();
+  })();
+
+  /* ================= 06 · APOSTA ================= */
+  (function(){
+    var el = $('bets'), ok = $('bet-ok');
+    var Q = {
+      1:L('A empresa está num setor em que todos devem muito', 'The company is in an industry where everyone owes a lot'),
+      11:L('A empresa lucra mais', 'The company earns more'),
+      12:L('A empresa tem mais dinheiro de curto prazo sobrando', 'The company has more short-term money to spare'),
+      10:L('A bolsa valoriza mais a empresa (Q de Tobin)', 'The market values the company more highly (Tobin’s Q)'),
+      13:L('A lucratividade da empresa cresce', 'The company’s profitability grows'),
+      14:L('O lucro da empresa oscila mais (risco)', 'The company’s profit swings more (risk)'),
+      15:L('A empresa é maior', 'The company is bigger'),
+      4:L('Os juros básicos (Selic) sobem', 'The base interest rate (Selic) goes up')
+    };
+    var OPT = [[1, L('mais dívida', 'more debt')], [-1, L('menos dívida', 'less debt')], [0, L('não faz diferença', 'no difference')]];
+    el.innerHTML = BETS.map(function(h){
+      return '<div class="bet" data-h="' + h + '"><p>' + Q[h] + '</p><div class="bopts">' + OPT.map(function(o){ return '<button data-v="' + o[0] + '" aria-pressed="false">' + o[1] + '</button>'; }).join('') + '</div></div>';
+    }).join('');
+    each(el.children, function(row){
+      var h = +row.dataset.h;
+      each(row.querySelectorAll('button'), function(b){ b.addEventListener('click', function(){
+        BET[h] = +b.dataset.v;
+        each(row.querySelectorAll('button'), function(x){ x.setAttribute('aria-pressed', x === b); });
+        var n = Object.keys(BET).length;
+        ok.textContent = n < BETS.length ? L(n + ' de 8 apostas feitas.', n + ' of 8 bets placed.') : L('Apostas feitas. Confira o placar na próxima tela.', 'All bets placed. Check the scoreboard on the next screen.');
+        if (window.__betRev) window.__betRev();
+      }); });
+    });
+  })();
+
+  /* ================= 07 · PLACAR ================= */
+  (function(){
+    var bd = $('board'), pn = $('pl-panel'), tl = $('pl-tally'), filt = null, sel = 1;
+    function truth(h){ return h[5] === 'ns' ? 0 : (h[5] === 'ok' ? h[4] : -h[4]); }
+    function render(){
+      bd.innerHTML = GRP.map(function(g, gi){
+        return '<div class="bcol"><h4>' + g + '</h4>' + HYP.filter(function(h){ return h[1] === gi; }).map(function(h){
+          var r = RES[h[5]];
+          return '<button class="tile' + (filt && filt !== h[5] ? ' dim' : '') + '" style="--tc:' + r.c + '" data-h="' + h[0] + '" aria-pressed="' + (h[0] === sel) + '"><b>' + h[2] + '</b><small style="color:' + r.c + '">' + r.n + '</small></button>';
+        }).join('') + '</div>';
+      }).join('');
+      each(bd.querySelectorAll('.tile'), function(t){ t.addEventListener('click', function(){ sel = +t.dataset.h; render(); }); });
+      var h = HYP[sel - 1], r = RES[h[5]];
+      var exp = h[4] > 0 ? L('mais dívida', 'more debt') : L('menos dívida', 'less debt');
+      var got = truth(h) > 0 ? L('mais dívida', 'more debt') : (truth(h) < 0 ? L('menos dívida', 'less debt') : L('sem efeito claro', 'no clear effect'));
+      pn.innerHTML = '<div class="tag">H' + h[0] + ' · ' + GRP[h[1]] + '</div><h3>' + h[2] + '</h3><p>' + h[3] + '.</p><p>' + L('Esperado: <b>', 'Expected: <b>') + exp + L('</b>. Encontrado: <b style="color:', '</b>. Found: <b style="color:') + r.c + '">' + got + '</b> (' + L('coeficiente ', 'coefficient ') + dec(h[6]) + ', t = ' + fmt(h[7], 2) + ', p ' + (h[8].charAt(0) === '<' ? '' : '= ') + dec(h[8]) + ').</p>';
+    }
+    var cnt = {ok:0, rev:0, ns:0}; HYP.forEach(function(h){ cnt[h[5]]++; });
+    tl.innerHTML = ['ok', 'rev', 'ns'].map(function(k){ return '<button style="--tc:' + RES[k].c + '" data-k="' + k + '" aria-pressed="false"><b>' + cnt[k] + '</b>' + RES[k].n + '</button>'; }).join('');
+    each(tl.children, function(b){ b.addEventListener('click', function(){
+      filt = filt === b.dataset.k ? null : b.dataset.k;
+      each(tl.children, function(x){ x.setAttribute('aria-pressed', x.dataset.k === filt); });
+      render();
+    }); });
+    render();
+    var rv = $('bet-rev');
+    window.__betRev = function(){
+      var n = 0, hit = 0;
+      BETS.forEach(function(k){ if (BET[k] !== undefined){ n++; if (BET[k] === truth(HYP[k - 1])) hit++; } });
+      if (!n){ rv.innerHTML = L('Sem apostas ainda: volte à tela 06 para testar a sua intuição.', 'No bets yet: go back to screen 06 to test your intuition.'); return; }
+      rv.innerHTML = L('Suas apostas: <b>' + hit + ' de ' + n + '</b> certas. ', 'Your bets: <b>' + hit + ' of ' + n + '</b> right. ') + (hit === n ? L('Melhor que as teorias!', 'Better than the theories!') : L('As teorias também erraram: veja os cartões em laranja e cinza.', 'The theories got some wrong too: see the orange and grey cards.'));
+    };
+    window.__betRev();
+  })();
+
+  /* ================= 08 · SETOR ================= */
+  (function(){
+    var COEF = 0.549, sc = $('st-scene'), st = makeStage(sc, 300, 110, {ay:'72%'});
+    rotatable(sc, st, -22, 10);
+    var K = 260;
+    var bS = box({w:80, d:70, x:40, y:20, z:0, h:100, c:'#1f3b73'});
+    var bF = box({w:80, d:70, x:180, y:20, z:0, h:100, c:'#e80734'});
+    st.appendChild(bS); st.appendChild(bF);
+    flatLabel(st, L('média do setor', 'industry average'), 20, 96, 120, 'text-align:center; font-weight:700; color:var(--navy); font-size:12px');
+    flatLabel(st, L('empresa típica', 'typical company'), 160, 96, 120, 'text-align:center; font-weight:700; color:var(--red); font-size:12px');
+    var sel = $('st-sel'), s = $('st-s');
+    sel.innerHTML = SEC.map(function(x, k){ return '<option value="' + k + '"' + (k === 7 ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('');
+    function upd(){
+      var sx = SEC[+sel.value], d = +s.value / 100;
+      var vs = sx[3] + d, vf = sx[3] + COEF * d;
+      bS.style.setProperty('--h', (vs * K) + 'px'); bF.style.setProperty('--h', (vf * K) + 'px');
+      $('st-v').textContent = (d > 0 ? '+' : (d < 0 ? '−' : '')) + fmt(Math.abs(+s.value), 0) + L(' pontos', ' points');
+      $('st-read').innerHTML = '<b>' + sx[1] + '</b>: ' + L('setor em ', 'industry at ') + '<b>' + pc(vs) + '</b>' + L(', empresa típica em ', ', typical company at ') + '<b>' + pc(vf) + '</b>' + (d !== 0 ? L(' (anda ', ' (moves ') + fmt(Math.abs(COEF * d * 100), 1) + L(' pontos)', ' points)') : '') + '. <span style="font-size:.78rem; color:var(--muted)">' + L('Leitura nossa do coeficiente.', 'Our reading of the coefficient.') + '</span>';
+    }
+    sel.addEventListener('change', upd); s.addEventListener('input', upd); upd();
+    var sig = HYP.filter(function(h){ return h[5] !== 'ns'; }).sort(function(a, b){ return Math.abs(b[7]) - Math.abs(a[7]); });
+    var mx = Math.abs(sig[0][7]);
+    $('tlist').innerHTML = '<div style="font-size:.7rem; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); font-weight:700">' + L('Força do sinal no teste (|t|)', 'Strength of the signal in the test (|t|)') + '</div>' + sig.map(function(h, i){
+      return '<div class="trow' + (i === 0 ? ' top' : '') + '"><span>' + h[2] + '</span><i style="width:' + (Math.abs(h[7]) / mx * 100) + '%"></i><span>' + fmt(Math.abs(h[7]), 2) + '</span></div>';
+    }).join('');
+  })();
+
+  /* ================= 09 · ECONOMIA ================= */
+  (function(){
+    var el = $('eco');
+    el.innerHTML = ECO.map(function(e, i){ return '<div class="row ' + e[6] + '"><div class="lab"><span>' + e[0] + '</span><b id="eco-v' + i + '"></b></div><div class="bb"><span id="eco-b' + i + '"></span></div></div>'; }).join('');
+    function show(p){
+      ECO.forEach(function(e, i){
+        var v = e[1 + p], txt = e[5] === '%' ? (e[6] === 'lev' ? pc(v) : fmt(v, e[4]) + '%') : Math.round(v).toLocaleString(EN ? 'en-US' : 'pt-BR');
+        $('eco-v' + i).textContent = txt;
+        $('eco-b' + i).style.width = (v / e[3] * 100) + '%';
+      });
+    }
+    segInit($('eco-seg'), [L('Até 2007', 'Up to 2007'), L('De 2008 em diante', '2008 onwards')], 0, show);
+    show(0);
+  })();
+
+  /* ================= 10 · INESPERADO ================= */
+  (function(){
+    var R = [
+      [L('Dívida média do setor', 'Industry average debt'), L('mais dívida', 'more debt'), L('mais dívida', 'more debt'), 0],
+      [L('Bens físicos (tangibilidade)', 'Physical assets (tangibility)'), L('mais dívida', 'more debt'), L('não passou', 'did not pass'), 1],
+      [L('Lucratividade', 'Profitability'), L('menos dívida', 'less debt'), L('menos dívida', 'less debt'), 0],
+      [L('Tamanho da empresa', 'Company size'), L('mais dívida', 'more debt'), L('não passou', 'did not pass'), 1],
+      [L('Market-to-book', 'Market-to-book'), L('menos dívida', 'less debt'), L('menos dívida', 'less debt'), 0],
+      [L('Inflação', 'Inflation'), L('mais dívida', 'more debt'), L('mais dívida', 'more debt'), 0]
+    ];
+    var tb = $('cmp');
+    function show(v){
+      tb.innerHTML = '<tr><th>' + L('Fator essencial', 'Core factor') + '</th><th>' + L('EUA, 1950–2003', 'US, 1950–2003') + '</th><th' + (v === 0 ? ' class="hide"' : '') + '>' + L('Brasil, 2001–2014', 'Brazil, 2001–2014') + '</th></tr>' + R.map(function(r){
+        return '<tr class="' + (r[3] && v === 1 ? 'diff' : '') + '"><td><b>' + r[0] + '</b></td><td>' + r[1] + '</td><td' + (v === 0 ? ' class="hide"' : '') + '>' + r[2] + '</td></tr>';
+      }).join('');
+    }
+    segInit($('cmp-seg'), [L('Só os EUA (Frank e Goyal)', 'US only (Frank and Goyal)'), L('EUA e Brasil lado a lado', 'US and Brazil side by side')], 0, show);
+    show(0);
+    var S = [
+      [L('Crescimento', 'Growth'), L('Esperado: crescer pede dinheiro, logo mais dívida.', 'Expected: growing needs money, so more debt.'), L('Encontrado: <b>menos dívida</b> (coef. −0,260; p = 0,001). Combina com a teoria do equilíbrio: crescer encarece o risco de quebra.', 'Found: <b>less debt</b> (coef. −0.260; p = 0.001). It fits the trade-off theory: growth raises the cost of financial distress.')],
+      [L('Risco do negócio', 'Business risk'), L('Esperado: lucro que oscila assusta quem empresta, logo menos dívida.', 'Expected: swinging profits scare lenders, so less debt.'), L('Encontrado: <b>mais dívida</b> (coef. 0,216; p = 0,001). Outros estudos também acharam isso; ainda não há consenso.', 'Found: <b>more debt</b> (coef. 0.216; p = 0.001). Other studies found this too; there is still no consensus.')]
+    ];
+    var sp = $('surp');
+    sp.innerHTML = S.map(function(s, i){ return '<button class="flip" data-i="' + i + '" aria-pressed="false"><b>' + s[0] + '</b><span>' + s[1] + '</span><em>' + L('toque para ver o resultado', 'tap to see the result') + '</em></button>'; }).join('');
+    each(sp.children, function(b){ b.addEventListener('click', function(){
+      var i = +b.dataset.i, on = b.getAttribute('aria-pressed') !== 'true';
+      b.setAttribute('aria-pressed', on);
+      b.querySelector('span').innerHTML = on ? S[i][2] : S[i][1];
+      b.querySelector('em').textContent = on ? L('toque para voltar', 'tap to go back') : L('toque para ver o resultado', 'tap to see the result');
+    }); });
+  })();
+
+  M.init();
+})();
+</script>
+</body>
+</html>
