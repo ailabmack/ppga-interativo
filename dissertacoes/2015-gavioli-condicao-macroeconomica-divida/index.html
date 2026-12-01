@@ -1,0 +1,881 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A economia muda de tempo; a dívida acompanha? · PPGA Interativo</title>
+<meta name="description" content="A dissertação de mestrado de Karen Priscilla da Cunha Gavioli (PPGA Mackenzie, 2015) sobre como o crescimento, os juros, o câmbio, a inflação e o dinheiro em circulação se ligam à dívida de 334 empresas da bolsa brasileira de 1995 a 2013, explicada em 12 telas interativas.">
+<link rel="alternate" hreflang="pt-BR" href="./">
+<link rel="alternate" hreflang="en" href="../../en/dissertacoes/2015-gavioli-condicao-macroeconomica-divida/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%23e80734%22/><text x=%2216%22 y=%2222%22 font-family=%22Georgia%22 font-size=%2214%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22>PI</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:ital,wght@0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/motor.css">
+<link rel="stylesheet" href="../../assets/ods.css">
+<style>
+  /* Motor compartilhado em assets/motor.css. Aqui: cores de conceito e componentes desta dissertação. */
+  :root{
+    --debt:var(--red);    /* dívida */
+    --eq:var(--navy);     /* dinheiro dos sócios (patrimônio) */
+    --good:var(--navy);   /* ano bom pela régua da tese */
+    --bad:var(--red);     /* ano ruim pela régua da tese */
+    --ns:#e2e8f0;         /* sem efeito no teste */
+  }
+  .note{font-size:.78rem; color:var(--muted); border-left:3px solid var(--neutral); padding:4px 0 4px 12px; margin-top:14px;}
+  .note b{color:var(--ink-2);}
+  .dot{display:inline-block; width:11px; height:11px; border-radius:50%; margin-right:6px; vertical-align:-1px;}
+  .sq{display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:6px; vertical-align:-1px;}
+
+  /* ---------- 01 · Capa ---------- */
+  #capa h1{font-size:clamp(2rem, 3.2vw, 2.3rem);}
+  .meta{display:grid; gap:2px; margin-top:18px; font-size:.88rem; color:var(--muted);}
+  .meta b{color:var(--ink); font-weight:600;}
+  .cap-legend{display:flex; gap:8px 16px; justify-content:center; flex-wrap:wrap; font-size:.78rem; color:var(--muted); margin-top:6px;}
+  #hero-scene .face-label{font-size:13px; font-weight:700;}
+  #hero-scene .floor-label{font-size:17px; font-weight:700; color:var(--ink-2);}
+
+  /* ---------- Componentes comuns ---------- */
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 16px;}
+  .chip{border:1px solid var(--border); background:var(--card); border-radius:999px; padding:7px 15px; font-size:.84rem; cursor:pointer; color:var(--ink-2); transition:all .2s; font-family:inherit;}
+  .chip:hover{border-color:var(--ink);}
+  .chip[aria-pressed="true"]{background:var(--ink); color:#fff; border-color:var(--ink);}
+  .panel{background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px 20px; box-shadow:var(--shadow);}
+  .panel h3{font-size:1.1rem; margin-bottom:6px; color:var(--ink);}
+  .panel .tag{font-size:.72rem; letter-spacing:.12em; text-transform:uppercase; font-weight:700; color:var(--muted); margin-bottom:6px;}
+  .panel p{margin:0 0 8px; font-size:.92rem;}
+  .panel p:last-child{margin-bottom:0;}
+  .stats{display:grid; grid-template-columns:repeat(2, 1fr); gap:12px; margin-top:18px;}
+  .stat{background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px 16px;}
+  .stat b{display:block; font-family:var(--serif); font-size:1.5rem; color:var(--ink); line-height:1.2;}
+  .stat span{font-size:.8rem; color:var(--muted);}
+  .seg{display:inline-flex; flex-wrap:wrap; border:1px solid var(--border); border-radius:999px; padding:3px; background:var(--card); gap:2px; margin:4px 0 12px;}
+  .seg button{border:0; background:transparent; border-radius:999px; padding:7px 15px; font-size:.85rem; cursor:pointer; color:var(--ink-2); font-family:inherit;}
+  .seg button[aria-pressed="true"]{background:var(--ink); color:#fff;}
+  .slab.dim > i{opacity:.25;}
+
+  /* ---------- 02 · Régua ---------- */
+  .calc{display:grid; gap:14px;}
+  .calc label{display:grid; grid-template-columns:150px 1fr 70px; gap:10px; align-items:center; font-size:.9rem; color:var(--ink-2);}
+  .calc label b{font-variant-numeric:tabular-nums; text-align:right; color:var(--ink);}
+  .calc input[type=range]{width:100%; accent-color:var(--ink);}
+  .bar100{position:relative; height:46px; border-radius:10px; overflow:hidden; display:flex; margin-top:8px; border:1px solid var(--border);}
+  .bar100 .d{background:var(--debt); transition:width .3s;}
+  .bar100 .e{background:var(--eq); flex:1;}
+  .bar100 .lab{position:absolute; top:50%; transform:translateY(-50%); font-size:.82rem; font-weight:700; color:#fff; white-space:nowrap;}
+  .avgmark{position:relative; height:30px; margin-top:2px;}
+  .avgmark i{position:absolute; top:0; width:2px; height:12px; background:var(--ink); transform:translateX(-1px);}
+  .avgmark span{position:absolute; top:12px; font-size:.75rem; color:var(--ink-2); transform:translateX(-50%); white-space:nowrap;}
+  .bigpct{font-family:var(--serif); font-size:2.6rem; font-weight:900; color:var(--debt); line-height:1;}
+  @media (max-width:520px){ .calc label{grid-template-columns:1fr 62px; } .calc label span{grid-column:1 / -1;} }
+
+  /* ---------- 03 · Termômetros ---------- */
+  .tgrid2{display:grid; grid-template-columns:1fr; gap:20px; align-items:start;}
+  @media (min-width:900px){ .tgrid2{grid-template-columns:1.7fr 1fr; gap:28px;} }
+  .tchart{width:100%; height:auto; display:block;}
+  .tchart text{font-family:var(--sans); }
+  .tchart .ax{font-size:11px; fill:var(--muted);}
+  .tchart .val{font-size:10.5px; fill:var(--ink-2); font-weight:600;}
+  .tchart .mean{stroke:var(--ink); stroke-width:1.5; stroke-dasharray:5 4;}
+  .tchart .meanl{font-size:11.5px; font-weight:700; fill:var(--ink);}
+  .tchart rect.b{transition:height .4s, y .4s;}
+  @media (max-width:640px){ .tchart .val{display:none;} }
+
+  /* ---------- 04 · Mapa ---------- */
+  .heat{display:grid; grid-template-columns:78px repeat(18, 1fr); gap:3px; font-size:.72rem; align-items:center;}
+  .heat .rl{font-weight:600; color:var(--ink-2); font-size:.78rem;}
+  .heat .c{height:26px; border-radius:4px; cursor:pointer; transition:opacity .2s, outline .2s;}
+  .heat .c.g{background:var(--good);} .heat .c.b{background:var(--bad);}
+  .heat .yl{writing-mode:vertical-rl; transform:rotate(180deg); text-align:left; color:var(--muted); height:46px; justify-self:center; font-size:.7rem; cursor:pointer;}
+  .heat .cnt{text-align:center; font-weight:700; font-size:.78rem; color:var(--ink); cursor:pointer; padding:3px 0; border-radius:4px;}
+  .heat.sel .c, .heat.sel .cnt{opacity:.25;}
+  .heat.sel .on{opacity:1; outline:2px solid var(--ink); outline-offset:1px;}
+  @media (max-width:640px){ .heat{grid-template-columns:52px repeat(18, 1fr); gap:2px;} .heat .c{height:20px;} .heat .rl{font-size:.68rem;} .heat .cnt{font-size:.66rem;} }
+
+  /* ---------- 05 · Dados ---------- */
+  .funnel{display:grid; gap:8px; margin-top:6px;}
+  .fstep{border-radius:10px; padding:10px 14px; color:#fff; font-size:.88rem; margin:0 auto; width:100%;}
+  .fstep b{font-family:var(--serif); font-size:1.25rem; margin-right:8px;}
+  .lens{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px;}
+  .lens button{text-align:left; border:1px solid var(--border); background:var(--card); border-radius:12px; padding:12px 14px; cursor:pointer; font-family:inherit; color:var(--ink-2); font-size:.85rem;}
+  .lens button b{display:block; font-size:1rem; color:var(--ink); margin-bottom:3px;}
+  .lens button[aria-pressed="true"]{border-color:var(--ink); box-shadow:0 0 0 2px var(--ink) inset;}
+  .lensvis{width:100%; height:auto; display:block; margin-top:10px;}
+
+  /* ---------- 06 · Fatores ---------- */
+  #fat-scene .face-label{font-size:13px; font-weight:700;}
+  #fat-scene .floor-label{font-size:15px; font-weight:700; color:var(--ink-2);}
+  #fat-scene .slab{cursor:pointer;}
+  .fbtns{display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 12px;}
+  .models{display:flex; gap:4px; margin:8px 0 10px; flex-wrap:wrap;}
+  .models i{width:20px; height:20px; border-radius:5px; display:inline-block;}
+
+  /* ---------- 07 · Teorias ---------- */
+  .tgrid{display:grid; grid-template-columns:130px repeat(6, 1fr); gap:4px; font-size:.82rem; align-items:stretch; margin-top:4px;}
+  .tgrid > div{background:var(--card); border:1px solid var(--border); border-radius:8px; padding:7px 4px; text-align:center; display:flex; align-items:center; justify-content:center; flex-direction:column; min-height:42px;}
+  .tgrid .h{background:transparent; border:0; font-weight:700; color:var(--ink-2); font-size:.76rem;}
+  .tgrid .rl{justify-content:flex-start; align-items:flex-start; text-align:left; font-weight:600; padding-left:10px; color:var(--ink);}
+  .tgrid .sg{font-size:1.05rem; font-weight:800; color:var(--ink);}
+  .tgrid .ok{background:#e8eef8; border-color:var(--navy);}
+  .tgrid .no{background:#fde8ec; border-color:var(--red);}
+  .tgrid small{font-size:.66rem; color:var(--muted); font-weight:600;}
+  .score{font-family:var(--serif); font-size:1.5rem; font-weight:900; color:var(--ink);}
+  @media (max-width:640px){ .tgrid{grid-template-columns:54px repeat(6, minmax(0, 1fr)); gap:2px; font-size:.66rem;} .tgrid > div{padding:5px 1px; min-height:38px;} .tgrid .rl{padding-left:3px; font-size:.62rem;} .tgrid .h{font-size:.56rem; word-break:break-word; hyphens:auto;} .tgrid .sg{font-size:.88rem;} .tgrid small{font-size:.54rem;} }
+
+  /* ---------- 08 · Foto ---------- */
+  .dv{display:grid; gap:10px; margin-top:6px;}
+  .dvr{display:grid; grid-template-columns:150px 1fr 74px; gap:10px; align-items:center; font-size:.88rem; cursor:pointer;}
+  .dvr .nm{color:var(--ink); font-weight:600;}
+  .dvr .trk{position:relative; height:26px; background:#f1f5f9; border-radius:6px;}
+  .dvr .trk::before{content:""; position:absolute; left:50%; top:-4px; bottom:-4px; width:2px; background:var(--ink);}
+  .dvr .fill{position:absolute; top:3px; bottom:3px; border-radius:4px; transition:all .5s;}
+  .dvr .v{font-variant-numeric:tabular-nums; font-weight:700; text-align:right;}
+  .dvr.ns .fill{background:repeating-linear-gradient(45deg, #94a3b8 0 4px, #e2e8f0 4px 8px) !important;}
+  .dvr.ns .v{color:var(--muted); font-weight:500;}
+  .dvr.on .nm{text-decoration:underline; text-underline-offset:4px;}
+  .dvaxis{display:grid; grid-template-columns:150px 1fr 74px; gap:10px; font-size:.72rem; color:var(--muted);}
+  .dvaxis div{display:flex; justify-content:space-between;}
+  @media (max-width:520px){ .dvr, .dvaxis{grid-template-columns:92px 1fr 60px; font-size:.78rem; gap:6px;} }
+
+  /* ---------- 09 · Pista ---------- */
+  .track{width:100%; height:auto; display:block;}
+  .track text{font-family:var(--sans);}
+  .speedbig{font-family:var(--serif); font-size:2.6rem; font-weight:900; color:var(--ink); line-height:1;}
+
+  /* ---------- 10 · Metades ---------- */
+  .halves{display:grid; grid-template-columns:110px 1fr 1fr; gap:6px; margin-top:6px; font-size:.86rem;}
+  .halves .h{font-weight:700; text-align:center; color:var(--ink-2); font-size:.8rem; padding:4px 0;}
+  .halves .rl{font-weight:600; color:var(--ink); display:flex; align-items:center;}
+  .halves .cell{border-radius:10px; padding:9px 10px; border:1px dashed var(--neutral); color:var(--muted); font-size:.8rem; text-align:center; transition:all .35s; min-height:48px; display:flex; flex-direction:column; justify-content:center;}
+  .halves .cell.sig{border-style:solid; color:#fff; font-weight:600;}
+  .halves .cell.sig b{font-family:var(--serif); font-size:1.15rem;}
+  .halves .cell.sig.g{background:var(--good); border-color:var(--good);}
+  .halves .cell.sig.b{background:var(--bad); border-color:var(--bad);}
+  .halves .cell.sig.n{background:#334155; border-color:#334155;}
+  .halves .cell small{display:block; font-size:.68rem; font-weight:500; opacity:.9;}
+  @media (max-width:520px){ .halves{grid-template-columns:70px 1fr 1fr; font-size:.76rem;} .halves .cell{padding:7px 4px; font-size:.7rem;} }
+
+  /* ---------- 11 · Na prática ---------- */
+  .cards4{display:grid; grid-template-columns:1fr; gap:12px; margin-top:8px;}
+  @media (min-width:700px){ .cards4{grid-template-columns:1fr 1fr;} }
+  @media (min-width:1100px){ .cards4{grid-template-columns:repeat(4, 1fr);} }
+  .pcard{background:var(--card); border-radius:12px; padding:15px 17px; box-shadow:var(--shadow); border-top:5px solid var(--pc, var(--ink)); transition:transform .2s;}
+  .pcard:hover{transform:translateY(-3px);}
+  .pcard h3{font-size:1rem; margin-bottom:6px; color:var(--ink);}
+  .pcard ul{margin:0; padding-left:16px; display:grid; gap:5px; font-size:.84rem; line-height:1.45; color:var(--ink-2);}
+  .pcard em{font-style:normal; font-size:.74rem; color:var(--muted);}
+  .pcard .src{display:block; margin-top:9px; font-size:.64rem; letter-spacing:.08em; text-transform:uppercase; font-weight:600; color:var(--muted);}
+
+  /* ---------- 12 · Limites e créditos ---------- */
+  .end{display:grid; grid-template-columns:1fr; gap:28px; margin-top:16px;}
+  @media (min-width:920px){ .end{grid-template-columns:1.1fr .9fr; gap:48px;} }
+  .end h3{font-size:1.15rem; margin-bottom:6px;}
+  .limits{display:grid; gap:8px; margin:10px 0 0; padding:0; list-style:none;}
+  .limits li{padding:10px 14px; background:var(--card); border:1px solid var(--border); border-radius:10px; font-size:.86rem; color:var(--ink-2);}
+  .limits li b{color:var(--ink);}
+  .limits li em{font-style:normal; font-size:.72rem; color:var(--muted); white-space:nowrap;}
+  .cite{font-size:.85rem; color:var(--muted); background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px 18px; line-height:1.6; margin-top:10px;}
+  .cite b{color:var(--ink);}
+</style>
+<!-- Contagem anônima de visitas (GoatCounter, sem cookies) -->
+<script data-goatcounter="https://ppga-interativo.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../"><span class="sq">PPGA</span><span>PPGA<br>Interativo</span></a>
+  <div class="counter">
+    <a class="lang" href="../../en/dissertacoes/2015-gavioli-condicao-macroeconomica-divida/" hreflang="en" lang="en" title="Read in English"><img class="lang-flag" src="../../assets/bandeira-gb.svg" width="24" height="12" alt="">EN</a>
+    <span id="count">01 / 12</span>
+    <button class="nav-btn" id="prev" aria-label="Tela anterior">↑</button>
+    <button class="nav-btn" id="next" aria-label="Próxima tela">↓</button>
+  </div>
+</header>
+<div class="progress" id="progress"></div>
+<nav class="dots" id="dots" aria-label="Navegação entre telas"></nav>
+
+<main>
+
+<!-- 01 · CAPA -->
+<section class="slide" id="capa" data-label="Início">
+  <div class="inner grid2 wide-right">
+    <div>
+      <div class="kicker rv">Dissertação de mestrado · PPGA Mackenzie · 2015</div>
+      <h1 class="rv" style="--d:.1s">A economia muda de tempo. A dívida das empresas acompanha?</h1>
+      <p class="sub rv" style="--d:.2s">Com <strong>334 empresas da bolsa brasileira</strong>, de 1995 a 2013, a dissertação mostra que o tamanho, o lucro e a folga de caixa de cada empresa pesam na dívida em todos os modelos, que anos bons ou ruins na economia a deslocam pouco, e que, nos anos em que cada termômetro da economia fica abaixo da média, as empresas corrigem <strong>de 78% a 90%</strong> da distância até a dívida-alvo em um ano. Explicada em 12 telas.</p>
+      <div class="meta rv" style="--d:.3s">
+        <span><b>Autora:</b> Karen Priscilla da Cunha Gavioli</span>
+        <span><b>Orientador:</b> Prof. Dr. Denis Forte</span>
+        <span><b>Programa:</b> Pós-Graduação em Administração de Empresas · Universidade Presbiteriana Mackenzie</span>
+      </div>
+      <div class="ctas rv" style="--d:.4s">
+        <a class="btn" href="#regua">Começar →</a>
+        <a class="btn ghost" href="#pista">Ir direto ao ajuste</a>
+      </div>
+    </div>
+    <div class="rv" style="--d:.3s">
+      <div class="fit-wrap"><div class="scene draggable" id="hero-scene" data-fit="540x330" role="img" aria-label="Uma torre de capital: a base azul é o dinheiro dos sócios, 78,1%, e a camada vermelha de cima é a dívida, 21,9%, a média das empresas; em volta, seis placas com os termômetros da economia: PIB, Selic, spread, câmbio, inflação e M4"></div></div>
+      <div class="cap-legend">
+        <span><i class="sq" style="background:var(--debt)"></i>Dívida: 21,9% do capital</span>
+        <span><i class="sq" style="background:var(--eq)"></i>Dinheiro dos sócios</span>
+        <span>Média das empresas (Tabela 6)</span>
+      </div>
+      <div class="ods-wrap rv" style="--d:.45s">
+        <span class="ods-h">ODS da ONU mais próximos</span>
+        <ul class="ods">
+          <li class="ods-8"><a href="https://brasil.un.org/pt-br/sdgs/8" target="_blank" rel="noopener" title="ODS 8 · Trabalho decente e crescimento econômico: Mostra como juros, câmbio, inflação, crescimento e dinheiro em circulação se ligam à dívida das empresas brasileiras, o que interessa a quem cuida do crédito e do sistema financeiro (meta 8.10)."><b>8</b>Trabalho decente e crescimento econômico</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-cue">role<span></span></div>
+</section>
+
+<!-- 02 · RÉGUA DA DÍVIDA -->
+<section class="slide" id="regua" data-label="A régua">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">02</span> A pergunta</div>
+      <h2 class="rv" style="--d:.1s">De cada R$ 100 que financiam uma empresa da bolsa, cerca de R$ 22 eram dívida</h2>
+      <p class="lede rv" style="--d:.15s">Uma empresa paga suas máquinas, prédios e estoques com dois tipos de dinheiro: o <strong>emprestado</strong> (bancos, títulos) e o <strong>dos sócios</strong>. A mistura dos dois é a <strong>estrutura de capital</strong>. A dissertação mede a dívida como uma fatia: dívida ÷ (dívida + dinheiro dos sócios).</p>
+      <p class="rv" style="--d:.2s">A pergunta da autora: quando a economia cresce ou desacelera, os juros sobem ou caem, o dólar dispara ou o dinheiro fica curto, essa fatia muda? E com que rapidez a empresa volta à dívida que considera certa?</p>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <div class="panel">
+        <div class="tag">Experimente: monte uma empresa</div>
+        <div class="calc">
+          <label><span>Dívida (R$ milhões)</span><input type="range" id="r-d" min="0" max="200" step="5" value="30"><b id="r-dv">30</b></label>
+          <label><span>Dinheiro dos sócios (R$ milhões)</span><input type="range" id="r-e" min="5" max="200" step="5" value="100"><b id="r-ev">100</b></label>
+        </div>
+        <div style="display:flex; align-items:baseline; gap:12px; margin-top:14px; flex-wrap:wrap">
+          <span class="bigpct" id="r-pct">23,1%</span><span style="font-size:.88rem; color:var(--ink-2)">do capital vem de dívida</span>
+        </div>
+        <div class="bar100" aria-hidden="true"><div class="d" id="r-bar"></div><div class="e"></div></div>
+        <div class="avgmark"><i id="r-avg" style="left:21.9%"></i><span id="r-avgl" style="left:21.9%">média das 334 empresas: 21,9%</span></div>
+        <p id="r-msg" style="font-size:.86rem; margin:6px 0 0"></p>
+      </div>
+      <p class="note">Fonte: Tabela 2 (medida da dívida, seguindo Rajan e Zingales) e Tabela 6 (média 0,2189 em 4.256 observações de 333 empresas). Os valores em reais são um exemplo nosso.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 03 · TERMÔMETROS -->
+<section class="slide" id="termometros" data-label="Seis termômetros">
+  <div class="inner">
+    <div class="kicker rv"><span class="n">03</span> A economia, ano a ano</div>
+    <h2 class="rv" style="--d:.1s">Seis termômetros dizem se o ano foi bom ou ruim para quem se financia</h2>
+    <p class="lede rv" style="--d:.15s">Para cada termômetro, a autora calculou quanto ele variou de um ano para o outro e comparou com a média de 1995 a 2013. Acima ou abaixo da média: é isso que separa os anos. Escolha um termômetro:</p>
+    <div class="chips rv" id="t-chips" style="--d:.2s" role="group" aria-label="Escolher o termômetro"></div>
+    <div class="tgrid2">
+      <div class="rv" style="--d:.25s; min-width:0">
+        <svg class="tchart" id="t-chart" viewBox="0 0 640 300" role="img" aria-label="Barras com a variação anual do termômetro escolhido, de 1995→96 a 2012→13, com a média tracejada"></svg>
+        <div class="cap-legend" style="justify-content:flex-start">
+          <span><i class="sq" style="background:var(--good)"></i>Ano bom (régua da tese)</span>
+          <span><i class="sq" style="background:var(--bad)"></i>Ano ruim</span>
+          <span>Tracejado: média</span>
+        </div>
+      </div>
+      <div class="panel rv" style="--d:.3s" id="t-panel" aria-live="polite"></div>
+    </div>
+    <p class="note rv" style="--d:.35s">Fonte: Tabela 5 (variação anual e condição) e texto da seção 4. “Bom” e “ruim” são a régua da autora: para o PIB e o M4, bom é crescer acima da média; para juros, spread, câmbio e inflação, bom é variar abaixo da média.</p>
+  </div>
+</section>
+
+<!-- 04 · MAPA -->
+<section class="slide" id="mapa" data-label="Nunca os seis">
+  <div class="inner">
+    <div class="kicker rv"><span class="n">04</span> 18 viradas de ano</div>
+    <h2 class="rv" style="--d:.1s">Em nenhum ano os seis termômetros apontaram “bom” ao mesmo tempo</h2>
+    <p class="lede rv" style="--d:.15s">Cada quadradinho é um termômetro num ano. O número de baixo conta quantos estavam do lado bom. Toque num ano para ver o que aconteceu.</p>
+    <div class="rv" style="--d:.2s; overflow-x:auto">
+      <div class="heat" id="heat"></div>
+    </div>
+    <div class="grid2" style="gap:20px; margin-top:14px; align-items:start">
+      <div class="panel rv" style="--d:.25s" id="heat-panel" aria-live="polite"></div>
+      <div class="rv" style="--d:.3s">
+        <div class="stats" style="margin-top:0">
+          <div class="stat"><b>0 de 18</b><span>anos com os seis do lado bom</span></div>
+          <div class="stat"><b>2 a 5</b><span>termômetros bons por ano</span></div>
+        </div>
+        <p class="note">Contagem nossa a partir da Tabela 5. Por isso a autora testa cada termômetro separado: o “ano bom” de um é muitas vezes o “ano ruim” de outro.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 · DADOS -->
+<section class="slide" id="dados" data-label="Os dados">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">05</span> Como a pesquisa olhou</div>
+      <h2 class="rv" style="--d:.1s">334 empresas, 19 anos de balanços e duas lentes: a foto e o filme</h2>
+      <p class="lede rv" style="--d:.15s">Os balanços vieram da Bloomberg e da Economática; os termômetros, do Banco Central, da BM&amp;F, do IBGE, do Ipea e do FMI. Bancos e outras financeiras ficaram de fora, porque se financiam de outro jeito.</p>
+      <div class="funnel rv" style="--d:.2s">
+        <div class="fstep" style="background:#334155; width:100%"><b>495</b>empresas encontradas nas bases</div>
+        <div class="fstep" style="background:var(--navy); width:76%"><b>334</b>com dados contínuos, sem financeiras</div>
+        <div class="fstep" style="background:var(--red); width:52%"><b>2.954</b>empresas-ano no modelo da foto</div>
+      </div>
+      <p class="note rv" style="--d:.25s">Fonte: seção 5.2 e Tabelas 6 e 8 (NOB). A descritiva tem 4.256 observações da dívida; a foto usa as que têm todos os fatores.</p>
+    </div>
+    <div class="rv" style="--d:.25s">
+      <div class="lens" role="group" aria-label="Escolher a lente">
+        <button data-l="foto" aria-pressed="true"><b>📷 A foto</b>Painel com efeitos fixos</button>
+        <button data-l="filme" aria-pressed="false"><b>🎞 O filme</b>Painel dinâmico (GMM)</button>
+      </div>
+      <svg class="lensvis" id="lens-svg" viewBox="0 0 420 190" role="img" aria-label="Ilustração da lente escolhida"></svg>
+      <div class="panel" id="lens-panel" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 · FATORES DA EMPRESA -->
+<section class="slide" id="fatores" data-label="O que pesa">
+  <div class="inner grid2 wide-right">
+    <div>
+      <div class="kicker rv"><span class="n">06</span> A foto · 12 modelos</div>
+      <h2 class="rv" style="--d:.1s">Tamanho, máquinas, lucro e caixa pesaram na dívida em todos os 12 modelos</h2>
+      <p class="lede rv" style="--d:.15s">A autora rodou a foto 12 vezes, duas por termômetro. Seis traços da própria empresa entram em todas. A altura de cada coluna é em quantos dos 12 modelos o traço passou no teste. Toque numa coluna:</p>
+      <div class="fbtns rv" id="fat-btns" style="--d:.2s" role="group" aria-label="Escolher o traço da empresa"></div>
+      <div class="panel rv" style="--d:.25s" id="fat-panel" aria-live="polite"></div>
+    </div>
+    <div class="rv" style="--d:.2s; min-width:0">
+      <div class="fit-wrap"><div class="scene draggable" id="fat-scene" data-fit="560x340" role="img" aria-label="Seis colunas, uma por traço da empresa, com a altura do número de modelos em que o traço passou no teste: tamanho 12, bens fixos 12, valor de mercado 10, depreciação 0, lucro 12, folga de caixa 12; azul quando vem com mais dívida, vermelho quando vem com menos"></div></div>
+      <div class="cap-legend">
+        <span><i class="sq" style="background:var(--navy)"></i>Mais dívida</span>
+        <span><i class="sq" style="background:var(--red)"></i>Menos dívida</span>
+        <span>Altura: modelos em que passou (de 12)</span>
+      </div>
+      <p class="note">Fonte: Tabela 8, 12 colunas; contagem nossa a 5% (dois asteriscos ou mais). Teste: a estatística t entre parênteses.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 07 · TEORIAS -->
+<section class="slide" id="teorias" data-label="Primeiro o caixa">
+  <div class="inner">
+    <div class="kicker rv"><span class="n">07</span> Qual teoria explica?</div>
+    <h2 class="rv" style="--d:.1s">Quem lucra e tem caixa deve menos: primeiro o dinheiro de casa, depois o emprestado</h2>
+    <p class="lede rv" style="--d:.15s">Cada teoria prevê um sinal para cada traço: + (mais dívida) ou − (menos). Escolha uma teoria e compare com o que a foto encontrou:</p>
+    <div class="seg rv" id="th-seg" style="--d:.2s" role="group" aria-label="Escolher a teoria"></div>
+    <div class="rv" style="--d:.25s; overflow-x:auto"><div class="tgrid" id="tgrid"></div></div>
+    <div class="grid2" style="gap:20px; margin-top:12px; align-items:start">
+      <div class="panel rv" style="--d:.3s" id="th-panel" aria-live="polite"></div>
+      <p class="note rv" style="--d:.3s">Fonte: Tabela 3 (sinais esperados) e Tabela 8 (encontrados). Acertos contados por nós; “?” é “indefinido” ou “+/−” na tabela, e a depreciação, sem efeito, não conta. A autora conclui pela hierarquia (<em>pecking order</em>) e pela assimetria de informação, e chama o equilíbrio (<em>trade-off</em>) de inaplicável ao Brasil.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 08 · A FOTO DA ECONOMIA -->
+<section class="slide" id="foto" data-label="A economia na foto">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">08</span> A foto · anos acima da média</div>
+      <h2 class="rv" style="--d:.1s">Na foto, o tempo da economia mexe pouco: no máximo 1,2 ponto na dívida</h2>
+      <p class="lede rv" style="--d:.15s">Com os traços da empresa já na conta, quanto muda a fatia de dívida num ano em que o termômetro varia <strong>acima</strong> da média? Três termômetros passaram no teste; três não.</p>
+      <div class="panel rv" style="--d:.2s" id="foto-panel" aria-live="polite"></div>
+    </div>
+    <div class="rv" style="--d:.2s; min-width:0">
+      <div class="dv" id="dv"></div>
+      <div class="dvaxis" style="margin-top:6px"><span></span><div><span>−1,5 ponto</span><span>0</span><span>+1,5 ponto</span></div><span></span></div>
+      <div class="cap-legend" style="justify-content:flex-start; margin-top:10px">
+        <span><i class="sq" style="background:var(--navy)"></i>Mais dívida</span>
+        <span><i class="sq" style="background:var(--red)"></i>Menos dívida</span>
+        <span><i class="sq" style="background:repeating-linear-gradient(45deg,#94a3b8 0 3px,#e2e8f0 3px 6px)"></i>Não passou no teste</span>
+      </div>
+      <p class="note">Fonte: Tabela 8, colunas ímpares (sem os termos cruzados), linha MECD. A conversão para pontos de porcentagem (0,0060 → 0,6 ponto) é conta nossa; a fatia média é de 21,9%.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 09 · O FILME: AJUSTE -->
+<section class="slide" id="pista" data-label="O ajuste">
+  <div class="inner grid2 wide-right">
+    <div>
+      <div class="kicker rv"><span class="n">09</span> O filme · a descoberta</div>
+      <h2 class="rv" style="--d:.1s">Fora do alvo, a empresa corrige de 78% a 90% da distância em um ano</h2>
+      <p class="lede rv" style="--d:.15s">Toda empresa teria uma dívida “certa”, o alvo. O filme mede quanto da distância até ele a empresa fecha de um ano para o outro. A autora só achou esse ritmo nos anos em que cada termômetro ficou <strong>abaixo da média</strong>. Escolha o termômetro e solte a empresa:</p>
+      <div class="chips rv" id="p-chips" style="--d:.2s" role="group" aria-label="Escolher o termômetro"></div>
+      <div style="display:flex; gap:14px; align-items:baseline; flex-wrap:wrap" class="rv">
+        <span class="speedbig" id="p-speed">88%</span><span style="font-size:.9rem; color:var(--ink-2); max-width:330px" id="p-speedl"></span>
+      </div>
+      <div class="ctas" style="margin-top:12px"><button class="btn" id="p-go" type="button">▶ Soltar a empresa</button></div>
+    </div>
+    <div class="rv" style="--d:.25s; min-width:0">
+      <svg class="track" id="track" viewBox="0 0 520 300" role="img" aria-label="Pista ilustrativa: uma empresa começa 10 pontos acima da dívida-alvo e, ano a ano, fecha a parte da distância medida pela tese"></svg>
+      <div class="panel" id="p-panel" aria-live="polite" style="margin-top:8px"></div>
+      <p class="note">Fonte: Tabela 12 (linha “(Lev)-1”, colunas 2, 4, 6, 8, 10 e 12) e p. 53: ritmo = 1 − coeficiente da dívida do ano anterior. A empresa que começa 10 pontos acima do alvo é um exemplo nosso; a tese não calcula o alvo de cada empresa na página.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 · QUAL METADE -->
+<section class="slide" id="metades" data-label="Boa ou má hora?">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">10</span> O inesperado</div>
+      <h2 class="rv" style="--d:.1s">O ajuste aparece em anos ruins de crescimento e em anos bons de juros</h2>
+      <p class="lede rv" style="--d:.15s">Para cada termômetro, o filme rodou duas vezes: só com os anos acima da média e só com os de baixo. Em cada par, só uma metade deu ritmo que passa no teste. Troque a régua para ver o padrão:</p>
+      <div class="seg rv" id="h-seg" style="--d:.2s" role="group" aria-label="Escolher a régua">
+        <button data-r="tese" aria-pressed="true">Régua da tese: bom × ruim</button>
+        <button data-r="media" aria-pressed="false">Só a média: acima × abaixo</button>
+      </div>
+      <div class="panel rv" style="--d:.25s" id="h-panel" aria-live="polite"></div>
+    </div>
+    <div class="rv" style="--d:.2s; min-width:0">
+      <div class="halves" id="halves"></div>
+      <p class="note">Fonte: Tabela 12, linha “(Lev)-1”; casas cheias: coeficiente com dois ou três asteriscos; casas vazias: o modelo não achou um ritmo que passe no teste. A leitura “sempre abaixo da média” é observação nossa.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 11 · NA PRÁTICA -->
+<section class="slide" id="pratica" data-label="Na prática">
+  <div class="inner">
+    <div class="kicker rv"><span class="n">11</span> E daí?</div>
+    <h2 class="rv" style="--d:.1s">A dívida de uma empresa diz mais sobre ela do que sobre a economia, mas a economia marca o compasso</h2>
+    <p class="lede rv" style="--d:.15s">Os cartões juntam o que a autora conclui com leituras nossas, marcadas como tal.</p>
+    <div class="cards4">
+      <div class="pcard rv" style="--d:.2s; --pc:#334155">
+        <h3>Para quem cuida das finanças da empresa</h3>
+        <ul><li>Lucro e caixa vieram com menos dívida em todos os modelos: o dinheiro de casa costuma ser a primeira porta.</li><li>A autora diz que as empresas não podem ignorar a economia ao planejar como se financiam.</li></ul>
+        <span class="src">Conclusão e Tabela 8</span>
+      </div>
+      <div class="pcard rv" style="--d:.25s; --pc:var(--navy)">
+        <h3>Para bancos e financiadores</h3>
+        <ul><li>Para a autora, juros em baixa abrem espaço para crédito de bancos de desenvolvimento e de fomento, e as empresas grandes têm mais acesso a ele.</li><li>Empresas com mais máquinas e prédios deviam menos, ao contrário do que as quatro teorias previam. <em>Leitura nossa da Tabela 3.</em></li></ul>
+        <span class="src">Seções 6 e 7</span>
+      </div>
+      <div class="pcard rv" style="--d:.3s; --pc:var(--red)">
+        <h3>Para quem acompanha a economia</h3>
+        <ul><li>Os seis termômetros raramente concordam; “ano bom” depende de qual se olha. <em>Contagem nossa da Tabela 5.</em></li><li>Nos anos de dólar subindo acima da média, a fatia de dívida foi 1,2 ponto menor.</li></ul>
+        <span class="src">Tabelas 5 e 8</span>
+      </div>
+      <div class="pcard rv" style="--d:.35s; --pc:#64748b">
+        <h3>Para quem pesquisa</h3>
+        <ul><li>Cortar os anos pela média deixa, em cada termômetro, uma metade em que o ritmo não aparece; comparar as duas metades pede um teste próprio. <em>Observação nossa.</em></li><li>A autora sugere mais empresas, os outros agregados de dinheiro (M1 a M3) e o comportamento de quem decide.</li></ul>
+        <span class="src">Conclusão</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 · LIMITES E CRÉDITOS -->
+<section class="slide" id="creditos" data-label="Limites e créditos">
+  <div class="inner">
+    <div class="kicker rv"><span class="n">12</span> Limites e créditos</div>
+    <h2 class="rv" style="--d:.1s">O que esta pesquisa não diz</h2>
+    <div class="end">
+      <div class="rv" style="--d:.2s">
+        <ul class="limits">
+          <li><b>Associação, não causa.</b> Os painéis mostram o que anda junto com a dívida; não provam que um termômetro a faça subir ou descer. <em>· observação nossa</em></li>
+          <li><b>Um corte grosso.</b> Cada ano entra como “acima” ou “abaixo” da média; um ano um pouco acima e um ano muito acima contam igual. <em>· observação nossa</em></li>
+          <li><b>Sem comparação de velocidades.</b> Na metade sem resultado, o modelo não mediu ritmo nenhum; por isso a página não diz que uma metade é “mais rápida” que a outra. <em>· observação nossa</em></li>
+          <li><b>Poucos anos, painel curto.</b> A autora aponta a pouca quantidade de dados de longo prazo para empresas brasileiras e o uso ainda raro do GMM com amostras pequenas.</li>
+          <li><b>Só empresas da bolsa, até 2013.</b> Empresas fechadas e financeiras ficaram de fora.</li>
+        </ul>
+      </div>
+      <div class="rv" style="--d:.25s">
+        <h3>Créditos</h3>
+        <div class="cite">
+          <b>Como citar</b><br>
+          GAVIOLI, Karen Priscilla da Cunha. <em>Condição macroeconômica e estrutura de capital, evidências do Brasil entre os anos de 1995 e 2013.</em> Dissertação (Mestrado em Administração de Empresas) — Universidade Presbiteriana Mackenzie, São Paulo, 2015. Orientador: Prof. Dr. Denis Forte.
+        </div>
+        <p style="margin-top:14px; font-size:.85rem">Dados da Bloomberg e da Economática (empresas) e do Banco Central, BM&amp;F, IBGE, Ipea e FMI (economia). Painel com efeitos fixos e painel dinâmico (GMM de Arellano e Bond). Esta versão simplifica o trabalho para o público em geral; a análise completa está no texto original.</p>
+        <div class="ctas" style="margin-top:16px">
+          <a class="btn" id="full-text" href="#" target="_blank" rel="noopener" style="display:none">Ler a dissertação completa</a>
+          <a class="btn ghost" href="#capa">↑ Voltar ao início</a>
+          <a class="btn ghost" href="../../">Outras pesquisas</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script src="../../assets/motor.js"></script>
+<script>
+(function(){
+  "use strict";
+  var M = Motor, reduce = M.reduce, $ = M.$, each = M.each, fmt = M.fmt;
+  var box = M.box, makeStage = M.makeStage, flatLabel = M.flatLabel, rotatable = M.rotatable;
+  var EN = M.lang === 'en';
+  function L(p, e){ return EN ? e : p; }
+  function sgn(v, d){ return (v > 0 ? '+' : v < 0 ? '−' : '') + fmt(Math.abs(v), d); }
+  function press(group, el){ each(group.children, function(x){ x.setAttribute('aria-pressed', x === el ? 'true' : 'false'); }); }
+
+  /* ================= DADOS DA DISSERTAÇÃO ================= */
+  var LEV = 21.89;  // Tabela 6: 0,2189
+  // Termômetros (Tabela 5). good: lado bom pela régua da tese ('S' acima / 'I' abaixo)
+  var YEARS = ['95→96','96→97','97→98','98→99','99→00','00→01','01→02','02→03','03→04','04→05','05→06','06→07','07→08','08→09','09→10','10→11','11→12','12→13'];
+  var YFULL = ['1995→1996','1996→1997','1997→1998','1998→1999','1999→2000','2000→2001','2001→2002','2002→2003','2003→2004','2004→2005','2005→2006','2006→2007','2007→2008','2008→2009','2009→2010','2010→2011','2011→2012','2012→2013'];
+  var T = [
+    {k:'pib', s:L('PIB', 'GDP'), n:L('PIB por pessoa', 'GDP per person'), mean:10.04, good:'S',
+      d:L('Quanto a produção do país por habitante cresceu, em reais.', 'How much the country\'s output per inhabitant grew, in reais.'),
+      v:[17.78,9.59,2.71,7.15,9.16,8.86,11.96,13.54,12.81,9.33,9.18,11.22,12.88,5.88,15.36,8.93,5.34,9.11]},
+    {k:'tjs', s:'Selic', n:L('Juros Selic', 'Selic interest rate'), mean:-7.60, good:'I',
+      d:L('A taxa básica de juros do Banco Central: quanto ela subiu ou caiu.', 'The Central Bank\'s base interest rate: how much it rose or fell.'),
+      v:[-48.57,-8.92,17.99,-10.98,-33.02,-0.69,9.42,22.26,-30.48,17.72,-20.11,-21.59,3.14,-18.56,-2.60,19.00,-27.33,-3.51]},
+    {k:'spr', s:'Spread', n:L('Spread de juros', 'Interest spread'), mean:3.33, good:'I',
+      d:L('A diferença entre os juros de curto e de longo prazo.', 'The gap between short- and long-term interest rates.'),
+      v:[10.76,-1.34,64.62,-19.80,11.02,3.26,-9.42,-12.26,19.12,-17.72,-9.63,12.83,-3.14,18.56,2.60,-23.01,19.00,-5.58]},
+    {k:'cam', s:L('Câmbio', 'FX'), n:L('Câmbio (R$ por US$)', 'Exchange rate (R$ per US$)'), mean:6.97, good:'I',
+      d:L('Quanto o dólar ficou mais caro (ou mais barato) em reais.', 'How much more (or less) the dollar cost in reais.'),
+      v:[6.82,7.41,8.27,47.94,9.31,18.67,52.29,-18.23,-8.13,-11.82,-8.66,-17.16,31.95,-25.50,-3.14,10.26,10.19,14.91]},
+    {k:'ipc', s:L('IPC', 'CPI'), n:L('Inflação (IPC)', 'Inflation (CPI)'), mean:20.14, good:'I',
+      d:L('Quanto a própria taxa de inflação ao consumidor variou de um ano para o outro.', 'How much the consumer inflation rate itself changed from one year to the next.'),
+      v:[-56.23,-36.42,-76.98,449.40,-31.91,27.86,53.40,-26.68,-29.79,-21.37,-58.42,124.39,31.96,-34.93,57.97,1.92,-9.75,-1.92]},
+    {k:'m4', s:'M4', n:L('Dinheiro em circulação (M4)', 'Money in circulation (M4)'), mean:18.19, good:'S',
+      d:L('O dinheiro em sentido amplo: papel-moeda, depósitos, poupança, fundos e títulos públicos.', 'Money in the broad sense: cash, deposits, savings, funds and government bonds.'),
+      v:[39.15,22.84,18.55,16.53,17.20,18.61,8.92,12.12,19.28,16.33,18.95,21.14,19.00,15.89,16.79,17.45,17.87,10.72]}
+  ];
+  T.forEach(function(t){ t.isGood = t.v.map(function(x){ var up = x > t.mean; return t.good === 'S' ? up : !up; }); });
+
+  // Foto (Tabela 8, colunas ímpares, linha MECD): [coef, t, passou a 5%]
+  var FOTO = {pib:[0.0060, 2.76, true], tjs:[-0.0031, -1.46, false], spr:[0.0026, 1.21, false], cam:[-0.0115, -5.42, true], ipc:[0.0018, 0.84, false], m4:[0.0050, 2.15, true]};
+  // Filme (Tabela 12, linha (Lev)-1): sup = acima da média, inf = abaixo; [coef, t, estrelas]
+  var FILME = {pib:{sup:[0.0257, 0.25, ''], inf:[0.1165, 2.36, '**'], nS:928, nI:1881},
+               tjs:{sup:[-0.0313, -0.38, ''], inf:[0.1356, 2.30, '**'], nS:1164, nI:1645},
+               spr:{sup:[-0.0697, -0.76, ''], inf:[0.2183, 3.74, '***'], nS:1887, nI:922},
+               cam:{sup:[0.0946, 1.22, ''], inf:[0.1048, 1.97, '**'], nS:1081, nI:1728},
+               ipc:{sup:[-0.0951, -0.77, ''], inf:[0.1316, 2.65, '***'], nS:905, nI:1904},
+               m4:{sup:[-0.0960, -0.95, ''], inf:[0.1020, 2.21, '**'], nS:936, nI:1873}};
+  // Traços da empresa (Tabela 8): coeficientes nas 12 colunas e quantos passaram a 5%
+  var FAT = [
+    {k:'tam', s:L('Tamanho', 'Size'), n:L('Tamanho da empresa', 'Company size'), sig:12, dir:1,
+      c:[0.0163,0.0164,0.0158,0.0195,0.0153,0.0171,0.0168,0.0223,0.0153,0.0161,0.0174,0.0174], p:[1,1,1,1,1,1,1,1,1,1,1,1],
+      d:L('Logaritmo do tamanho.', 'Logarithm of size.'),
+      t:L('Empresas maiores deviam mais. Para a autora, no Brasil as grandes têm mais acesso a bancos e ao crédito de fomento do governo.', 'Larger companies owed more. For the author, in Brazil large companies have more access to banks and to government development credit.')},
+    {k:'tang', s:L('Bens fixos', 'Fixed assets'), n:L('Máquinas e prédios (bens fixos)', 'Machinery and buildings (fixed assets)'), sig:12, dir:-1,
+      c:[-0.0985,-0.1005,-0.1002,-0.1054,-0.0997,-0.0938,-0.0970,-0.1046,-0.0992,-0.1014,-0.1011,-0.0920], p:[1,1,1,1,1,1,1,1,1,1,1,1],
+      d:L('Imobilizado ÷ ativo total.', 'Fixed assets ÷ total assets.'),
+      t:L('Quem tinha mais bens fixos devia menos, o maior coeficiente entre os seis traços (cerca de −0,10). A autora liga isso ao risco bancário do país; é o oposto do que as quatro teorias previam.', 'Those with more fixed assets owed less, the largest coefficient among the six traits (about −0.10). The author links this to the country\'s banking risk; it is the opposite of what all four theories predicted.')},
+    {k:'mtb', s:L('Valor de mercado', 'Market value'), n:L('Valor de mercado ÷ contábil', 'Market-to-book value'), sig:10, dir:1,
+      c:[0.0004,0.0009,0.0004,0.0004,0.0004,0.0007,0.0004,0.0002,0.0004,0.0004,0.0004,0.0008], p:[1,1,1,0,1,1,1,0,1,1,1,1],
+      d:L('Valor de mercado ÷ patrimônio: as chances de crescer que a bolsa enxerga.', 'Market value ÷ equity: the growth prospects the market sees.'),
+      t:L('Mais dívida quando a bolsa vê mais chances de crescer, em 10 dos 12 modelos, mas com coeficiente muito pequeno (0,0004 a 0,0009).', 'More debt when the market sees more growth prospects, in 10 of the 12 models, but with a very small coefficient (0.0004 to 0.0009).')},
+    {k:'bfnd', s:L('Depreciação', 'Depreciation'), n:L('Depreciação (desconto no imposto sem dívida)', 'Depreciation (tax shield without debt)'), sig:0, dir:-1,
+      c:[-0.0193,-0.0138,-0.0205,-0.0167,-0.0208,-0.0223,-0.0210,-0.0611,-0.0201,-0.0213,-0.0182,-0.0223], p:[0,0,0,0,0,0,0,0,0,0,0,0],
+      d:L('Depreciação ÷ ativo total: um desconto no imposto que não depende de juros.', 'Depreciation ÷ total assets: a tax saving that does not depend on interest.'),
+      t:L('Não passou no teste em nenhum dos 12 modelos.', 'Did not pass the test in any of the 12 models.')},
+    {k:'lucr', s:L('Lucro', 'Profit'), n:L('Lucratividade', 'Profitability'), sig:12, dir:-1,
+      c:[-0.0303,-0.0329,-0.0299,-0.0220,-0.0302,-0.0331,-0.0306,-0.0294,-0.0299,-0.0336,-0.0299,-0.0565], p:[1,1,1,1,1,1,1,1,1,1,1,1],
+      d:L('Ebitda ÷ ativo total.', 'EBITDA ÷ total assets.'),
+      t:L('Quem lucrava mais devia menos, em todos os modelos. É o que prevê a hierarquia: o lucro guardado é a primeira fonte.', 'Those who earned more owed less, in every model. That is what the pecking order predicts: retained profit is the first source.')},
+    {k:'ilc', s:L('Folga de caixa', 'Cash cushion'), n:L('Liquidez corrente (folga de caixa)', 'Current ratio (cash cushion)'), sig:12, dir:-1,
+      c:[-0.0336,-0.0337,-0.0334,-0.0358,-0.0335,-0.0317,-0.0336,-0.0334,-0.0335,-0.0338,-0.0335,-0.0325], p:[1,1,1,1,1,1,1,1,1,1,1,1],
+      d:L('Ativo circulante ÷ passivo circulante: o que a empresa tem a receber e em caixa contra o que vence logo.', 'Current assets ÷ current liabilities: what the company holds in cash and receivables against what falls due soon.'),
+      t:L('Mais folga de caixa, menos dívida, com as estatísticas t mais altas da tabela (de −13 a −18).', 'More cash cushion, less debt, with the highest t statistics in the table (−13 to −18).')}
+  ];
+  var MODELN = [L('PIB','GDP'),L('PIB×','GDP×'),'Selic','Selic×','Spread','Spread×',L('Câmbio','FX'),L('Câmbio×','FX×'),L('IPC','CPI'),L('IPC×','CPI×'),'M4','M4×'];
+
+  /* ================= 01 · CAPA ================= */
+  (function(){
+    var sc = $('hero-scene'), W = 460, D = 300, K = 2.3;
+    var st = makeStage(sc, W, D, {ay:'64%', rx:'56deg'});
+    var cx = W / 2 - 60, cy = D / 2 - 60;
+    var eqH = (100 - LEV) * K, dH = LEV * K;
+    st.appendChild(box({w:120, d:120, x:cx, y:cy, h:eqH, c:'var(--eq)', label:L('Sócios 78,1%', 'Owners 78.1%')}));
+    st.appendChild(box({w:120, d:120, x:cx, y:cy, z:eqH, h:dH, c:'var(--debt)', label:L('Dívida 21,9%', 'Debt 21.9%')}));
+    var R = 175;
+    T.forEach(function(t, i){
+      var a = (i / 6) * Math.PI * 2 + Math.PI / 6;
+      var x = W / 2 + Math.cos(a) * R - 26, y = D / 2 + Math.sin(a) * R * 0.78 - 16;
+      st.appendChild(box({w:64, d:40, x:x - 6, y:y - 4, h:10, c:'#cbd5e1'}));
+      flatLabel(st, t.s, x - 22, y + 40, 96);
+    });
+    rotatable(sc, st, -14, 12);
+  })();
+
+  /* ================= 02 · RÉGUA ================= */
+  (function(){
+    var rd = $('r-d'), re = $('r-e');
+    function upd(){
+      var d = +rd.value, e = +re.value, p = d / (d + e) * 100;
+      $('r-dv').textContent = d; $('r-ev').textContent = e;
+      $('r-pct').textContent = fmt(p, 1) + '%';
+      $('r-bar').style.width = p + '%';
+      var diff = p - LEV;
+      $('r-msg').innerHTML = Math.abs(diff) < 2 ? L('Bem perto da média das empresas da amostra.', 'Very close to the sample companies\' average.') :
+        diff > 0 ? L('Mais endividada que a média: ', 'More indebted than average: ') + fmt(diff, 1) + L(' pontos acima.', ' points above.') :
+        L('Menos endividada que a média: ', 'Less indebted than average: ') + fmt(-diff, 1) + L(' pontos abaixo.', ' points below.');
+    }
+    rd.addEventListener('input', upd); re.addEventListener('input', upd); upd();
+  })();
+
+  /* ================= 03 · TERMÔMETROS ================= */
+  (function(){
+    var chips = $('t-chips'), svg = $('t-chart'), NS = 'http://www.w3.org/2000/svg';
+    T.forEach(function(t, i){
+      var b = document.createElement('button'); b.className = 'chip'; b.type = 'button'; b.textContent = t.n;
+      b.setAttribute('aria-pressed', i ? 'false' : 'true');
+      b.addEventListener('click', function(){ press(chips, b); draw(i); });
+      chips.appendChild(b);
+    });
+    var X0 = 46, X1 = 630, Y0 = 20, Y1 = 260, CLIP = 130;
+    function draw(i){
+      var t = T[i], vals = t.v.map(function(x){ return Math.max(-CLIP, Math.min(CLIP, x)); });
+      var lo = Math.min(0, Math.min.apply(null, vals), t.mean), hi = Math.max(0, Math.max.apply(null, vals), t.mean);
+      var pad = (hi - lo) * 0.08; lo -= lo < 0 ? pad : 0; hi += pad;
+      function y(v){ return Y0 + (hi - v) / (hi - lo) * (Y1 - Y0); }
+      var bw = (X1 - X0) / 18, h = '';
+      // grade
+      var step = (hi - lo) > 200 ? 50 : (hi - lo) > 80 ? 20 : (hi - lo) > 30 ? 10 : 5;
+      for (var g = Math.ceil(lo / step) * step; g <= hi; g += step){
+        h += '<line x1="' + X0 + '" x2="' + X1 + '" y1="' + y(g) + '" y2="' + y(g) + '" stroke="' + (g === 0 ? '#94a3b8' : '#eef2f6') + '"/>';
+        h += '<text class="ax" x="' + (X0 - 6) + '" y="' + (y(g) + 4) + '" text-anchor="end">' + (g > 0 ? '+' : g < 0 ? '−' : '') + Math.abs(g) + '%</text>';
+      }
+      t.v.forEach(function(raw, k){
+        var v = vals[k], x = X0 + k * bw + bw * 0.15, w = bw * 0.7, top = y(Math.max(v, 0)), bot = y(Math.min(v, 0));
+        h += '<rect class="b" x="' + x + '" y="' + top + '" width="' + w + '" height="' + Math.max(1, bot - top) + '" rx="2" fill="' + (t.isGood[k] ? 'var(--good)' : 'var(--bad)') + '"><title>' + YFULL[k] + ': ' + sgn(raw, 2) + '%</title></rect>';
+        if (raw !== v) h += '<text class="val" x="' + (x + w / 2) + '" y="' + (v > 0 ? top - 4 : bot + 12) + '" text-anchor="middle" style="display:block; fill:var(--red)">' + sgn(raw, 0) + '%</text><path d="M' + (x - 1) + ',' + (y(CLIP * 0.9)) + ' l' + (w + 2) + ',-6 m0,10 l-' + (w + 2) + ',6" stroke="#fff" stroke-width="3"/>';
+        if (k % 2 === 0) h += '<text class="ax" x="' + (x + w / 2) + '" y="' + (Y1 + 16) + '" text-anchor="middle">' + YEARS[k] + '</text>';
+        else h += '<text class="ax" x="' + (x + w / 2) + '" y="' + (Y1 + 30) + '" text-anchor="middle">' + YEARS[k] + '</text>';
+      });
+      h += '<line class="mean" x1="' + X0 + '" x2="' + X1 + '" y1="' + y(t.mean) + '" y2="' + y(t.mean) + '"/>';
+      h += '<text class="meanl" x="' + X1 + '" y="' + (y(t.mean) - 6) + '" text-anchor="end">' + L('média ', 'average ') + sgn(t.mean, 2) + '%</text>';
+      svg.innerHTML = h;
+      var ng = t.isGood.filter(Boolean).length;
+      $('t-panel').innerHTML = '<div class="tag">' + t.n + '</div><p>' + t.d + '</p><p>' +
+        (t.good === 'S' ? L('Régua da tese: <strong>bom</strong> é crescer <strong>acima</strong> da média.', 'The dissertation\'s rule: <strong>good</strong> means growing <strong>above</strong> average.') :
+                          L('Régua da tese: <strong>bom</strong> é variar <strong>abaixo</strong> da média.', 'The dissertation\'s rule: <strong>good</strong> means changing <strong>below</strong> average.')) +
+        '</p><p>' + L('Anos bons: <strong>', 'Good years: <strong>') + ng + L(' de 18</strong>.', ' of 18</strong>.') +
+        (t.k === 'ipc' ? L(' A inflação de 1999 saltou 449% sobre a de 1998 (de 1,66% para 9,12%); a barra foi cortada para caber.', ' Inflation in 1999 jumped 449% over 1998 (from 1.66% to 9.12%); the bar was cut to fit.') : '') + '</p>';
+    }
+    draw(0);
+  })();
+
+  /* ================= 04 · MAPA ================= */
+  (function(){
+    var el = $('heat'), h = '<span></span>';
+    YEARS.forEach(function(y, k){ h += '<span class="yl" data-k="' + k + '">' + y + '</span>'; });
+    T.forEach(function(t){
+      h += '<span class="rl">' + t.s + '</span>';
+      t.isGood.forEach(function(g, k){ h += '<span class="c ' + (g ? 'g' : 'b') + '" data-k="' + k + '" title="' + t.n + ' · ' + YFULL[k] + ': ' + (g ? L('bom', 'good') : L('ruim', 'bad')) + '"></span>'; });
+    });
+    var cnt = YEARS.map(function(_, k){ return T.filter(function(t){ return t.isGood[k]; }).length; });
+    h += '<span class="rl">' + L('Bons', 'Good') + '</span>';
+    cnt.forEach(function(c, k){ h += '<button type="button" class="cnt" data-k="' + k + '" aria-label="' + YFULL[k] + ': ' + c + L(' de 6 bons', ' of 6 good') + '" style="border:0; background:' + (c >= 4 ? '#e8eef8' : c <= 2 ? '#fde8ec' : '#f1f5f9') + '">' + c + '</button>'; });
+    el.innerHTML = h;
+    var NOTE = {
+      0:L('Começo do Plano Real: PIB e dinheiro crescendo forte, juros e inflação caindo. Cinco de seis do lado bom.', 'Start of the Real Plan: GDP and money growing strongly, interest rates and inflation falling. Five of six on the good side.'),
+      3:L('Crises da Ásia e da Rússia e o real solto: o dólar subiu 47,9% e a inflação disparou. Só dois do lado bom.', 'The Asian and Russian crises and the real set free: the dollar rose 47.9% and inflation shot up. Only two on the good side.'),
+      6:L('Ano de eleição e de desconfiança: o dólar subiu 52,3%, o maior salto da série.', 'An election year and a year of distrust: the dollar rose 52.3%, the biggest jump in the series.'),
+      8:L('Crescimento acelerado e juros em queda: cinco de seis do lado bom.', 'Faster growth and falling rates: five of six on the good side.'),
+      10:L('Juros, câmbio e inflação em queda e dinheiro crescendo: cinco de seis.', 'Interest rates, exchange rate and inflation falling and money growing: five of six.'),
+      13:L('A crise mundial chegou: o PIB por pessoa cresceu só 5,9%, mas o dólar caiu e os juros também. Três de seis.', 'The global crisis arrived: GDP per person grew only 5.9%, but the dollar and interest rates fell. Three of six.')
+    };
+    function pick(k){
+      el.classList.add('sel');
+      each(el.querySelectorAll('[data-k]'), function(c){ c.classList.toggle('on', +c.dataset.k === k); });
+      var good = T.filter(function(t){ return t.isGood[k]; }).map(function(t){ return t.s; });
+      var bad = T.filter(function(t){ return !t.isGood[k]; }).map(function(t){ return t.s; });
+      $('heat-panel').innerHTML = '<div class="tag">' + YFULL[k] + ' · ' + cnt[k] + L(' de 6 bons', ' of 6 good') + '</div>' +
+        '<p><span class="sq" style="background:var(--good)"></span>' + (good.join(', ') || '—') + '</p>' +
+        '<p><span class="sq" style="background:var(--bad)"></span>' + (bad.join(', ') || '—') + '</p>' +
+        (NOTE[k] ? '<p style="color:var(--muted); font-size:.84rem">' + NOTE[k] + ' <em style="font-style:normal">' + L('(números da Tabela 5; contexto do capítulo 2)', '(figures from Table 5; context from chapter 2)') + '</em></p>' : '');
+    }
+    el.addEventListener('click', function(e){ var c = e.target.closest('[data-k]'); if (c) pick(+c.dataset.k); });
+    pick(3);
+  })();
+
+  /* ================= 05 · LENTES ================= */
+  (function(){
+    var grp = document.querySelector('#dados .lens'), svg = $('lens-svg');
+    var TXT = {
+      foto:'<div class="tag">' + L('Efeitos fixos · Tabela 8', 'Fixed effects · Table 8') + '</div><p>' + L('Compara cada empresa com ela mesma ao longo dos anos e pergunta: nos anos com mais lucro, mais caixa, ou num ano bom da economia, a fatia de dívida era maior ou menor? É uma <strong>foto</strong> de cada ano, posta lado a lado.', 'Compares each company with itself over the years and asks: in years with more profit, more cash, or a good year for the economy, was the debt slice bigger or smaller? It is a <strong>snapshot</strong> of each year, set side by side.') + '</p>',
+      filme:'<div class="tag">' + L('Painel dinâmico (GMM) · Tabela 12', 'Dynamic panel (GMM) · Table 12') + '</div><p>' + L('Põe a dívida do ano anterior na conta e pergunta quanto dela “sobra” no ano seguinte. Se sobra pouco, a empresa corrige rápido o desvio do alvo. É um <strong>filme</strong>: mostra o movimento.', 'Adds last year\'s debt to the equation and asks how much of it “carries over” to the next year. If little carries over, the company corrects its gap to target quickly. It is a <strong>film</strong>: it shows the movement.') + '</p>'
+    };
+    function draw(l){
+      var h = '';
+      if (l === 'foto'){
+        [0,1,2].forEach(function(i){
+          var x = 30 + i * 130;
+          h += '<rect x="' + x + '" y="20" width="110" height="130" rx="8" fill="#fff" stroke="#cbd5e1"/>';
+          var dv = [26, 20, 23][i];
+          h += '<rect x="' + (x + 30) + '" y="' + (40 + (100 - 100)) + '" width="50" height="100" fill="var(--navy)" rx="3"/>';
+          h += '<rect x="' + (x + 30) + '" y="40" width="50" height="' + dv + '" fill="var(--red)" rx="3"/>';
+          h += '<text x="' + (x + 55) + '" y="172" text-anchor="middle" font-size="12" fill="#64748b">' + L('ano ', 'year ') + (i + 1) + '</text>';
+        });
+      } else {
+        h += '<line x1="20" x2="400" y1="70" y2="70" stroke="#0f172a" stroke-dasharray="6 5" stroke-width="1.5"/><text x="400" y="62" text-anchor="end" font-size="12" font-weight="700" fill="#0f172a">' + L('alvo', 'target') + '</text>';
+        var pts = [[40, 150], [140, 82], [240, 72], [340, 70.5]];
+        h += '<polyline points="' + pts.map(function(p){ return p.join(','); }).join(' ') + '" fill="none" stroke="var(--red)" stroke-width="2.5"/>';
+        pts.forEach(function(p, i){ h += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="7" fill="var(--red)"/><text x="' + p[0] + '" y="178" text-anchor="middle" font-size="12" fill="#64748b">' + L('ano ', 'year ') + i + '</text>'; });
+      }
+      svg.innerHTML = h; $('lens-panel').innerHTML = TXT[l];
+    }
+    each(grp.children, function(b){ b.addEventListener('click', function(){ press(grp, b); draw(b.dataset.l); }); });
+    draw('foto');
+  })();
+
+  /* ================= 06 · FATORES ================= */
+  (function(){
+    var sc = $('fat-scene'), W = 520, D = 160, K = 15, CW = 82;
+    var st = makeStage(sc, W, D, {ay:'70%', rx:'56deg'});
+    var x0 = (W - 6 * CW) / 2, slabs = [];
+    FAT.forEach(function(f, i){
+      var x = x0 + i * CW + 12, h = Math.max(f.sig * K, 4);
+      var s = box({w:56, d:56, x:x, y:50, h:h, c:f.sig ? (f.dir > 0 ? 'var(--navy)' : 'var(--red)') : '#cbd5e1', label:String(f.sig)});
+      s.dataset.i = i; st.appendChild(s); slabs.push(s);
+      flatLabel(st, f.s, x - 18, 116 + (i % 2) * 22, 92);
+    });
+    rotatable(sc, st, -12, 10);
+    var btns = $('fat-btns');
+    FAT.forEach(function(f, i){
+      var b = document.createElement('button'); b.className = 'chip'; b.type = 'button'; b.textContent = f.s;
+      b.addEventListener('click', function(){ show(i); }); btns.appendChild(b);
+    });
+    sc.addEventListener('click', function(e){ if (M.wasDrag && M.wasDrag(sc)) return; var s = e.target.closest('.slab'); if (s && s.dataset.i) show(+s.dataset.i); });
+    function show(i){
+      var f = FAT[i];
+      press(btns, btns.children[i]);
+      slabs.forEach(function(s, j){ s.classList.toggle('active', j === i); });
+      var m = f.c.map(function(c, j){ return '<i title="' + MODELN[j] + ': ' + sgn(c, 4) + '" style="background:' + (f.p[j] ? (c > 0 ? 'var(--navy)' : 'var(--red)') : 'var(--ns)') + '"></i>'; }).join('');
+      $('fat-panel').innerHTML = '<div class="tag">' + f.n + ' · ' + f.sig + L(' de 12 modelos', ' of 12 models') + '</div><p style="font-size:.82rem; color:var(--muted)">' + f.d + '</p><div class="models" aria-hidden="true">' + m + '</div><p>' + f.t + '</p>';
+    }
+    show(4);
+  })();
+
+  /* ================= 07 · TEORIAS ================= */
+  (function(){
+    var COLS = [L('Tamanho', 'Size'), L('Bens fixos', 'Fixed assets'), L('Valor de mercado', 'Market value'), L('Depreciação', 'Depreciation'), L('Lucro', 'Profit'), L('Folga de caixa', 'Cash cushion')];
+    var FOUND = ['+', '−', '+', '0', '−', '−'];
+    // Tabela 3: '?' = indefinido ou +/-
+    var TH = [
+      {k:'po', n:L('Hierarquia (pecking order)', 'Pecking order'), e:['−','+','?','+','−','−'],
+        t:L('Pela hierarquia, a empresa usa primeiro o lucro guardado, depois dívida e por último ações. Acertou lucro e folga de caixa; errou tamanho e bens fixos. É a teoria que a autora escolhe.', 'Under the pecking order, a company uses retained profit first, then debt and shares last. It got profit and cash cushion right; it missed size and fixed assets. This is the theory the author picks.')},
+      {k:'to', n:L('Equilíbrio (trade-off)', 'Trade-off'), e:['+','+','−','−','+','+'],
+        t:L('Pelo equilíbrio, a empresa pesa o desconto de imposto dos juros contra o risco de quebrar e mira uma dívida ótima. Só acertou o tamanho. Para a autora, no Brasil o custo da dívida passa de qualquer desconto de imposto.', 'Under the trade-off, a company weighs the tax saving from interest against the risk of going bust and aims for an optimal debt. It got only size right. For the author, in Brazil the cost of debt outweighs any tax saving.')},
+      {k:'ai', n:L('Assimetria de informação', 'Information asymmetry'), e:['+','+','−','?','+','−'],
+        t:L('Quem está dentro sabe mais que o mercado, e a dívida serve de sinal. Acertou tamanho e folga de caixa. A autora a cita ao lado da hierarquia.', 'Insiders know more than the market, and debt works as a signal. It got size and cash cushion right. The author cites it alongside the pecking order.')},
+      {k:'ag', n:L('Custos de agência', 'Agency costs'), e:['+','+','?','?','−','?'],
+        t:L('A dívida disciplina gestores que poderiam gastar o caixa em proveito próprio. Acertou tamanho e lucro; nos outros, a tabela não define sinal.', 'Debt disciplines managers who might spend cash for their own benefit. It got size and profit right; for the others, the table defines no sign.')}
+    ];
+    var seg = $('th-seg');
+    TH.forEach(function(t, i){
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = t.n; b.setAttribute('aria-pressed', i ? 'false' : 'true');
+      b.addEventListener('click', function(){ press(seg, b); draw(i); }); seg.appendChild(b);
+    });
+    function draw(i){
+      var t = TH[i], h = '<div class="h"></div>', hit = 0, tot = 0;
+      COLS.forEach(function(c){ h += '<div class="h">' + c + '</div>'; });
+      h += '<div class="rl">' + L('Teoria prevê', 'Theory predicts') + '</div>';
+      t.e.forEach(function(s){ h += '<div><span class="sg">' + s + '</span></div>'; });
+      h += '<div class="rl">' + L('A foto achou', 'Snapshot found') + '</div>';
+      FOUND.forEach(function(s, j){
+        var e = t.e[j], cls = '';
+        if (s !== '0' && e !== '?'){ tot++; if (e === s){ hit++; cls = 'ok'; } else cls = 'no'; }
+        h += '<div class="' + cls + '"><span class="sg">' + (s === '0' ? '·' : s) + '</span><small>' + (s === '0' ? L('sem efeito', 'no effect') : cls === 'ok' ? L('acertou', 'match') : cls === 'no' ? L('errou', 'miss') : '?') + '</small></div>';
+      });
+      $('tgrid').innerHTML = h;
+      $('th-panel').innerHTML = '<div class="tag">' + t.n + '</div><p><span class="score">' + hit + L(' de ', ' of ') + tot + '</span> ' + L('sinais definidos acertados', 'defined signs matched') + '</p><p>' + t.t + '</p>';
+    }
+    draw(0);
+  })();
+
+  /* ================= 08 · FOTO DA ECONOMIA ================= */
+  (function(){
+    var el = $('dv'), MAX = 1.5, h = '';
+    T.forEach(function(t, i){
+      var f = FOTO[t.k], pp = f[0] * 100;
+      h += '<div class="dvr' + (f[2] ? '' : ' ns') + '" data-i="' + i + '" role="button" tabindex="0"><span class="nm">' + t.n + '</span><span class="trk"><span class="fill" style="background:' + (pp > 0 ? 'var(--navy)' : 'var(--red)') + '; left:' + (pp >= 0 ? 50 : 50 + pp / MAX * 50) + '%; width:' + Math.abs(pp) / MAX * 50 + '%"></span></span><span class="v">' + sgn(pp, 2) + '</span></div>';
+    });
+    el.innerHTML = h;
+    var TX = {
+      pib:L('Nos anos em que o PIB por pessoa cresceu acima da média (anos bons), a fatia de dívida foi <strong>0,6 ponto maior</strong>.', 'In years when GDP per person grew above average (good years), the debt slice was <strong>0.6 point bigger</strong>.'),
+      tjs:L('Juros subindo acima da média não mudaram a fatia de dívida de forma que passe no teste (t −1,46).', 'Interest rates rising above average did not change the debt slice in a way that passes the test (t −1.46).'),
+      spr:L('O spread acima da média também não mudou a fatia de dívida de forma clara (t 1,21).', 'An above-average spread did not clearly change the debt slice either (t 1.21).'),
+      cam:L('Nos anos em que o dólar subiu acima da média (anos ruins), a fatia de dívida foi <strong>1,2 ponto menor</strong>, o maior efeito e o mais seguro (t −5,42).', 'In years when the dollar rose above average (bad years), the debt slice was <strong>1.2 points smaller</strong>, the largest and surest effect (t −5.42).'),
+      ipc:L('A inflação acima da média não mudou a fatia de dívida de forma clara (t 0,84).', 'Above-average inflation did not clearly change the debt slice (t 0.84).'),
+      m4:L('Nos anos em que o dinheiro em circulação cresceu acima da média (anos bons), a fatia de dívida foi <strong>0,5 ponto maior</strong>.', 'In years when money in circulation grew above average (good years), the debt slice was <strong>0.5 point bigger</strong>.')
+    };
+    function show(i){
+      var t = T[i], f = FOTO[t.k];
+      each(el.children, function(r, j){ r.classList.toggle('on', j === i); });
+      $('foto-panel').innerHTML = '<div class="tag">' + t.n + ' · ' + L('coeficiente ', 'coefficient ') + sgn(f[0], 4) + '</div><p>' + TX[t.k] + '</p><p style="font-size:.84rem; color:var(--muted)">' + L('Para comparar: a fatia média é de 21,9%. Uma mudança de 1 ponto leva uma empresa média de 21,9% para 22,9%.', 'For comparison: the average slice is 21.9%. A 1-point change takes an average company from 21.9% to 22.9%.') + '</p>';
+    }
+    el.addEventListener('click', function(e){ var r = e.target.closest('.dvr'); if (r) show(+r.dataset.i); });
+    el.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ var r = e.target.closest('.dvr'); if (r){ e.preventDefault(); show(+r.dataset.i); } } });
+    show(3);
+  })();
+
+  /* ================= 09 · PISTA ================= */
+  (function(){
+    var chips = $('p-chips'), svg = $('track'), cur = 0, timer = null;
+    T.forEach(function(t, i){
+      var b = document.createElement('button'); b.className = 'chip'; b.type = 'button'; b.textContent = t.n;
+      b.setAttribute('aria-pressed', i ? 'false' : 'true');
+      b.addEventListener('click', function(){ press(chips, b); cur = i; set(); }); chips.appendChild(b);
+    });
+    var X = [60, 200, 330, 460], YT = 220, YS = 50; // alvo em YT, partida 10 pontos acima em YS
+    function y(dev){ return YT - dev / 10 * (YT - YS); }
+    function speed(i){ return 1 - FILME[T[i].k].inf[0]; }
+    function base(){
+      var h = '<line x1="30" x2="500" y1="' + YT + '" y2="' + YT + '" stroke="#0f172a" stroke-width="1.6" stroke-dasharray="7 5"/>';
+      h += '<text x="30" y="' + (YT - 8) + '" font-size="13" font-weight="700" fill="#0f172a">' + L('dívida-alvo', 'target debt') + '</text>';
+      h += '<text x="88" y="' + (YS + 5) + '" font-size="12.5" fill="#64748b">' + L('começa 10 pontos acima do alvo', 'starts 10 points above target') + '</text>';
+      X.forEach(function(x, k){ h += '<text x="' + x + '" y="' + (YT + 44) + '" text-anchor="middle" font-size="12" fill="#64748b">' + (k ? L('ano ', 'year ') + k : L('partida', 'start')) + '</text>'; });
+      return h;
+    }
+    function set(){
+      var s = speed(cur), t = T[cur], f = FILME[t.k];
+      $('p-speed').textContent = Math.round(s * 100) + '%';
+      $('p-speedl').innerHTML = L('da distância até o alvo fechada em um ano, nos anos de ', 'of the gap to target closed in one year, in years of ') + '<strong>' + t.n.toLowerCase() + '</strong> ' + L('abaixo da média', 'below average') + ' (' + (t.good === 'S' ? L('anos ruins', 'bad years') : L('anos bons', 'good years')) + ').';
+      $('p-panel').innerHTML = '<div class="tag">' + L('Tabela 12 · ', 'Table 12 · ') + t.n + '</div><p>' + L('Abaixo da média: dívida do ano anterior com coeficiente ', 'Below average: last year\'s debt with coefficient ') + fmt(f.inf[0], 4) + f.inf[2] + ' (t ' + fmt(f.inf[1], 2) + L('), ritmo de ', '), a pace of ') + fmt(s * 100, 1) + '%. ' + L('Acima da média: ', 'Above average: ') + fmt(f.sup[0], 4) + ' (t ' + fmt(f.sup[1], 2) + L('), sem ritmo que passe no teste.', '), no pace that passes the test.') + '</p>';
+      run(false);
+    }
+    function run(anim){
+      if (timer){ clearTimeout(timer); timer = null; }
+      var s = speed(cur), devs = [10];
+      for (var k = 1; k < 4; k++) devs.push(devs[k - 1] * (1 - s));
+      var n = anim && !reduce ? 1 : 4;
+      function frame(){
+        var h = base(), pts = [];
+        for (var k = 0; k < n; k++) pts.push(X[k] + ',' + y(devs[k]));
+        h += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="var(--red)" stroke-width="2.5"/>';
+        for (var j = 0; j < n; j++){
+          h += '<circle cx="' + X[j] + '" cy="' + y(devs[j]) + '" r="' + (j === n - 1 ? 11 : 7) + '" fill="var(--red)"/>';
+          h += '<text x="' + (j ? X[j] : X[j] - 22) + '" y="' + (y(devs[j]) - (j ? 16 : -5)) + '" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">' + (j ? '+' + fmt(devs[j], devs[j] < 1 ? 2 : 1) : '+10') + '</text>';
+        }
+        svg.innerHTML = h;
+        if (n < 4){ n++; timer = setTimeout(frame, 650); }
+      }
+      frame();
+    }
+    $('p-go').addEventListener('click', function(){ run(true); });
+    set();
+  })();
+
+  /* ================= 10 · METADES ================= */
+  (function(){
+    var seg = $('h-seg'), el = $('halves');
+    function draw(r){
+      var h = '';
+      if (r === 'tese') h += '<span></span><span class="h">' + L('Ano bom', 'Good year') + '</span><span class="h">' + L('Ano ruim', 'Bad year') + '</span>';
+      else h += '<span></span><span class="h">' + L('Acima da média', 'Above average') + '</span><span class="h">' + L('Abaixo da média', 'Below average') + '</span>';
+      T.forEach(function(t){
+        var f = FILME[t.k];
+        var supGood = t.good === 'S';
+        var cells = r === 'tese' ? (supGood ? [['sup', 'g'], ['inf', 'b']] : [['inf', 'g'], ['sup', 'b']]) : [['sup', 'n'], ['inf', 'n']];
+        h += '<span class="rl">' + t.s + '</span>';
+        cells.forEach(function(c){
+          var e = f[c[0]], sig = e[2] !== '', n = c[0] === 'sup' ? f.nS : f.nI;
+          h += sig ? '<span class="cell sig ' + c[1] + '"><b>' + Math.round((1 - e[0]) * 100) + '%</b><small>' + L('ritmo · ', 'pace · ') + n.toLocaleString(EN ? 'en-US' : 'pt-BR') + L(' obs.', ' obs.') + '</small></span>'
+                   : '<span class="cell">' + L('sem ritmo no teste', 'no pace in the test') + '<small>' + n.toLocaleString(EN ? 'en-US' : 'pt-BR') + L(' obs.', ' obs.') + '</small></span>';
+        });
+      });
+      el.innerHTML = h;
+      $('h-panel').innerHTML = r === 'tese' ?
+        '<div class="tag">' + L('Régua da tese', 'The dissertation\'s rule') + '</div><p>' + L('Por essa régua, o ajuste aparece nos anos <strong>ruins</strong> de PIB e de dinheiro em circulação e nos anos <strong>bons</strong> de juros, spread, câmbio e inflação. A autora lê assim: com crescimento fraco ou dinheiro curto, as empresas se antecipam ao ciclo; com juros e inflação baixos, aproveitam o crédito mais barato.', 'By this rule, the adjustment shows up in <strong>bad</strong> years for GDP and money in circulation and in <strong>good</strong> years for interest rates, spread, exchange rate and inflation. The author reads it this way: with weak growth or tight money, companies get ahead of the cycle; with low rates and inflation, they take advantage of cheaper credit.') + '</p>' :
+        '<div class="tag">' + L('Só a média', 'Average only') + '</div><p>' + L('Olhando só para a média, o padrão fica mais simples: nos seis termômetros, o ritmo que passa no teste está <strong>sempre na metade abaixo da média</strong>. O que muda de um para outro é só se essa metade é chamada de boa ou de ruim. <em style="font-style:normal; color:var(--muted)">Observação nossa.</em>', 'Looking at the average only, the pattern is simpler: in all six thermometers, the pace that passes the test is <strong>always in the below-average half</strong>. What changes from one to the next is only whether that half is called good or bad. <em style="font-style:normal; color:var(--muted)">Our observation.</em>') + '</p>';
+    }
+    each(seg.children, function(b){ b.addEventListener('click', function(){ press(seg, b); draw(b.dataset.r); }); });
+    draw('tese');
+  })();
+
+  M.init();
+})();
+</script>
+</body>
+</html>
