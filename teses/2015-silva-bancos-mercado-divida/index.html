@@ -1,0 +1,998 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bancos ou bolsa? · PPGA Interativo</title>
+<meta name="description" content="A tese de doutorado de Cinthia Barbosa Silva (PPGA Mackenzie, 2015) sobre o que explica a dívida das empresas em nove países orientados a bancos ou ao mercado de capitais, com 184.842 balanços anuais de 2000 a 2013, explicada em 13 telas interativas.">
+<link rel="alternate" hreflang="pt-BR" href="./">
+<link rel="alternate" hreflang="en" href="../../en/teses/2015-silva-bancos-mercado-divida/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%23e80734%22/><text x=%2216%22 y=%2222%22 font-family=%22Georgia%22 font-size=%2214%22 font-weight=%22700%22 fill=%22white%22 text-anchor=%22middle%22>BM</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:ital,wght@0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/motor.css">
+<link rel="stylesheet" href="../../assets/ods.css">
+<style>
+  /* Motor compartilhado em assets/motor.css. Aqui: cores de conceito e componentes desta tese. */
+  :root{
+    --bank:var(--navy);   /* países orientados a bancos (lei civil) */
+    --mkt:var(--red);     /* países orientados ao mercado de capitais (lei comum) */
+    --up:#0f172a;         /* efeito: mais dívida */
+    --down:#94a3b8;       /* efeito: menos dívida */
+    --ns:#e2e8f0;         /* sem efeito significativo */
+  }
+  .note{font-size:.78rem; color:var(--muted); border-left:3px solid var(--neutral); padding:4px 0 4px 12px; margin-top:14px;}
+  .note b{color:var(--ink-2);}
+  .dot{display:inline-block; width:11px; height:11px; border-radius:50%; margin-right:6px; vertical-align:-1px;}
+  #tabuleiro h2, #paises h2, #tamanho h2{font-size:clamp(1.6rem, 2.5vw, 2.15rem);}
+  .bank-t{color:var(--bank); font-weight:700;} .mkt-t{color:var(--mkt); font-weight:700;}
+
+  /* ---------- 01 · Capa ---------- */
+  #capa h1{font-size:clamp(2rem, 3.4vw, 2.4rem);}
+  .meta{display:grid; gap:2px; margin-top:18px; font-size:.88rem; color:var(--muted);}
+  .meta b{color:var(--ink); font-weight:600;}
+  .cap-legend{display:flex; gap:8px 16px; justify-content:center; flex-wrap:wrap; font-size:.78rem; color:var(--muted); margin-top:6px;}
+  #hero-scene .face-label{font-size:12px;}
+  #hero-scene .floor-label{font-size:13px; font-weight:600; color:var(--ink-2);}
+  #hero-scene .floor-label.gb{font-size:15px; font-weight:700; color:var(--bank);}
+  #hero-scene .floor-label.gm{font-size:15px; font-weight:700; color:var(--mkt);}
+
+  /* ---------- Componentes comuns ---------- */
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 16px;}
+  .chip{border:1px solid var(--border); background:var(--card); border-radius:999px; padding:7px 15px; font-size:.84rem; cursor:pointer; color:var(--ink-2); transition:all .2s;}
+  .chip:hover{border-color:var(--ink);}
+  .chip.on, .chip[aria-pressed="true"]{background:var(--ink); color:#fff; border-color:var(--ink);}
+  .panel{background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px 20px; box-shadow:var(--shadow);}
+  .panel h3{font-size:1.1rem; margin-bottom:6px; color:var(--ink);}
+  .panel .tag{font-size:.72rem; letter-spacing:.12em; text-transform:uppercase; font-weight:700; color:var(--muted); margin-bottom:6px;}
+  .panel p{margin:0 0 8px; font-size:.92rem;}
+  .panel p:last-child{margin-bottom:0;}
+  .stats{display:grid; grid-template-columns:repeat(2, 1fr); gap:12px; margin-top:18px;}
+  .stat{background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px 16px;}
+  .stat b{display:block; font-family:var(--serif); font-size:1.5rem; color:var(--ink); line-height:1.2;}
+  .stat span{font-size:.8rem; color:var(--muted);}
+  .seg{display:inline-flex; flex-wrap:wrap; border:1px solid var(--border); border-radius:999px; padding:3px; background:var(--card); gap:2px; margin:4px 0 12px;}
+  .seg button{border:0; background:transparent; border-radius:999px; padding:7px 15px; font-size:.85rem; cursor:pointer; color:var(--ink-2);}
+  .seg button.on{background:var(--ink); color:#fff;}
+  .slab.dim > i{opacity:.2;}
+  .slab.pista > i{opacity:.5;}
+  .slab.hatch > i{background:repeating-linear-gradient(45deg, #64748b 0 4px, #e2e8f0 4px 8px);}
+  .callout{margin-top:16px; padding:14px 18px; border-left:4px solid var(--red); background:var(--card); border-radius:0 12px 12px 0; box-shadow:var(--shadow);}
+  .callout p{margin:0; color:var(--ink); font-family:var(--serif); font-size:.98rem; line-height:1.5;}
+  .legend{display:flex; gap:6px 16px; flex-wrap:wrap; font-size:.76rem; color:var(--muted); margin-top:6px; justify-content:center;}
+  .sw{display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:5px; vertical-align:-2px;}
+
+  /* ---------- 02 · Três portas ---------- */
+  .doors{display:grid; grid-template-columns:1fr; gap:12px; margin-top:6px;}
+  @media (min-width:760px){ .doors{grid-template-columns:repeat(3, 1fr);} }
+  .door{position:relative; background:var(--card); border:1px solid var(--border); border-radius:14px 14px 4px 4px; padding:18px 18px 16px; box-shadow:var(--shadow); border-top:7px solid var(--dc); transition:transform .35s, opacity .35s;}
+  .door .rk{position:absolute; top:12px; right:14px; width:34px; height:34px; border-radius:50%; background:var(--dc); color:#fff; font-family:var(--serif); font-weight:900; font-size:1.05rem; display:flex; align-items:center; justify-content:center; transition:transform .35s;}
+  .door .rk.x{background:#cbd5e1; color:var(--ink-2);}
+  .door h3{font-size:1.05rem; margin:0 44px 4px 0; color:var(--ink);}
+  .door p{font-size:.86rem; color:var(--ink-2); margin:0;}
+  .door .why{margin-top:10px; padding-top:8px; border-top:1px solid var(--border); font-size:.84rem; color:var(--ink); min-height:3.8em;}
+  .door.lo{opacity:.55;}
+  #door-panel{margin-top:14px;}
+
+  /* ---------- 03 · Dois grupos ---------- */
+  .groups{display:grid; grid-template-columns:1fr; gap:14px; margin-top:6px;}
+  @media (min-width:760px){ .groups{grid-template-columns:1fr 1fr;} }
+  .grp{background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px 18px; box-shadow:var(--shadow); border-top:6px solid var(--gc);}
+  .grp h3{font-size:1.08rem; color:var(--gc); margin-bottom:4px;}
+  .grp .by{font-size:.8rem; color:var(--muted); margin-bottom:10px;}
+  .flags{display:flex; flex-wrap:wrap; gap:6px; min-height:40px;}
+  .flags span{border-radius:8px; padding:6px 11px; font-size:.84rem; font-weight:600; background:color-mix(in srgb, var(--fc) 12%, white); color:var(--fc); border:1px solid color-mix(in srgb, var(--fc) 35%, white);}
+  .grp ul{margin:12px 0 0; padding-left:18px; font-size:.86rem; color:var(--ink-2); display:grid; gap:4px;}
+
+  /* ---------- 04 · Os dados ---------- */
+  #obs-scene .face-label{font-size:11px;}
+  #obs-scene .floor-label{font-size:11.5px;}
+  #obs-scene .slab{cursor:pointer;}
+  #obs-panel{min-height:96px; margin-top:12px;}
+
+  /* ---------- 05 · Quanto devem ---------- */
+  .pbars{display:grid; gap:7px; margin-top:8px; position:relative;}
+  .pbar{display:grid; grid-template-columns:120px 1fr 64px; gap:10px; align-items:center; font-size:.86rem; color:var(--ink-2); transition:transform .5s;}
+  .pbar .tr{position:relative; height:20px; background:#eef2f7; border-radius:4px;}
+  .pbar .tr i{display:block; height:100%; border-radius:4px; transition:width .7s cubic-bezier(.2,.8,.2,1);}
+  .pbar .tr .avg{position:absolute; top:-4px; bottom:-4px; border-left:2px dashed var(--ink);}
+  .pbar b{font-weight:700; color:var(--ink); text-align:right; font-variant-numeric:tabular-nums;}
+  @media (max-width:520px){ .pbar{grid-template-columns:86px 1fr 52px; font-size:.8rem;} }
+
+  /* ---------- 06 · Apostas ---------- */
+  .bets{display:grid; gap:10px;}
+  .bet{background:var(--card); border:1px solid var(--border); border-left:5px solid var(--ink); border-radius:10px; padding:11px 14px;}
+  .bet .q{font-size:.95rem; color:var(--ink); font-weight:600; margin-bottom:3px;}
+  .bet .th{font-size:.8rem; color:var(--muted); margin-bottom:8px;}
+  .opts{display:flex; flex-wrap:wrap; gap:6px;}
+  .opts button{border:1px solid var(--border); background:var(--bg-soft); border-radius:8px; padding:6px 12px; font-size:.82rem; cursor:pointer; color:var(--ink-2);}
+  .opts button:hover{border-color:var(--ink);}
+  .opts button.pick{background:var(--ink); border-color:var(--ink); color:#fff;}
+  .opts button:disabled{cursor:default;}
+  .bet .res{display:none; margin-top:8px; font-size:.86rem; color:var(--ink-2); border-top:1px dashed var(--border); padding-top:7px;}
+  .bet.done .res{display:block;}
+  .bet .res b{color:var(--ink);}
+  .score{margin-top:12px; font-size:.9rem; color:var(--ink-2); min-height:1.4em;}
+
+  /* ---------- 07 · Lucro ---------- */
+  #prof-scene .face-label{font-size:11.5px;}
+  #prof-scene .floor-label{font-size:11.5px;}
+  #prof-scene .floor-label.gb{font-size:13px; font-weight:700; color:var(--bank);}
+  #prof-scene .floor-label.gm{font-size:13px; font-weight:700; color:var(--mkt);}
+  #prof-scene .slab{cursor:pointer;}
+  #prof-panel{min-height:120px; margin-top:12px;}
+
+  /* ---------- 08 · Tabuleiro ---------- */
+  #board-scene .face-label{font-size:13px; font-weight:700;}
+  #board-scene .floor-label{font-size:11px;}
+  #board-scene .floor-label.rl{text-align:right;}
+  #board-scene .floor-label.gb{font-size:12px; font-weight:700; color:var(--bank);}
+  #board-scene .floor-label.gm{font-size:12px; font-weight:700; color:var(--mkt);}
+  #board-panel{min-height:170px;}
+  .cnt{display:flex; flex-wrap:wrap; gap:6px 14px; margin:4px 0 8px; font-size:.86rem;}
+  .cnt span{display:inline-flex; align-items:center;}
+
+  /* ---------- 09 · Tamanho ---------- */
+  .dv{display:grid; gap:6px; margin-top:6px;}
+  .dvr{display:grid; grid-template-columns:118px 1fr; gap:10px; align-items:center; font-size:.85rem; color:var(--ink-2); transition:opacity .4s;}
+  .dvr.tot{font-weight:700; color:var(--ink);}
+  .dvr .trk{position:relative; height:22px; background:linear-gradient(90deg, transparent calc(50% - 1px), #94a3b8 calc(50% - 1px), #94a3b8 calc(50% + 1px), transparent calc(50% + 1px));}
+  .dvr .bar{position:absolute; top:3px; height:16px; border-radius:3px; transition:all .7s cubic-bezier(.2,.8,.2,1);}
+  .dvr .val{position:absolute; top:2px; font-size:.76rem; font-weight:700; color:var(--ink); white-space:nowrap; transition:all .7s cubic-bezier(.2,.8,.2,1);}
+  .dvr.hide{opacity:0;}
+  .dvaxis{display:grid; grid-template-columns:118px 1fr; gap:10px; font-size:.72rem; color:var(--muted);}
+  .dvaxis div{display:flex; justify-content:space-between;}
+  @media (max-width:520px){ .dvr, .dvaxis{grid-template-columns:84px 1fr; font-size:.78rem;} }
+
+  /* ---------- 10 · Bancos × bolsa ---------- */
+  #ori-scene .face-label{font-size:13px; font-weight:700;}
+  #ori-scene .floor-label{font-size:11px;}
+  #ori-scene .floor-label.rl{text-align:right; font-size:13px; font-weight:600;}
+  #ori-scene .floor-label.gb{font-size:12px; font-weight:700; color:var(--bank);}
+  #ori-scene .floor-label.gm{font-size:12px; font-weight:700; color:var(--mkt);}
+  #ori-panel{min-height:120px; margin-top:12px;}
+
+  /* ---------- 11 · O ano apaga ---------- */
+  .pchart{background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px 18px 10px; box-shadow:var(--shadow);}
+  .prow{display:grid; grid-template-columns:150px 1fr; gap:12px; align-items:center; margin-bottom:12px; font-size:.86rem; color:var(--ink-2);}
+  .prow .trk{position:relative; height:30px; border-bottom:1px solid var(--border);}
+  .prow .zone{position:absolute; top:0; bottom:0; left:0; background:color-mix(in srgb, var(--red) 9%, white); border-right:2px dashed var(--red);}
+  .prow .pd{position:absolute; top:6px; width:18px; height:18px; margin-left:-9px; border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 1px var(--ink); transition:left .9s cubic-bezier(.2,.8,.2,1);}
+  .prow .pl{position:absolute; top:-14px; font-size:.7rem; font-weight:700; color:var(--ink); white-space:nowrap; transform:translateX(-50%); transition:left .9s cubic-bezier(.2,.8,.2,1);}
+  .paxis{position:relative; height:18px; margin-left:162px; font-size:.68rem; color:var(--muted);}
+  .paxis span{position:absolute; transform:translateX(-50%);}
+  @media (max-width:560px){ .prow{grid-template-columns:1fr; gap:2px;} .paxis{margin-left:0;} }
+  #year-panel{min-height:110px; margin-top:12px;}
+
+  /* ---------- 12 · Na prática ---------- */
+  .cards4{display:grid; grid-template-columns:1fr; gap:12px; margin-top:8px;}
+  @media (min-width:700px){ .cards4{grid-template-columns:1fr 1fr;} }
+  @media (min-width:1100px){ .cards4{grid-template-columns:repeat(4, 1fr);} }
+  .pcard{background:var(--card); border-radius:12px; padding:15px 17px; box-shadow:var(--shadow); border-top:5px solid var(--pc, var(--ink)); transition:transform .2s;}
+  .pcard:hover{transform:translateY(-3px);}
+  .pcard h3{font-size:1rem; margin-bottom:6px; color:var(--ink);}
+  .pcard ul{margin:0; padding-left:16px; display:grid; gap:5px; font-size:.84rem; line-height:1.45; color:var(--ink-2);}
+  .pcard .src{display:block; margin-top:9px; font-size:.64rem; letter-spacing:.08em; text-transform:uppercase; font-weight:600; color:var(--muted);}
+
+  /* ---------- 13 · Limites e créditos ---------- */
+  .end{display:grid; grid-template-columns:1fr; gap:28px; margin-top:16px;}
+  @media (min-width:920px){ .end{grid-template-columns:1.1fr .9fr; gap:48px;} }
+  .end h3{font-size:1.15rem; margin-bottom:6px;}
+  .limits{display:grid; gap:8px; margin:10px 0 0; padding:0; list-style:none;}
+  .limits li{padding:10px 14px; background:var(--card); border:1px solid var(--border); border-radius:10px; font-size:.86rem; color:var(--ink-2);}
+  .limits li b{color:var(--ink);}
+  .limits li em{font-style:normal; font-size:.72rem; color:var(--muted); white-space:nowrap;}
+  .cite{font-size:.85rem; color:var(--muted); background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px 18px; line-height:1.6; margin-top:10px;}
+  .cite b{color:var(--ink);}
+</style>
+<!-- Contagem anônima de visitas (GoatCounter, sem cookies) -->
+<script data-goatcounter="https://ppga-interativo.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="../../"><span class="sq">PPGA</span><span>PPGA<br>Interativo</span></a>
+  <div class="counter">
+    <a class="lang" href="../../en/teses/2015-silva-bancos-mercado-divida/" hreflang="en" lang="en" title="Read in English"><img class="lang-flag" src="../../assets/bandeira-gb.svg" width="24" height="12" alt="">EN</a>
+    <span id="count">01 / 13</span>
+    <button class="nav-btn" id="prev" aria-label="Tela anterior">↑</button>
+    <button class="nav-btn" id="next" aria-label="Próxima tela">↓</button>
+  </div>
+</header>
+<div class="progress" id="progress"></div>
+<nav class="dots" id="dots" aria-label="Navegação entre telas"></nav>
+
+<main>
+
+<!-- 01 · CAPA -->
+<section class="slide" id="capa" data-label="Início">
+  <div class="inner grid2 wide-right">
+    <div>
+      <div class="kicker rv">Tese de doutorado · PPGA Mackenzie · 2015</div>
+      <h1 class="rv" style="--d:.1s">Bancos ou bolsa: o país muda o jeito de a empresa se endividar?</h1>
+      <p class="sub rv" style="--d:.2s">Com <strong>184.842 balanços anuais</strong> de empresas de nove países, de 2000 a 2013, a tese mostra que quem lucra mais deve menos em quase todos. O resto muda de país para país, e o rótulo “país de bancos” ou “de mercado” pouco separa: mais crédito bancário veio com mais dívida no Brasil e na Alemanha, e com menos no Japão e nos EUA. Explicada em 13 telas.</p>
+      <div class="meta rv" style="--d:.3s">
+        <span><b>Autora:</b> Cinthia Barbosa Silva</span>
+        <span><b>Orientador:</b> Prof. Dr. Leonardo Fernando Cruz Basso</span>
+        <span><b>Programa:</b> Pós-Graduação em Administração de Empresas · Universidade Presbiteriana Mackenzie</span>
+      </div>
+      <div class="ctas rv" style="--d:.4s">
+        <a class="btn" href="#portas">Começar →</a>
+        <a class="btn ghost" href="#paises">Ir direto aos países</a>
+      </div>
+    </div>
+    <div class="rv" style="--d:.3s">
+      <div class="fit-wrap"><div class="scene draggable" id="hero-scene" data-fit="560x340" role="img" aria-label="Duas plataformas: a azul, dos seis países orientados a bancos, e a vermelha, dos três orientados ao mercado; sobre elas, uma coluna por país, com a altura da dívida média sobre o ativo"></div></div>
+      <div class="cap-legend">
+        <span><i class="dot" style="background:var(--bank)"></i>Países orientados a bancos</span>
+        <span><i class="dot" style="background:var(--mkt)"></i>Países orientados ao mercado</span>
+        <span>Altura: dívida média sobre o ativo (Tabela 2)</span>
+      </div>
+      <div class="ods-wrap rv" style="--d:.45s">
+        <span class="ods-h">ODS da ONU mais próximos</span>
+        <ul class="ods">
+          <li class="ods-8"><a href="https://brasil.un.org/pt-br/sdgs/8" target="_blank" rel="noopener" title="ODS 8 · Trabalho decente e crescimento econômico: Mostra como o crédito bancário e a bolsa de cada país acompanham a dívida das empresas, o que interessa a quem fortalece o sistema financeiro (meta 8.10)."><b>8</b>Trabalho decente e crescimento econômico</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-cue">role<span></span></div>
+</section>
+
+<!-- 02 · TRÊS PORTAS -->
+<section class="slide" id="portas" data-label="Três portas">
+  <div class="inner">
+    <div class="kicker rv"><span class="n">02</span> A pergunta</div>
+    <h2 class="rv" style="--d:.1s">Para investir, a empresa tem três portas: o lucro que guardou, o empréstimo e a venda de ações</h2>
+    <p class="lede rv" style="--d:.15s">A mistura entre dinheiro próprio e dinheiro emprestado é a <strong>estrutura de capital</strong>. Há décadas as teorias discutem por qual porta a empresa prefere passar. Escolha uma teoria e veja a ordem que ela sugere:</p>
+    <div class="seg rv" id="door-seg" style="--d:.2s" role="group" aria-label="Escolher a teoria">
+      <button data-t="po" class="on" aria-pressed="true">Hierarquia (Myers, 1984)</button>
+      <button data-t="to" aria-pressed="false">Equilíbrio (trade-off)</button>
+      <button data-t="mt" aria-pressed="false">Momento do mercado</button>
+    </div>
+    <div class="doors rv" style="--d:.25s">
+      <div class="door" data-d="0" style="--dc:#334155"><span class="rk">1</span><h3>Lucro guardado</h3><p>Dinheiro que a empresa já tem.</p><div class="why"></div></div>
+      <div class="door" data-d="1" style="--dc:var(--bank)"><span class="rk">2</span><h3>Dívida</h3><p>Empréstimos de bancos e títulos: paga juros, mas os juros reduzem o imposto.</p><div class="why"></div></div>
+      <div class="door" data-d="2" style="--dc:var(--mkt)"><span class="rk">3</span><h3>Venda de ações</h3><p>Novos sócios entram com dinheiro e ganham uma parte da empresa.</p><div class="why"></div></div>
+    </div>
+    <p class="note rv" style="--d:.3s">Fonte: capítulos 1 e 2 e Quadro 2. A tese mede a dívida de dois jeitos: pelo <b>balanço</b> (dívida total ÷ ativo total) e pelo <b>mercado</b> (dívida ÷ dívida mais o valor das ações na bolsa).</p>
+  </div>
+</section>
+
+<!-- 03 · DOIS GRUPOS -->
+<section class="slide" id="grupos" data-label="Dois grupos">
+  <div class="inner">
+    <div class="kicker rv"><span class="n">03</span> O problema</div>
+    <h2 class="rv" style="--d:.1s">Nove países, dois jeitos de financiar as empresas</h2>
+    <p class="lede rv" style="--d:.15s">A tradição jurídica de cada país ajuda a explicar por onde passa o dinheiro. Onde vale a <strong>lei civil</strong>, o credor é mais protegido e os bancos pesam mais. Onde vale a <strong>lei comum</strong>, o investidor é mais protegido e a bolsa é mais desenvolvida. A tese junta os ricos do G5 e os emergentes do BRIC:</p>
+    <div class="seg rv" id="grp-seg" style="--d:.2s" role="group" aria-label="Agrupar os países">
+      <button data-g="law" class="on" aria-pressed="true">Por tradição jurídica</button>
+      <button data-g="dev" aria-pressed="false">Por desenvolvimento</button>
+    </div>
+    <div class="groups rv" style="--d:.25s">
+      <div class="grp" id="grp-a" style="--gc:var(--bank)"><h3></h3><div class="by"></div><div class="flags"></div><ul></ul></div>
+      <div class="grp" id="grp-b" style="--gc:var(--mkt)"><h3></h3><div class="by"></div><div class="flags"></div><ul></ul></div>
+    </div>
+    <p class="note rv" style="--d:.3s">Fonte: Quadro 1, seções 3.1 e 3.2, e Quadro 3, que separa os resultados em “bancos” (Brasil, Rússia, China, França, Alemanha e Japão) e “mercado” (Índia, Reino Unido e EUA). Desenvolvidos e emergentes seguem a classificação MSCI citada na tese.</p>
+  </div>
+</section>
+
+<!-- 04 · OS DADOS -->
+<section class="slide" id="dados" data-label="Os dados">
+  <div class="inner grid2 wide-right">
+    <div>
+      <div class="kicker rv"><span class="n">04</span> Como a pesquisa olhou</div>
+      <h2 class="rv" style="--d:.1s">184.842 balanços anuais, de 2000 a 2013</h2>
+      <p class="rv" style="--d:.15s">A autora reuniu dados de empresas não financeiras (bancos e seguradoras ficaram de fora) na Compustat e na Thomson Reuters Datastream, e dados de cada país no Banco Mundial. Cada empresa aparece uma vez por ano: são <strong>observações empresa-ano</strong>. Toque num bloco:</p>
+      <div class="stats rv" style="--d:.2s">
+        <div class="stat"><b>9</b><span>países: 6 de bancos, 3 de mercado</span></div>
+        <div class="stat"><b>14</b><span>anos, de 2000 a 2013</span></div>
+        <div class="stat"><b>9 fatores</b><span>da empresa: lucro, tamanho, garantias, dividendos…</span></div>
+        <div class="stat"><b>2 do país</b><span>giro da bolsa e crédito bancário, ambos sobre o PIB</span></div>
+      </div>
+      <div class="panel rv" id="obs-panel" style="--d:.25s" aria-live="polite"></div>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <div class="fit-wrap"><div class="scene draggable" id="obs-scene" data-fit="620x330" role="group" aria-label="Nove blocos, um por país, com área proporcional ao número de observações: Japão, Índia e China são os maiores; Rússia e Brasil, os menores"></div></div>
+      <p class="note">Área do bloco ∝ observações do país. Contagem por país: coluna N da linha “fusão e aquisição por país” da Tabela 2, que soma exatamente 184.842 (conta nossa). Outras variáveis têm menos observações, porque faltam dados em alguns anos.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 05 · QUANTO DEVEM -->
+<section class="slide" id="quanto" data-label="Quanto devem">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">05</span> Retrato</div>
+      <h2 class="rv" style="--d:.1s">Brasil e Índia lideram a dívida; o Reino Unido fica no fim da fila</h2>
+      <p class="rv" style="--d:.15s">Em média, a dívida das empresas da amostra equivale a <strong>22,3% do ativo</strong>. No Brasil e na Índia passa de 28%; no Reino Unido, fica em 16,6%.</p>
+      <div class="callout rv" style="--d:.2s"><p>Os dois primeiros da fila são um país de bancos e um de mercado, e os dois últimos também: o grupo, sozinho, não ordena a fila.</p></div>
+      <p class="note rv" style="--d:.25s">Leitura nossa da ordem. Médias da dívida pelo balanço (dívida total ÷ ativo total, em %), Tabela 2; linha tracejada = média da amostra toda (22,26%).</p>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <div class="seg" id="lev-seg" role="group" aria-label="Ordenar">
+        <button data-o="lev" class="on" aria-pressed="true">Ordenar pela dívida</button>
+        <button data-o="grp" aria-pressed="false">Separar os grupos</button>
+      </div>
+      <div class="pbars" id="lev-bars"></div>
+      <div class="legend" style="justify-content:flex-start"><span><i class="sw" style="background:var(--bank)"></i>bancos</span><span><i class="sw" style="background:var(--mkt)"></i>mercado</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 · APOSTAS -->
+<section class="slide" id="apostas" data-label="Faça sua aposta">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">06</span> O que as teorias esperavam</div>
+      <h2 class="rv" style="--d:.1s">As teorias dão palpites opostos: aposte você também</h2>
+      <p class="rv" style="--d:.15s">Para quase cada fator, uma teoria espera <strong>mais dívida</strong> e outra, <strong>menos</strong> (Quadro 2 da tese). Diga o que você acha e veja o que aconteceu nos nove países, pela dívida do balanço.</p>
+      <p class="note rv" style="--d:.2s">Resultado: número de países com efeito significativo a 5% em cada sentido, Tabelas 4 (fatores da empresa) e 9 (crédito do país); contagem nossa.</p>
+      <div class="score" id="bet-score" aria-live="polite"></div>
+    </div>
+    <div class="bets rv" id="bets" style="--d:.2s"></div>
+  </div>
+</section>
+
+<!-- 07 · LUCRO -->
+<section class="slide" id="lucro" data-label="O lucro">
+  <div class="inner grid2 wide-right">
+    <div>
+      <div class="kicker rv"><span class="n">07</span> O que encontrou</div>
+      <h2 class="rv" style="--d:.1s">Lucro alto, dívida baixa, em seis dos nove países pelo balanço</h2>
+      <p class="rv" style="--d:.15s">Empresas mais lucrativas deviam menos no Brasil, na China, no Japão, na Índia, no Reino Unido e nos EUA. Pela medida de mercado, em sete países. É o que espera a <strong>hierarquia</strong>: quem tem lucro guardado precisa menos de empréstimo.</p>
+      <div class="seg rv" id="prof-seg" style="--d:.2s" role="group" aria-label="Escolher a medida de dívida">
+        <button data-m="book" class="on" aria-pressed="true">Pelo balanço</button>
+        <button data-m="mkt" aria-pressed="false">Pelo valor de mercado</button>
+      </div>
+      <div class="panel rv" id="prof-panel" style="--d:.25s" aria-live="polite"></div>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <div class="fit-wrap"><div class="scene draggable" id="prof-scene" data-fit="600x380" role="group" aria-label="Nove colunas, uma por país; colunas cheias para efeito significativo do lucro sobre a dívida, colunas de vidro para os países sem efeito"></div></div>
+      <p class="note" id="prof-note"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 08 · TABULEIRO -->
+<section class="slide" id="tabuleiro" data-label="País a país">
+  <div class="inner grid2 wide-right">
+    <div>
+      <div class="kicker rv"><span class="n">08</span> O que encontrou</div>
+      <h2 class="rv" style="--d:.1s">Lucro e chances de crescer baixam a dívida quase em toda parte; o resto varia por país</h2>
+      <p class="rv" style="--d:.15s">Nove fatores, nove países: 81 casas. Bloco escuro, mais dívida; cinza, menos; casa rasa, sem efeito a 5%. Escolha um fator:</p>
+      <div class="seg rv" id="board-seg" style="--d:.18s" role="group" aria-label="Escolher a medida de dívida">
+        <button data-m="book" class="on" aria-pressed="true">Pelo balanço</button>
+        <button data-m="mkt" aria-pressed="false">Pelo valor de mercado</button>
+      </div>
+      <div class="chips rv" id="board-chips" style="--d:.2s" role="group" aria-label="Escolher o fator"></div>
+      <div class="panel rv" id="board-panel" style="--d:.25s" aria-live="polite"></div>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <div class="fit-wrap"><div class="scene draggable" id="board-scene" data-fit="640x470" role="group" aria-label="Tabuleiro de 9 linhas, os fatores da empresa, por 9 colunas, os países; blocos escuros para mais dívida, cinza para menos dívida, casas rasas sem efeito"></div></div>
+      <div class="legend"><span><i class="sw" style="background:var(--up)"></i>mais dívida</span><span><i class="sw" style="background:var(--down)"></i>menos dívida</span><span><i class="sw" style="background:var(--ns); box-shadow:inset 0 0 0 1px #94a3b8"></i>sem efeito a 5%</span><span><i class="sw" style="background:repeating-linear-gradient(45deg,#64748b 0 3px,#fff 3px 6px)"></i>sinal ilegível</span></div>
+      <p class="note">Painéis com efeito de cada ano, Tabelas 4 (balanço) e 5 (mercado). Os fatores estão em escalas diferentes, por isso a altura não mede tamanho: só diz se houve efeito. Em duas casas da Tabela 5 o coeficiente aparece como 0,0000 com p &lt; 0,05, e não dá para ler o sinal. Contagens nossas.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 09 · TAMANHO -->
+<section class="slide" id="tamanho" data-label="O tamanho">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">09</span> O que encontrou</div>
+      <h2 class="rv" style="--d:.1s">Na soma dos países, empresa maior deve mais; dentro de cada país, quase sempre deve menos</h2>
+      <p class="rv" style="--d:.15s">O tamanho foi medido pelas vendas (em logaritmo). País a país, as maiores deviam menos em seis países e mais só nos EUA. Mas no painel com todos os países juntos, o sinal sai positivo. Troque a vista:</p>
+      <div class="seg rv" id="size-seg" style="--d:.2s" role="group" aria-label="Escolher a vista">
+        <button data-v="pais" class="on" aria-pressed="true">País a país</button>
+        <button data-v="tot" aria-pressed="false">Todos juntos</button>
+      </div>
+      <div class="callout rv" style="--d:.25s"><p id="size-call"></p></div>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <div class="dv" id="size-bars"></div>
+      <div class="dvaxis"><span></span><div><span>← menos dívida</span><span>mais dívida →</span></div></div>
+      <p class="note">Coeficientes do tamanho na dívida pelo balanço (pontos percentuais do ativo por unidade de log das vendas): Tabela 4 (países) e Tabela 3 (amostra toda), ambas com efeito de cada ano. Barras claras: sem efeito a 5%.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 · BANCOS × BOLSA -->
+<section class="slide" id="paises" data-label="Bancos × bolsa">
+  <div class="inner grid2 wide-right">
+    <div>
+      <div class="kicker rv"><span class="n">10</span> A virada</div>
+      <h2 class="rv" style="--d:.1s">Mais crédito, mais dívida no Brasil e na Alemanha; menos no Japão e nos EUA</h2>
+      <p class="rv" style="--d:.15s">A autora pôs na conta dois traços de cada país: o <strong>giro da bolsa</strong> (ações negociadas ÷ PIB) e o <strong>crédito bancário</strong> (crédito do setor financeiro ÷ PIB). O Japão, país de bancos, ficou do lado dos EUA no crédito. E a bolsa mais movimentada veio com mais dívida no Brasil, na Índia, na Alemanha e nos EUA (contando as pistas a 10%), e com menos no Japão. Toque numa casa:</p>
+      <div class="seg rv" id="ori-seg" style="--d:.2s" role="group" aria-label="Escolher a medida de dívida">
+        <button data-m="book" class="on" aria-pressed="true">Pelo balanço</button>
+        <button data-m="mkt" aria-pressed="false">Pelo valor de mercado</button>
+      </div>
+      <div class="panel rv" id="ori-panel" style="--d:.25s" aria-live="polite"></div>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <div class="fit-wrap"><div class="scene draggable" id="ori-scene" data-fit="640x300" role="group" aria-label="Duas fileiras, giro da bolsa e crédito bancário, por nove países; blocos escuros para mais dívida, cinza para menos, blocos baixos e claros para pistas a 10%"></div></div>
+      <div class="legend"><span><i class="sw" style="background:var(--up)"></i>mais dívida</span><span><i class="sw" style="background:var(--down)"></i>menos dívida</span><span><i class="sw" style="background:color-mix(in srgb, var(--up) 45%, white)"></i>bloco baixo: pista (p &lt; 0,10)</span><span><i class="sw" style="background:var(--ns); box-shadow:inset 0 0 0 1px #94a3b8"></i>sem efeito</span></div>
+      <p class="note">Tabelas 9 (balanço) e 10 (mercado), painéis por país sem efeito de cada ano; Quadro 3 e conclusão. A autora conta como evidência os efeitos a 10% (bloco baixo).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 11 · O ANO APAGA -->
+<section class="slide" id="ano" data-label="O inesperado">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">11</span> O inesperado</div>
+      <h2 class="rv" style="--d:.1s">Com o ano na conta, o crédito e a bolsa deixam de pesar na amostra toda</h2>
+      <p class="rv" style="--d:.15s">Com os nove países juntos, a bolsa mais movimentada vinha com mais dívida e o crédito bancário, com menos. Quando o modelo leva em conta o que muda de um ano para o outro (o <strong>efeito de cada ano</strong>, que o teste da tese pediu), os dois deixam de ser significativos. Ligue e desligue:</p>
+      <div class="seg rv" id="year-seg" style="--d:.2s" role="group" aria-label="Efeito de cada ano">
+        <button data-y="a" class="on" aria-pressed="true">Sem o efeito do ano</button>
+        <button data-y="b" aria-pressed="false">Com o efeito do ano</button>
+      </div>
+      <div class="panel rv" id="year-panel" style="--d:.25s" aria-live="polite"></div>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <div class="pchart" id="pchart" role="img" aria-label="Valores-p dos efeitos do giro da bolsa e do crédito bancário na amostra toda, com e sem o efeito de cada ano"></div>
+      <div class="paxis" id="paxis"></div>
+      <p class="note">Posição = valor-p, em escala logarítmica; à esquerda da linha tracejada, significativo a 5%. Tabela 8, painéis A (sem o efeito do ano) e B (com o efeito do ano). Na tabela, p 0,000 aparece aqui como p &lt; 0,001.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 12 · NA PRÁTICA -->
+<section class="slide" id="pratica" data-label="Na prática">
+  <div class="inner">
+    <div class="kicker rv"><span class="n">12</span> E daí?</div>
+    <h2 class="rv" style="--d:.1s">Para entender a dívida de uma empresa, olhe o país dela, não só o rótulo</h2>
+    <p class="lede rv" style="--d:.15s">A tese não traz uma seção de recomendações. Os cartões abaixo juntam o que a autora conclui com leituras nossas, marcadas como tal.</p>
+    <div class="cards4">
+      <div class="pcard rv" style="--d:.2s; --pc:#334155">
+        <h3>Para quem cuida das finanças da empresa</h3>
+        <ul><li>Em quase todos os países, quem lucra mais usa menos dívida: o lucro guardado costuma ser a primeira porta.</li><li>Ter mais chances de crescer também veio com menos dívida, menos nos EUA.</li></ul>
+        <span class="src">Conclusão e Tabela 4</span>
+      </div>
+      <div class="pcard rv" style="--d:.25s; --pc:var(--bank)">
+        <h3>Para quem compara países</h3>
+        <ul><li>“País de bancos” e “país de mercado” separam pouco: o Japão se pareceu com os EUA no crédito, e o Brasil com a Alemanha.</li><li>Vale olhar o crédito e a bolsa de cada país, não só o rótulo. <em>Leitura nossa.</em></li></ul>
+        <span class="src">Tabelas 9 e 10</span>
+      </div>
+      <div class="pcard rv" style="--d:.3s; --pc:var(--mkt)">
+        <h3>Para quem pensa o sistema financeiro</h3>
+        <ul><li>No Brasil, anos com mais crédito bancário sobre o PIB vieram com empresas mais endividadas.</li><li>É uma associação, não prova que mais crédito cause mais dívida. <em>Observação nossa.</em></li></ul>
+        <span class="src">Tabela 9 e conclusão</span>
+      </div>
+      <div class="pcard rv" style="--d:.35s; --pc:#64748b">
+        <h3>Para quem pesquisa</h3>
+        <ul><li>A régua muda o resultado: na China, o lucro veio com menos dívida pelo balanço e com mais pelo mercado.</li><li>Controlar o ano e separar os países mudou sinais e significâncias. <em>Leitura nossa das Tabelas 3, 4 e 8.</em></li></ul>
+        <span class="src">Tabelas 3, 4, 5 e 8</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 · LIMITES E CRÉDITOS -->
+<section class="slide" id="creditos" data-label="Limites e créditos">
+  <div class="inner">
+    <div class="kicker rv"><span class="n">13</span> Limites e créditos</div>
+    <h2 class="rv" style="--d:.1s">O que esta pesquisa não diz</h2>
+    <div class="end">
+      <div class="rv" style="--d:.2s">
+        <ul class="limits">
+          <li><b>Associação, não causa.</b> Os painéis mostram o que anda junto com a dívida; não provam que o lucro, o crédito ou a bolsa a façam subir ou descer. <em>· observação nossa</em></li>
+          <li><b>Traços do país mudam só de ano em ano.</b> O giro da bolsa e o crédito têm um valor por país e por ano (cerca de 14 por país, e 2013 sem dado da bolsa). Os painéis por país com esses traços (Tabelas 9 e 10) não levam em conta o efeito de cada ano, que o teste da tese pedia. <em>· observação nossa</em></li>
+          <li><b>A medida de mercado é alta demais.</b> Pela régua de mercado, a dívida média sairia 89% da soma dívida mais ações, muito acima dos 22% do balanço; por isso esta página dá mais peso à medida do balanço. <em>· observação nossa (Tabela 2)</em></li>
+          <li><b>Pesos desiguais.</b> Japão, Índia e China somam 63% das observações; Brasil e Rússia, 3,4%. Nos países pequenos da amostra, menos efeitos têm chance de aparecer. <em>· conta e observação nossas</em></li>
+          <li><b>Só até 2013.</b> Os dados vão de 2000 a 2013 e só cobrem empresas não financeiras das bases usadas.</li>
+        </ul>
+      </div>
+      <div class="rv" style="--d:.25s">
+        <h3>Créditos</h3>
+        <div class="cite">
+          <b>Como citar</b><br>
+          SILVA, Cinthia Barbosa. <em>Determinantes da estrutura de capital: evidências da orientação econômica a mercado versus bancos nos países desenvolvidos-G5 e BRIC.</em> Tese (Doutorado em Administração de Empresas) — Universidade Presbiteriana Mackenzie, São Paulo, 2015. Orientador: Prof. Dr. Leonardo Fernando Cruz Basso.
+        </div>
+        <p style="margin-top:14px; font-size:.85rem">Dados da Compustat, da Thomson Reuters Datastream e do Banco Mundial (World Development Indicators). Análise em dados em painel, com e sem efeito de cada ano, para a amostra toda e para cada país. Esta versão simplifica o trabalho para o público em geral; a análise completa está no texto original.</p>
+        <div class="ctas" style="margin-top:16px">
+          <a class="btn" id="full-text" href="#" target="_blank" rel="noopener" style="display:none">Ler a tese completa</a>
+          <a class="btn ghost" href="#capa">↑ Voltar ao início</a>
+          <a class="btn ghost" href="../../">Outras pesquisas</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script src="../../assets/motor.js"></script>
+<script>
+(function(){
+  "use strict";
+  var M = Motor, reduce = M.reduce, $ = M.$, each = M.each, fmt = M.fmt;
+  var box = M.box, makeStage = M.makeStage, flatLabel = M.flatLabel, rotatable = M.rotatable;
+  var EN = M.lang === 'en';
+  function L(p, e){ return EN ? e : p; }
+  function nfmt(n){ return n.toLocaleString(EN ? 'en-US' : 'pt-BR'); }
+  function pfmt(p){ return p < 0.001 ? '&lt; ' + fmt(0.001, 3) : fmt(p, 3); }
+
+  /* ================= DADOS DA TESE ================= */
+  // Países na ordem do Quadro 3: bancos (lei civil), depois mercado (lei comum)
+  var C = [
+    {k:'BR', n:L('Brasil', 'Brazil'), s:L('Brasil', 'Brazil'), g:'b', dev:'e', obs:3808, lev:28.14},
+    {k:'RU', n:L('Rússia', 'Russia'), s:L('Rússia', 'Russia'), g:'b', dev:'e', obs:2464, lev:22.80},
+    {k:'CN', n:'China', s:'China', g:'b', dev:'e', obs:35266, lev:21.41},
+    {k:'FR', n:L('França', 'France'), s:L('França', 'France'), g:'b', dev:'d', obs:7574, lev:20.68},
+    {k:'DE', n:L('Alemanha', 'Germany'), s:L('Alem.', 'Germany'), g:'b', dev:'d', obs:7952, lev:19.02},
+    {k:'JP', n:L('Japão', 'Japan'), s:L('Japão', 'Japan'), g:'b', dev:'d', obs:46116, lev:20.72},
+    {k:'IN', n:L('Índia', 'India'), s:L('Índia', 'India'), g:'m', dev:'e', obs:35644, lev:28.29},
+    {k:'UK', n:L('Reino Unido', 'United Kingdom'), s:L('R. Unido', 'UK'), g:'m', dev:'d', obs:15316, lev:16.63},
+    {k:'US', n:L('Estados Unidos', 'United States'), s:L('EUA', 'US'), g:'m', dev:'d', obs:30702, lev:21.67}
+  ];
+  var OBS_TOT = 184842, LEV_AVG = 22.26;
+  function gcol(c){ return c.g === 'b' ? 'var(--bank)' : 'var(--mkt)'; }
+
+  // Fatores da empresa: [β, p] por país (ordem de C). book = Tabela 4; mkt = Tabela 5 (ambas com efeito de ano)
+  var F = [
+    {k:'rent', n:L('Lucro (rentabilidade)', 'Profit (profitability)'), s:L('Lucro', 'Profit'),
+      d:L('EBIT ÷ ativo total.', 'EBIT ÷ total assets.'),
+      book:[[-0.3044,.003],[-0.1500,.408],[-0.0218,.005],[0.0435,.470],[0.0682,.108],[-0.4047,0],[-0.2237,0],[-0.2320,0],[-0.5305,0]],
+      mkt:[[-0.0034,.001],[-0.0160,.024],[0.0015,.005],[-0.0038,0],[-0.0007,.246],[-0.0031,0],[-0.0046,0],[-0.0016,0],[-0.0001,.019]]},
+    {k:'cres', n:L('Chances de crescer', 'Growth prospects'), s:L('Crescer', 'Growth'),
+      d:L('Valor de mercado sobre o valor contábil do ativo.', 'Market value over book value of assets.'),
+      book:[[-1.3178,.001],[-6.8823,.002],[-0.0098,.414],[-2.8366,0],[-2.6108,0],[-1.8551,0],[-0.0920,0],[-1.1875,0],[0.8571,0]],
+      mkt:[[-0.0296,0],[-0.0231,.685],[0.0029,0],[-0.0293,0],[-0.0634,0],[-0.0443,0],[-0.0055,0],[-0.0365,0],[-0.0014,0]]},
+    {k:'tang', n:L('Bens que servem de garantia', 'Assets that serve as collateral'), s:L('Garantias', 'Collateral'),
+      d:L('Ativos tangíveis ÷ ativo total.', 'Tangible assets ÷ total assets.'),
+      book:[[-0.4674,.072],[36.4231,.066],[-0.0134,.916],[-0.0008,.822],[-0.0107,.038],[0.0000,.836],[-0.0002,.092],[0.0103,0],[0.0022,0]],
+      mkt:[[-0.0056,.028],[-0.2880,.507],[-0.0020,.815],[-0.0001,.081],[-0.0002,.020],[0.0000,.040],[0.0000,.236],[0.0000,.635],[0.0000,.354]]},
+    {k:'tam', n:L('Tamanho', 'Size'), s:L('Tamanho', 'Size'),
+      d:L('Vendas, em logaritmo.', 'Sales, in logarithm.'),
+      book:[[0.9966,.657],[3.8425,.410],[-6.8546,0],[-2.2266,.011],[-5.8818,0],[-8.3031,0],[-4.5128,0],[-1.7555,.021],[10.6439,0]],
+      mkt:[[0.0099,.657],[0.5349,.025],[-0.0469,.204],[0.0062,.666],[-0.0473,.001],[-0.0050,.304],[0.0054,.464],[-0.0497,0],[-0.0085,.137]]},
+    {k:'imp', n:L('Imposto efetivo', 'Effective tax'), s:L('Imposto', 'Tax'),
+      d:L('Imposto total ÷ lucro tributável.', 'Total tax ÷ taxable profit.'),
+      book:[[-0.0003,.495],[0.0251,.545],[-0.0001,.895],[0.0021,.499],[0.0001,.885],[-0.0001,.100],[-0.0001,.913],[-0.0004,.555],[0.0001,.786]],
+      mkt:[[0.0000,.987],[-0.0015,.347],[0.0000,.950],[0.0000,.878],[0.0000,.957],[0.0000,.791],[0.0000,.919],[0.0000,.802],[0.0000,.893]]},
+    {k:'vol', n:L('Oscilação dos ganhos', 'Earnings volatility'), s:L('Oscilação', 'Volatility'),
+      d:L('Quanto a variação anual dos ganhos se afasta da média.', 'How far the yearly change in earnings strays from the average.'),
+      book:[[0.0044,.650],[0.0002,.889],[-0.0034,.534],[-0.0603,.094],[0.0374,.045],[0.1828,.046],[3.6418,.004],[-0.0093,.390],[0.0034,.915]],
+      mkt:[[0.0000,.987],[0.0000,.799],[0.0000,.969],[-0.0001,.924],[0.0004,.200],[0.0023,.137],[0.0244,.207],[0.0001,.583],[-0.0002,.442]]},
+    {k:'div', n:L('Dividendos pagos', 'Dividends paid'), s:L('Dividendos', 'Dividends'),
+      d:L('Dividendos ordinários ÷ lucro líquido.', 'Ordinary dividends ÷ net income.'),
+      book:[[-0.7824,.011],[6.6016,.444],[0.0271,.965],[0.0516,.678],[-0.0578,.385],[0.0061,.204],[-0.0020,.631],[-0.1468,.260],[0.0525,.736]],
+      mkt:[[0.0013,.669],[-0.2599,.259],[0.0073,.862],[0.0002,.928],[-0.0006,.534],[0.0000,.977],[0.0000,.879],[-0.0029,.201],[0.0005,.623]]},
+    {k:'bf', n:L('Depreciação (desconto no imposto sem dívida)', 'Depreciation (tax shield without debt)'), s:L('Depreciação', 'Depreciation'),
+      d:L('Depreciação ÷ ativo total: um desconto no imposto que não depende de juros.', 'Depreciation ÷ total assets: a tax saving that does not depend on interest.'),
+      book:[[0.0639,.787],[-0.1910,.789],[2.9164,0],[-0.1442,.398],[0.1018,.174],[0.4600,0],[0.0164,.879],[-0.0017,.986],[-2.2019,0]],
+      mkt:[[-0.0036,.123],[-0.0365,.162],[0.0404,.001],[-0.0004,.879],[0.0018,.111],[0.0060,0],[0.0052,.002],[-0.0016,.331],[0.0021,0]]},
+    {k:'acao', n:L('Alta do preço da ação', 'Share-price rise'), s:L('Ação', 'Shares'),
+      d:L('Variação anual do preço da ação.', 'Yearly change in the share price.'),
+      book:[[-0.0027,.579],[-0.0069,.680],[0.0035,.332],[0.0130,.034],[0.0022,.659],[0.0095,0],[-0.0003,.837],[-0.0075,.030],[0.0334,0]],
+      mkt:[[0.0000,.422],[0.0001,.779],[-0.0006,.026],[0.0000,.846],[0.0000,.642],[0.0000,.048],[-0.0001,.001],[-0.0003,0],[0.0000,.400]]}
+  ];
+  // Comentário curto por fator (da tese)
+  var FNOTE = {
+    rent:L('A autora lê o sinal negativo pela hierarquia: quem lucra financia com o próprio lucro. E a força do efeito não separa os grupos: o mais forte é o dos EUA (−0,53) e um dos mais fracos, o do Reino Unido (−0,23), ambos de mercado; o Japão (−0,40), de bancos, fica entre eles.', 'The author reads the negative sign through the pecking order: those who earn fund themselves with their own profit. And the strength of the effect does not separate the groups: the strongest is the US (−0.53) and one of the weakest the UK (−0.23), both market countries; Japan (−0.40), a bank country, sits between them.'),
+    rentm:L('Pela medida de mercado, só a China foi para o outro lado: lucro maior, dívida maior. A Alemanha ficou sem efeito nas duas medidas, e a Rússia e a França só aparecem nesta.', 'On the market measure, only China went the other way: more profit, more debt. Germany showed no effect on either measure, and Russia and France appear only on this one.'),
+    cres:L('Menos dívida em sete países pelo balanço; os EUA são a exceção, com mais dívida. Para a autora, onde o investidor é mais protegido fica mais difícil aproveitar ações caras.', 'Less debt in seven countries by the balance sheet; the US is the exception, with more debt. For the author, where investors are better protected it is harder to take advantage of expensive shares.'),
+    tang:L('Pelo balanço, bens que servem de garantia vieram com mais dívida no Reino Unido e nos EUA, e com menos na Alemanha.', 'By the balance sheet, assets that serve as collateral came with more debt in the UK and the US, and with less in Germany.'),
+    tam:L('Menos dívida nas empresas maiores em seis países; mais só nos EUA. A autora lembra que o tamanho é medido pelas vendas, que andam com o lucro.', 'Less debt in larger companies in six countries; more only in the US. The author notes that size is measured by sales, which move with profit.'),
+    imp:L('Nenhum efeito a 5% em nenhum país, nas duas medidas.', 'No effect at 5% in any country, on either measure.'),
+    vol:L('Mais dívida com ganhos mais instáveis na Índia, na Alemanha e no Japão, pelo balanço; pelo mercado, nada.', 'More debt with less stable earnings in India, Germany and Japan, by the balance sheet; by the market, nothing.'),
+    div:L('Só no Brasil, e só pelo balanço: quem pagava mais dividendos devia menos.', 'Only in Brazil, and only by the balance sheet: those paying more dividends owed less.'),
+    bf:L('Mais dívida na China e no Japão, menos nos EUA, pelo balanço. Pelo mercado, mais dívida em quatro países.', 'More debt in China and Japan, less in the US, by the balance sheet. By the market, more debt in four countries.'),
+    acao:L('Pelo balanço, a alta da ação veio com mais dívida na França, no Japão e nos EUA, e com menos no Reino Unido; pelo mercado, com menos na China, na Índia e no Reino Unido.', 'By the balance sheet, a rising share price came with more debt in France, Japan and the US, and with less in the UK; by the market, with less in China, India and the UK.')
+  };
+
+  // Amostra toda (Tabela 3, dívida pelo balanço): tamanho
+  var SIZE_TOT = [4.86194, 0];
+
+  // Traços do país: Tabela 9 (balanço) e Tabela 10 (mercado), sem efeito de ano
+  var ORI = {
+    book:{liq:[[3.2021,.066],[0.2296,.171],[-0.0004,.971],[0.0017,.940],[0.0892,.089],[-0.0356,0],[-0.0256,.263],[0.0019,.735],[0.0139,0]],
+          cred:[[0.5308,.009],[-0.4418,.532],[0.0189,.766],[0.0078,.930],[0.1739,.004],[-0.1091,0],[-0.0835,.076],[0.0035,.840],[-0.1138,.009]]},
+    mkt:{liq:[[0.0128,.474],[0.0015,.548],[0.0003,.778],[0.0003,.427],[0.0013,.091],[-0.0003,0],[0.0012,.001],[0.0001,.501],[0.0000,.303]],
+         cred:[[0.0020,.337],[-0.0084,.415],[-0.0079,.235],[-0.0005,.683],[-0.0008,.351],[-0.0007,0],[0.0000,.989],[-0.0001,.681],[-0.0015,0]]}
+  };
+  var ORI_N = {liq:L('Giro da bolsa', 'Stock trading'), cred:L('Crédito bancário', 'Bank credit')};
+
+  // Amostra toda com os traços do país (Tabela 8): A = sem efeito de ano, B = com
+  var YEAR = {
+    a:{book:{liq:[0.00856,0], cred:[-0.06940,0]}, mkt:{liq:[0.00002,.659], cred:[-0.00067,.001]}},
+    b:{book:{liq:[0.00479,.118], cred:[-0.00565,.718]}, mkt:{liq:[-0.00008,.132], cred:[0.00001,.973]}}
+  };
+
+  // efeito: 'u' mais dívida, 'd' menos, 'z' significativo com β impresso 0,0000, '' nenhum
+  function eff(e, lim){ if (e[1] >= (lim || 0.05)) return ''; return e[0] > 0 ? 'u' : e[0] < 0 ? 'd' : 'z'; }
+  var ECOL = {u:'var(--up)', d:'var(--down)', z:'#64748b', '':'var(--ns)'};
+  function names(arr){ if (!arr.length) return L('nenhum', 'none'); if (arr.length === 1) return arr[0]; return arr.slice(0, -1).join(', ') + L(' e ', ' and ') + arr[arr.length - 1]; }
+
+  /* ================= 01 · CAPA ================= */
+  (function(){
+    var sc = $('hero-scene'), W = 520, D = 200, K = 5.6, CW = 52, GAP = 24;
+    var st = makeStage(sc, W, D, {ay:'66%', rx:'52deg'});
+    var x0 = (W - (9 * CW + GAP)) / 2;
+    st.appendChild(box({w:6 * CW + 8, d:90, x:x0 - 4, y:50, h:6, c:'var(--bank)'}));
+    st.appendChild(box({w:3 * CW + 8, d:90, x:x0 + 6 * CW + GAP - 4, y:50, h:6, c:'var(--mkt)'}));
+    C.forEach(function(c, i){
+      var x = x0 + i * CW + (c.g === 'm' ? GAP : 0);
+      st.appendChild(box({w:40, d:40, x:x + 6, y:72, z:6, h:c.lev * K, c:gcol(c), label:fmt(c.lev, 1)}));
+      flatLabel(st, c.s, x - 4, 146 + (i % 2) * 16, CW + 8);
+    });
+    flatLabel(st, L('Bancos', 'Banks'), x0, 184, 6 * CW).classList.add('gb');
+    flatLabel(st, L('Mercado', 'Market'), x0 + 6 * CW + GAP, 184, 3 * CW).classList.add('gm');
+    rotatable(sc, st, -10, 10);
+  })();
+
+  /* ================= 02 · TRÊS PORTAS ================= */
+  (function(){
+    var T = {
+      po:{rk:[1, 2, 3], why:[
+        L('Primeira escolha: é o dinheiro mais barato e não depende de ninguém.', 'First choice: it is the cheapest money and depends on no one.'),
+        L('Segunda: quando o lucro não basta, a empresa pega emprestado.', 'Second: when profit is not enough, the company borrows.'),
+        L('Última: vender ações custa mais caro do que as outras duas.', 'Last: selling shares costs more than the other two.')],
+        p:L('Pela hierarquia, <strong>quem lucra mais deve menos</strong>: tem dinheiro próprio para investir.', 'Under the pecking order, <strong>those who earn more owe less</strong>: they have their own money to invest.')},
+      to:{rk:[0, 1, 0], why:[
+        L('Não é o foco desta teoria.', 'Not the focus of this theory.'),
+        L('A dívida vale a pena porque os juros descontam imposto, até o ponto em que o risco de quebrar pesa mais.', 'Debt pays off because interest lowers taxes, up to the point where the risk of going bust weighs more.'),
+        L('Não é o foco desta teoria.', 'Not the focus of this theory.')],
+        p:L('Pelo equilíbrio, empresas maiores, lucrativas e com bens para dar em garantia <strong>podem dever mais</strong>, porque o risco de quebrar é menor.', 'Under the trade-off, large, profitable companies with assets to pledge <strong>can owe more</strong>, because the risk of going bust is lower.')},
+      mt:{rk:[0, 2, 1], why:[
+        L('Não é o foco desta teoria.', 'Not the focus of this theory.'),
+        L('Fica para quando as ações estão baratas.', 'Saved for when shares are cheap.'),
+        L('Quando as ações estão caras na bolsa, a empresa aproveita e vende ações.', 'When shares are expensive on the market, the company seizes the moment and sells shares.')],
+        p:L('Pelo momento do mercado, quando o preço da ação sobe, a empresa <strong>troca dívida por ações</strong>.', 'Under market timing, when the share price rises, the company <strong>swaps debt for shares</strong>.')}
+    };
+    var doors = document.querySelectorAll('#portas .door');
+    function show(t){
+      each($('door-seg').children, function(b){ var on = b.dataset.t === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+      each(doors, function(d, i){
+        var r = T[t].rk[i], rk = d.querySelector('.rk');
+        rk.textContent = r ? r : '–'; rk.classList.toggle('x', !r);
+        d.classList.toggle('lo', !r);
+        d.querySelector('.why').innerHTML = T[t].why[i] + (i === 2 ? '' : '');
+      });
+      doors[0].querySelector('.why').innerHTML = T[t].why[0];
+      var last = doors[2].querySelector('.why');
+      last.innerHTML = T[t].why[2] + '<br><span style="color:var(--muted); font-size:.8rem">' + T[t].p + '</span>';
+    }
+    each($('door-seg').children, function(b){ b.addEventListener('click', function(){ show(b.dataset.t); }); });
+    show('po');
+  })();
+
+  /* ================= 03 · DOIS GRUPOS ================= */
+  (function(){
+    var G = {
+      law:[
+        {h:L('Orientados a bancos · lei civil', 'Bank-oriented · civil law'), by:L('O credor é mais protegido; o crédito bancário pesa mais.', 'Creditors are better protected; bank credit weighs more.'), f:function(c){ return c.g === 'b'; },
+          li:[L('Proteção ao credor reduz o risco e o custo do empréstimo (La Porta e colegas, 1999).', 'Creditor protection lowers the risk and cost of borrowing (La Porta and colleagues, 1999).'), L('Expectativa da tese: mais crédito no país, mais dívida nas empresas.', 'The thesis’s expectation: more credit in the country, more corporate debt.')]},
+        {h:L('Orientados ao mercado · lei comum', 'Market-oriented · common law'), by:L('O investidor é mais protegido; a bolsa é mais desenvolvida.', 'Investors are better protected; the stock market is more developed.'), f:function(c){ return c.g === 'm'; },
+          li:[L('Com mais informação e regras mais fortes, vender ações fica mais fácil.', 'With more information and stronger rules, selling shares becomes easier.'), L('Expectativa da tese: bolsa mais movimentada, menos dívida (com ressalvas).', 'The thesis’s expectation: busier stock trading, less debt (with caveats).')]}],
+      dev:[
+        {h:L('Emergentes · BRIC', 'Emerging · BRIC'), by:L('Países ainda pouco estudados nessa comparação, segundo a autora.', 'Countries still little studied in this comparison, according to the author.'), f:function(c){ return c.dev === 'e'; },
+          li:[L('Rússia, China e Índia não estavam em estudos anteriores com a mesma pergunta.', 'Russia, China and India were not in earlier studies with the same question.'), L('Misturam os dois grupos: três de bancos e um de mercado (Índia).', 'They mix both groups: three bank countries and one market country (India).')]},
+        {h:L('Desenvolvidos · G5', 'Developed · G5'), by:L('Os cinco estudados por Antoniou, Guney e Paudyal (2008).', 'The five studied by Antoniou, Guney and Paudyal (2008).'), f:function(c){ return c.dev === 'd'; },
+          li:[L('França, Alemanha e Japão de um lado; Reino Unido e EUA do outro.', 'France, Germany and Japan on one side; the UK and the US on the other.'), L('A tese soma os emergentes a esse desenho clássico.', 'The thesis adds the emerging countries to this classic design.')]}]
+    };
+    function show(g){
+      each($('grp-seg').children, function(b){ var on = b.dataset.g === g; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+      ['grp-a', 'grp-b'].forEach(function(id, i){
+        var d = G[g][i], el = $(id);
+        el.style.setProperty('--gc', g === 'law' ? (i ? 'var(--mkt)' : 'var(--bank)') : (i ? '#334155' : '#64748b'));
+        el.querySelector('h3').textContent = d.h;
+        el.querySelector('.by').textContent = d.by;
+        el.querySelector('.flags').innerHTML = C.filter(d.f).map(function(c){ return '<span style="--fc:' + gcol(c) + '">' + c.n + '</span>'; }).join('');
+        el.querySelector('ul').innerHTML = d.li.map(function(t){ return '<li>' + t + '</li>'; }).join('');
+      });
+    }
+    each($('grp-seg').children, function(b){ b.addEventListener('click', function(){ show(b.dataset.g); }); });
+    show('law');
+  })();
+
+  /* ================= 04 · OS DADOS ================= */
+  (function(){
+    var sc = $('obs-scene'), W = 600, KS = 0.42, G = 9, blocks = [];
+    var st = makeStage(sc, W, 150, {ay:'74%', rx:'58deg'});
+    var widths = C.map(function(c){ return Math.sqrt(c.obs) * KS; });
+    var tot = widths.reduce(function(a, b){ return a + b; }, 0) + G * (C.length - 1), x = (W - tot) / 2;
+    C.forEach(function(c, i){
+      var w = widths[i];
+      var b = box({w:w, d:w, x:x, y:100 - w, h:26, c:gcol(c), label:w > 40 ? Math.round(c.obs / 1000) + L(' mil', 'k') : ''});
+      b.addEventListener('click', function(){ if (!M.wasDrag(sc)) show(i); });
+      st.appendChild(b); blocks.push(b);
+      flatLabel(st, c.s, x - 8, 106 + (i % 2) * 16, w + 16);
+      x += w + G;
+    });
+    rotatable(sc, st, -10, 6);
+    function show(i){
+      var c = C[i];
+      blocks.forEach(function(b, j){ b.classList.toggle('active', j === i); });
+      $('obs-panel').innerHTML = '<div class="tag">' + c.n + ' · ' + (c.g === 'b' ? L('bancos', 'banks') : L('mercado', 'market')) + '</div><h3>' + nfmt(c.obs) + L(' observações empresa-ano', ' company-year observations') + '</h3><p>' +
+        fmt(c.obs / OBS_TOT * 100, 1) + L('% da amostra (conta nossa).', '% of the sample (our count).') + '</p>';
+    }
+    show(5);
+  })();
+
+  /* ================= 05 · QUANTO DEVEM ================= */
+  (function(){
+    var wrap = $('lev-bars'), MAX = 32, rows = [];
+    C.forEach(function(c){
+      var r = document.createElement('div');
+      r.className = 'pbar';
+      r.innerHTML = '<span>' + c.n + '</span><span class="tr"><i style="width:0; background:' + gcol(c) + '"></i><span class="avg" style="left:' + (LEV_AVG / MAX * 100) + '%"></span></span><b>' + fmt(c.lev, 1) + '%</b>';
+      wrap.appendChild(r); rows.push({c:c, el:r});
+    });
+    function order(o){
+      each($('lev-seg').children, function(b){ var on = b.dataset.o === o; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+      var s = rows.slice().sort(function(a, b){
+        if (o === 'grp' && a.c.g !== b.c.g) return a.c.g === 'b' ? -1 : 1;
+        return b.c.lev - a.c.lev;
+      });
+      s.forEach(function(r){ wrap.appendChild(r.el); });
+    }
+    each($('lev-seg').children, function(b){ b.addEventListener('click', function(){ order(b.dataset.o); }); });
+    order('lev');
+    var done = false;
+    new IntersectionObserver(function(es){
+      if (done || !es[0].isIntersecting) return; done = true;
+      rows.forEach(function(r){ r.el.querySelector('.tr i').style.width = (r.c.lev / MAX * 100) + '%'; });
+    }, {threshold:.3}).observe(wrap);
+  })();
+
+  /* ================= 06 · APOSTAS ================= */
+  (function(){
+    function cnt(arr, lim){ var u = [], d = []; arr.forEach(function(e, i){ var x = eff(e, lim); if (x === 'u') u.push(C[i].n); if (x === 'd') d.push(C[i].n); }); return {u:u, d:d}; }
+    var BETS = [
+      {q:L('Empresa que lucra mais deve…', 'A company that earns more owes…'), th:L('Hierarquia: menos. Equilíbrio e fluxo de caixa livre: mais.', 'Pecking order: less. Trade-off and free cash flow: more.'), r:cnt(F[0].book)},
+      {q:L('Empresa com mais chances de crescer deve…', 'A company with more growth prospects owes…'), th:L('Flexibilidade, momento do mercado e equilíbrio: menos. Combinar fontes: mais.', 'Flexibility, market timing and trade-off: less. Combining sources: more.'), r:cnt(F[1].book)},
+      {q:L('Empresa maior deve…', 'A bigger company owes…'), th:L('Equilíbrio: mais (risco menor de quebrar). Titman e Wessels (1988): menos.', 'Trade-off: more (lower risk of going bust). Titman and Wessels (1988): less.'), r:cnt(F[3].book)},
+      {q:L('Num país com mais crédito bancário, a empresa deve…', 'In a country with more bank credit, a company owes…'), th:L('Proteção ao credor: mais.', 'Creditor protection: more.'), r:cnt(ORI.book.cred)}
+    ];
+    function part(t, a){ return '<b>' + t + (a.length ? L(' em ', ' in ') + a.length + '</b> (' + names(a) + ')' : L(': nenhum país', ': no country') + '</b>'); }
+    var box2 = $('bets'), score = 0, answered = 0;
+    BETS.forEach(function(b, i){
+      var maj = b.r.u.length > b.r.d.length ? 'u' : b.r.d.length > b.r.u.length ? 'd' : 's';
+      var el = document.createElement('div');
+      el.className = 'bet';
+      el.innerHTML = '<div class="q">' + b.q + '</div><div class="th">' + b.th + '</div><div class="opts"><button data-a="u">' + L('↑ mais dívida', '↑ more debt') + '</button><button data-a="d">' + L('↓ menos dívida', '↓ less debt') + '</button></div>' +
+        '<div class="res">' + part(L('Mais dívida', 'More debt'), b.r.u) + '; ' + part(L('menos dívida', 'less debt'), b.r.d) + '.' +
+        (maj === 's' ? ' ' + L('Empate: depende do país.', 'A tie: it depends on the country.') : '') + '</div>';
+      each(el.querySelectorAll('.opts button'), function(btn){
+        btn.addEventListener('click', function(){
+          if (el.classList.contains('done')) return;
+          el.classList.add('done'); btn.classList.add('pick');
+          each(el.querySelectorAll('.opts button'), function(x){ x.disabled = true; });
+          answered++;
+          if (btn.dataset.a === maj) score++;
+          $('bet-score').innerHTML = answered < BETS.length ? L('Respondidas: ', 'Answered: ') + answered + L(' de ', ' of ') + BETS.length :
+            '<strong>' + L('Você acertou a maioria dos países em ', 'You matched most countries in ') + score + L(' de 3 apostas', ' of 3 bets') + '</strong>' + L(' (a do crédito empatou: não tem lado certo).', ' (the credit one was a tie: there is no right side).');
+        });
+      });
+      box2.appendChild(el);
+    });
+  })();
+
+  /* ================= 07 · LUCRO ================= */
+  (function(){
+    var sc = $('prof-scene'), CW = 58, GAP = 22, K = 300, H = 72, bars = [], mode = 'book';
+    var W = C.length * CW + GAP;
+    var st = makeStage(sc, W, 150, {ay:'72%', rx:'60deg'});
+    C.forEach(function(c, i){
+      var x = i * CW + (c.g === 'm' ? GAP : 0);
+      var b = box({w:40, d:40, x:x + 9, y:40, h:3, c:gcol(c)});
+      b.addEventListener('click', function(){ if (!M.wasDrag(sc)) pick(i); });
+      st.appendChild(b); bars.push(b);
+      flatLabel(st, c.s, x, 88, CW);
+    });
+    flatLabel(st, L('Bancos', 'Banks'), 0, 112, 6 * CW).classList.add('gb');
+    flatLabel(st, L('Mercado', 'Market'), 6 * CW + GAP, 112, 3 * CW).classList.add('gm');
+    rotatable(sc, st, -12, 8);
+    function draw(m){
+      mode = m;
+      each($('prof-seg').children, function(b){ var on = b.dataset.m === m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+      F[0][m].forEach(function(e, i){
+        var b = bars[i], sig = e[1] < 0.05, h = m === 'book' ? Math.max(Math.abs(e[0]) * K, 6) : (sig ? H : 10);
+        b.classList.toggle('off', !sig);
+        b.style.setProperty('--c', sig && e[0] > 0 ? 'var(--up)' : gcol(C[i]));
+        b.style.setProperty('--h', h + 'px');
+        b.querySelector('.f-front').innerHTML = '<span class="face-label">' + (m === 'book' ? fmt(e[0], 2) : (sig ? (e[0] > 0 ? '+' : '−') : '')) + '</span>';
+      });
+      var r = F[0][m].map(function(e){ return eff(e); });
+      var dn = r.filter(function(x){ return x === 'd'; }).length;
+      $('prof-note').innerHTML = m === 'book' ?
+        L('Altura = tamanho do coeficiente (Tabela 4): pontos percentuais de dívida sobre o ativo para cada ponto a mais de lucro sobre o ativo (leitura nossa das unidades, as duas em %). Vidro: sem efeito a 5%. Com efeito de cada ano.', 'Height = size of the coefficient (Table 4): percentage points of debt over assets for each extra point of profit over assets (our reading of the units, both in %). Glass: no effect at 5%. With a year effect.') :
+        L('Tabela 5. Pela medida de mercado, os coeficientes são minúsculos (de −0,016 a +0,0015), então a altura só mostra se houve efeito. Coluna escura: mais dívida (China).', 'Table 5. On the market measure, the coefficients are tiny (from −0.016 to +0.0015), so height only shows whether there was an effect. Dark column: more debt (China).');
+      $('prof-panel').innerHTML = '<div class="tag">' + (m === 'book' ? L('Pelo balanço', 'Balance sheet') : L('Pelo valor de mercado', 'Market value')) + '</div><h3>' + L('Menos dívida em ', 'Less debt in ') + dn + L(' de 9 países', ' of 9 countries') + '</h3><p>' + (m === 'book' ? FNOTE.rent : FNOTE.rentm) + '</p>';
+    }
+    function pick(i){
+      var c = C[i], e = F[0][mode][i], x = eff(e);
+      bars.forEach(function(b, j){ b.classList.toggle('active', j === i); });
+      $('prof-panel').innerHTML = '<div class="tag">' + c.n + ' · ' + (mode === 'book' ? L('balanço', 'balance sheet') : L('mercado', 'market')) + '</div><h3>' +
+        (x === 'd' ? L('Lucro maior, dívida menor', 'More profit, less debt') : x === 'u' ? L('Lucro maior, dívida maior', 'More profit, more debt') : L('Sem efeito a 5%', 'No effect at 5%')) + '</h3><p>β = ' + fmt(e[0], 4) + ' · p ' + pfmt(e[1]) + '</p>' +
+        (mode === 'book' && x === 'd' ? '<p>' + L('Em média, 1 ponto a mais de lucro sobre o ativo veio com ', 'On average, 1 extra point of profit over assets came with ') + fmt(-e[0], 2) + L(' ponto a menos de dívida sobre o ativo (leitura nossa).', ' point less of debt over assets (our reading).') + '</p>' : '');
+    }
+    each($('prof-seg').children, function(b){ b.addEventListener('click', function(){ draw(b.dataset.m); }); });
+    draw('book');
+  })();
+
+  /* ================= 08 · TABULEIRO ================= */
+  (function(){
+    var sc = $('board-scene'), CW = 50, RH = 36, X0 = 104, GAP = 16, HS = 44, cells = [], mode = 'book', cur = -1;
+    var st = makeStage(sc, X0 + C.length * CW + GAP, F.length * RH + 56, {ay:'64%', rx:'56deg'});
+    F.forEach(function(f, ri){
+      flatLabel(st, f.s, 0, ri * RH + 10, X0 - 10).classList.add('rl');
+      C.forEach(function(c, ci){
+        var b = box({w:38, d:26, x:X0 + ci * CW + (c.g === 'm' ? GAP : 0) + 6, y:ri * RH + 5, h:3, c:'var(--ns)'});
+        b.dataset.r = ri; st.appendChild(b); cells.push(b);
+      });
+    });
+    C.forEach(function(c, ci){ flatLabel(st, c.s, X0 + ci * CW + (c.g === 'm' ? GAP : 0) - 4, F.length * RH + 4, CW + 8); });
+    flatLabel(st, L('bancos', 'banks'), X0, F.length * RH + 26, 6 * CW).classList.add('gb');
+    flatLabel(st, L('mercado', 'market'), X0 + 6 * CW + GAP, F.length * RH + 26, 3 * CW).classList.add('gm');
+    rotatable(sc, st, -14, 8);
+    var chips = $('board-chips');
+    chips.innerHTML = '<button class="chip" data-r="-1" aria-pressed="true">' + L('Todos', 'All') + '</button>' + F.map(function(f, i){ return '<button class="chip" data-r="' + i + '" aria-pressed="false">' + f.s + '</button>'; }).join('');
+    function draw(){
+      F.forEach(function(f, ri){
+        f[mode].forEach(function(e, ci){
+          var b = cells[ri * C.length + ci], x = eff(e);
+          b.style.setProperty('--c', ECOL[x]);
+          b.style.setProperty('--h', (x ? HS : 3) + 'px');
+          b.classList.toggle('hatch', x === 'z');
+          b.querySelector('.f-front').innerHTML = x ? '<span class="face-label" style="color:' + (x === 'u' ? '#fff' : 'var(--ink)') + '">' + (x === 'u' ? '+' : x === 'd' ? '−' : '?') + '</span>' : '';
+        });
+      });
+      show(cur);
+    }
+    function show(ri){
+      cur = ri;
+      each(chips.children, function(c){ c.setAttribute('aria-pressed', +c.dataset.r === ri); });
+      cells.forEach(function(b){ b.classList.toggle('dim', ri >= 0 && +b.dataset.r !== ri); });
+      var md = mode === 'book' ? L('pelo balanço', 'balance sheet') : L('pelo valor de mercado', 'market value');
+      if (ri < 0){
+        var u = 0, d = 0, z = 0;
+        F.forEach(function(f){ f[mode].forEach(function(e){ var x = eff(e); if (x === 'u') u++; if (x === 'd') d++; if (x === 'z') z++; }); });
+        $('board-panel').innerHTML = '<div class="tag">' + L('81 casas · ', '81 squares · ') + md + '</div><h3>' + (u + d + z) + L(' efeitos a 5%', ' effects at 5%') + '</h3>' +
+          '<div class="cnt"><span><i class="sw" style="background:var(--up)"></i>' + u + L(' com mais dívida', ' with more debt') + '</span><span><i class="sw" style="background:var(--down)"></i>' + d + L(' com menos dívida', ' with less debt') + '</span>' + (z ? '<span>' + z + L(' de sinal ilegível', ' with unreadable sign') + '</span>' : '') + '</div>' +
+          '<p>' + L('Lucro e chances de crescer vêm com menos dívida em seis ou mais países nas duas medidas; o tamanho, só pelo balanço. Para a autora, em boa parte dos fatores “o sinal depende do país investigado”.', 'Profit and growth prospects come with less debt in six or more countries on both measures; size, only by the balance sheet. For the author, for many factors “the sign depends on the country investigated”.') + '</p>';
+        return;
+      }
+      var f = F[ri], up = [], dn = [], zz = [];
+      f[mode].forEach(function(e, i){ var x = eff(e); if (x === 'u') up.push(C[i].n); if (x === 'd') dn.push(C[i].n); if (x === 'z') zz.push(C[i].n); });
+      $('board-panel').innerHTML = '<div class="tag">' + f.n + ' · ' + md + '</div><p style="font-size:.84rem; color:var(--muted)">' + f.d + '</p>' +
+        '<div class="cnt"><span><i class="sw" style="background:var(--up)"></i>' + L('Mais dívida: ', 'More debt: ') + names(up) + '</span><span><i class="sw" style="background:var(--down)"></i>' + L('Menos dívida: ', 'Less debt: ') + names(dn) + '</span>' + (zz.length ? '<span>' + L('Sinal ilegível: ', 'Unreadable sign: ') + names(zz) + '</span>' : '') + '</div>' +
+        (mode === 'book' ? '<p>' + FNOTE[f.k] + '</p>' : '');
+    }
+    each(chips.children, function(c){ c.addEventListener('click', function(){ show(+c.dataset.r); }); });
+    each($('board-seg').children, function(b){ b.addEventListener('click', function(){
+      mode = b.dataset.m;
+      each($('board-seg').children, function(x){ var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+      draw();
+    }); });
+    draw();
+  })();
+
+  /* ================= 09 · TAMANHO ================= */
+  (function(){
+    var wrap = $('size-bars'), MAX = 17, rows = [];
+    function row(label, e, c, tot){
+      var r = document.createElement('div');
+      r.className = 'dvr' + (tot ? ' tot hide' : '');
+      r.innerHTML = '<span>' + label + '</span><span class="trk"><i class="bar"></i><b class="val"></b></span>';
+      wrap.appendChild(r);
+      rows.push({el:r, e:e, c:c});
+      return r;
+    }
+    var totRow = row(L('Todos juntos', 'All together'), SIZE_TOT, 'var(--ink)', true);
+    C.forEach(function(c, i){ row(c.n, F[3].book[i], gcol(c)); });
+    function draw(){
+      rows.forEach(function(r){
+        var v = r.e[0], sig = r.e[1] < 0.05, w = Math.abs(v) / MAX * 50, bar = r.el.querySelector('.bar'), val = r.el.querySelector('.val');
+        bar.style.background = sig ? r.c : 'color-mix(in srgb, ' + r.c + ' 25%, white)';
+        bar.style.left = (v < 0 ? 50 - w : 50) + '%';
+        bar.style.width = w + '%';
+        val.textContent = (v > 0 ? '+' : '') + fmt(v, 2) + (sig ? '' : ' (n.s.)');
+        if (v < 0){ val.style.left = 'auto'; val.style.right = 'calc(' + (50 + w) + '% + 6px)'; }
+        else { val.style.right = 'auto'; val.style.left = 'calc(' + (50 + w) + '% + 6px)'; }
+      });
+    }
+    var CALL = {
+      pais:L('País a país: menos dívida nas maiores em seis países, mais só nos EUA; no Brasil e na Rússia, sem efeito. A autora explica pelo lucro: o tamanho é medido pelas vendas, que andam com ele.', 'Country by country: less debt in larger companies in six countries, more only in the US; in Brazil and Russia, no effect. The author explains it through profit: size is measured by sales, which move with it.'),
+      tot:L('Todos juntos, o sinal vira: +4,86. Leitura nossa: o painel único mistura países muito diferentes (os EUA, onde o efeito é o maior, são 17% das observações), e a média do conjunto não é a de nenhum país.', 'All together, the sign flips: +4.86. Our reading: the single panel mixes very different countries (the US, where the effect is largest, is 17% of the observations), and the pooled average is not that of any country.')
+    };
+    function view(v){
+      each($('size-seg').children, function(b){ var on = b.dataset.v === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+      totRow.classList.toggle('hide', v !== 'tot');
+      $('size-call').innerHTML = CALL[v];
+    }
+    each($('size-seg').children, function(b){ b.addEventListener('click', function(){ view(b.dataset.v); }); });
+    draw(); view('pais');
+  })();
+
+  /* ================= 10 · BANCOS × BOLSA ================= */
+  (function(){
+    var sc = $('ori-scene'), CW = 50, RH = 54, X0 = 118, GAP = 16, HS = 50, HP = 20, cells = [], mode = 'book', KEYS = ['liq', 'cred'];
+    var st = makeStage(sc, X0 + C.length * CW + GAP, 2 * RH + 56, {ay:'66%', rx:'56deg'});
+    KEYS.forEach(function(k, ri){
+      flatLabel(st, ORI_N[k], 0, ri * RH + 16, X0 - 10).classList.add('rl');
+      C.forEach(function(c, ci){
+        var b = box({w:38, d:38, x:X0 + ci * CW + (c.g === 'm' ? GAP : 0) + 6, y:ri * RH + 6, h:3, c:'var(--ns)'});
+        b.addEventListener('click', function(){ if (!M.wasDrag(sc)) pick(ri, ci); });
+        st.appendChild(b); cells.push(b);
+      });
+    });
+    C.forEach(function(c, ci){ flatLabel(st, c.s, X0 + ci * CW + (c.g === 'm' ? GAP : 0) - 4, 2 * RH + 2, CW + 8); });
+    flatLabel(st, L('bancos', 'banks'), X0, 2 * RH + 24, 6 * CW).classList.add('gb');
+    flatLabel(st, L('mercado', 'market'), X0 + 6 * CW + GAP, 2 * RH + 24, 3 * CW).classList.add('gm');
+    rotatable(sc, st, -12, 7);
+    function draw(){
+      KEYS.forEach(function(k, ri){
+        ORI[mode][k].forEach(function(e, ci){
+          var b = cells[ri * C.length + ci], x5 = eff(e), x10 = eff(e, 0.10), x = x5 || x10;
+          b.style.setProperty('--c', ECOL[x]);
+          b.style.setProperty('--h', (x5 ? HS : x10 ? HP : 3) + 'px');
+          b.classList.toggle('pista', !x5 && !!x10);
+          b.querySelector('.f-front').innerHTML = x ? '<span class="face-label" style="color:' + (x === 'u' && x5 ? '#fff' : 'var(--ink)') + '">' + (x === 'u' ? '+' : '−') + '</span>' : '';
+        });
+      });
+      summary();
+    }
+    function list(k, sgn){
+      var a5 = [], a10 = [];
+      ORI[mode][k].forEach(function(e, i){ var x5 = eff(e), x10 = eff(e, 0.10); if (x5 === sgn) a5.push(C[i].n); else if (!x5 && x10 === sgn) a10.push(C[i].n + L(' (pista)', ' (hint)')); });
+      return names(a5.concat(a10));
+    }
+    function summary(){
+      cells.forEach(function(b){ b.classList.remove('active'); });
+      $('ori-panel').innerHTML = '<div class="tag">' + (mode === 'book' ? L('Pelo balanço · Tabela 9', 'Balance sheet · Table 9') : L('Pelo valor de mercado · Tabela 10', 'Market value · Table 10')) + '</div>' +
+        '<p><strong>' + ORI_N.cred + '</strong> · ' + L('mais dívida: ', 'more debt: ') + list('cred', 'u') + '; ' + L('menos dívida: ', 'less debt: ') + list('cred', 'd') + '.</p>' +
+        '<p><strong>' + ORI_N.liq + '</strong> · ' + L('mais dívida: ', 'more debt: ') + list('liq', 'u') + '; ' + L('menos dívida: ', 'less debt: ') + list('liq', 'd') + '.</p>';
+    }
+    function pick(ri, ci){
+      var k = KEYS[ri], e = ORI[mode][k][ci], c = C[ci], x5 = eff(e), x10 = eff(e, 0.10);
+      cells.forEach(function(b, j){ b.classList.toggle('active', j === ri * C.length + ci); });
+      $('ori-panel').innerHTML = '<div class="tag">' + c.n + ' · ' + (c.g === 'b' ? L('bancos', 'banks') : L('mercado', 'market')) + '</div><h3>' + ORI_N[k] + ': ' +
+        (x5 ? (x5 === 'u' ? L('mais dívida', 'more debt') : L('menos dívida', 'less debt')) : x10 ? (x10 === 'u' ? L('pista de mais dívida', 'hint of more debt') : L('pista de menos dívida', 'hint of less debt')) : L('sem efeito', 'no effect')) + '</h3><p>β = ' + fmt(e[0], 4) + ' · p ' + pfmt(e[1]) + '</p>';
+    }
+    each($('ori-seg').children, function(b){ b.addEventListener('click', function(){
+      mode = b.dataset.m;
+      each($('ori-seg').children, function(x){ var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
+      draw();
+    }); });
+    draw();
+  })();
+
+  /* ================= 11 · O ANO APAGA ================= */
+  (function(){
+    var LO = Math.log10(0.0001), HI = 0;
+    function pos(p){ return (Math.log10(Math.max(p, 0.0001)) - LO) / (HI - LO) * 100; }
+    var ROWS = [['book', 'liq'], ['book', 'cred'], ['mkt', 'liq'], ['mkt', 'cred']];
+    var ch = $('pchart');
+    ch.innerHTML = ROWS.map(function(r){
+      return '<div class="prow"><span>' + ORI_N[r[1]] + ' · ' + (r[0] === 'book' ? L('balanço', 'balance sheet') : L('mercado', 'market')) + '</span><span class="trk"><span class="zone" style="width:' + pos(0.05) + '%"></span><i class="pd"></i><b class="pl"></b></span></div>';
+    }).join('');
+    $('paxis').innerHTML = [0.0001, 0.001, 0.01, 0.05, 0.1, 1].map(function(p){ return '<span style="left:' + pos(p) + '%">' + (p === 0.0001 ? '&lt; ' + fmt(0.001, 3) : fmt(p, p < 0.01 ? 3 : 2)) + '</span>'; }).join('').replace(/<span style="left:0%">[^<]*<\/span>/, '');
+    var dots = ch.querySelectorAll('.pd'), labs = ch.querySelectorAll('.pl');
+    function show(y){
+      each($('year-seg').children, function(b){ var on = b.dataset.y === y; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+      ROWS.forEach(function(r, i){
+        var e = YEAR[y][r[0]][r[1]], p = Math.max(e[1], 0.0002);
+        dots[i].style.left = pos(p) + '%';
+        dots[i].style.background = e[1] < 0.05 ? (e[0] > 0 ? 'var(--up)' : 'var(--down)') : '#fff';
+        labs[i].style.left = pos(p) + '%';
+        labs[i].innerHTML = 'p ' + pfmt(e[1]);
+      });
+      $('year-panel').innerHTML = y === 'a' ?
+        '<div class="tag">' + L('Sem o efeito do ano · Tabela 8, painel A', 'Without the year effect · Table 8, panel A') + '</div><p>' + L('Pelo balanço, a bolsa mais movimentada vem com mais dívida e o crédito bancário, com menos; pelo mercado, só o crédito, com menos dívida. Ponto cheio: significativo (escuro, mais dívida; cinza, menos).', 'By the balance sheet, busier stock trading comes with more debt and bank credit with less; by the market, only credit, with less debt. Solid dot: significant (dark, more debt; grey, less).') + '</p>' :
+        '<div class="tag">' + L('Com o efeito do ano · Tabela 8, painel B', 'With the year effect · Table 8, panel B') + '</div><p>' + L('Os quatro pontos passam para a direita da linha: nenhum efeito a 5%. Leitura nossa: o giro da bolsa e o crédito são iguais para todas as empresas de um país num ano, e o efeito do ano absorve boa parte do que eles variam. A autora diz que a tabela “não mostra fortes alterações” nos fatores da empresa.', 'All four dots move right of the line: no effect at 5%. Our reading: stock trading and credit are the same for every company in a country in a given year, and the year effect absorbs much of how they vary. The author notes the table “shows no strong changes” in the company factors.') + '</p>';
+    }
+    each($('year-seg').children, function(b){ b.addEventListener('click', function(){ show(b.dataset.y); }); });
+    show('a');
+  })();
+
+  M.init();
+})();
+</script>
+</body>
+</html>
