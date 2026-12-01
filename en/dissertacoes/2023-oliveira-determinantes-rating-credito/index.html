@@ -1,0 +1,909 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What lifts a credit rating? · PPGA Interativo</title>
+<meta name="description" content="The master's dissertation by Nazário Augusto de Oliveira (PPGA Mackenzie, 2023) on what explains the credit rating of 240 large US companies rated by S&amp;P and whether that rating works as a measure of performance, explained in 12 interactive screens.">
+<link rel="alternate" hreflang="pt-BR" href="../../../dissertacoes/2023-oliveira-determinantes-rating-credito/">
+<link rel="alternate" hreflang="en" href="./">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%23e80734%22/><text x=%2216%22 y=%2222%22 font-family=%22Georgia%22 font-size=%2213%22 font-weight=%22700%22 fill=%22white%22 text-anchor=%22middle%22>A+</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:ital,wght@0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../assets/motor.css">
+<link rel="stylesheet" href="../../../assets/ods.css">
+<style>
+  /* Motor compartilhado em assets/motor.css. Aqui: cores de conceito e componentes desta dissertação. */
+  :root{
+    --hit:var(--red);      /* fatores que pesaram na nota */
+    --miss:#cbd5e1;        /* fatores sem efeito claro */
+    --biz:var(--red);      /* risco do negócio (S&P) */
+    --fin:var(--navy);     /* risco financeiro (S&P) */
+    --inv:#1f3b73; --spec:#c81e3c;
+  }
+  .note{font-size:.78rem; color:var(--muted); border-left:3px solid var(--neutral); padding:4px 0 4px 12px; margin-top:14px;}
+  .note b{color:var(--ink-2);}
+  .ilus{display:inline-block; font-size:.64rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; background:#fef3c7; color:#92400e; border-radius:5px; padding:2px 7px; vertical-align:2px;}
+  .panel{background:var(--card); border:1px solid var(--border); border-radius:14px; padding:14px 18px; box-shadow:var(--shadow);}
+  .panel h3{font-size:1.02rem; margin-bottom:6px; color:var(--ink);}
+  .panel .tag{font-size:.7rem; letter-spacing:.12em; text-transform:uppercase; font-weight:700; color:var(--muted); margin-bottom:4px;}
+  .panel p{margin:0 0 8px; font-size:.88rem;}
+  .panel p:last-child{margin-bottom:0;}
+  .seg{display:inline-flex; flex-wrap:wrap; border:1px solid var(--border); border-radius:999px; padding:3px; background:var(--card); gap:2px;}
+  .seg button{border:0; background:transparent; border-radius:999px; padding:7px 14px; font-size:.84rem; cursor:pointer; color:var(--ink-2); font-family:inherit;}
+  .seg button[aria-pressed="true"]{background:var(--ink); color:#fff;}
+  .stats{display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; margin-top:14px;}
+  .stat{background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px 14px;}
+  .stat b{display:block; font-family:var(--serif); font-size:1.3rem; color:var(--ink); line-height:1.2;}
+  .stat span{font-size:.76rem; color:var(--muted); line-height:1.35; display:block;}
+  @media (max-width:520px){ .stats{grid-template-columns:1fr 1fr;} }
+  svg text{font-family:var(--sans);}
+  .svgbox{width:100%; display:block; background:var(--card); border:1px solid var(--border); border-radius:14px;}
+  .chipbtn{border:1px solid var(--border); background:var(--card); border-radius:999px; padding:7px 13px; font-size:.82rem; cursor:pointer; font-family:inherit; color:var(--ink-2);}
+  .chipbtn[aria-pressed="true"]{background:var(--ink); color:#fff; border-color:var(--ink);}
+
+  /* ---------- 01 · Capa ---------- */
+  #capa h1{font-size:clamp(2rem, 4vw, 2.7rem);}
+  .meta{display:grid; gap:2px; margin-top:18px; font-size:.88rem; color:var(--muted);}
+  .meta b{color:var(--ink); font-weight:600;}
+  .cap-legend{font-size:.78rem; color:var(--muted); text-align:center; margin-top:6px; max-width:36em; margin-left:auto; margin-right:auto;}
+  #hero-scene{perspective:2000px;}
+  #hero-scene .floor-label{font-size:13px; font-weight:600; color:var(--muted); text-align:center; line-height:1.1;}
+  #hero-scene .slab{cursor:pointer;}
+  #hero-scene .slab.active{--oz:14px;}
+  .zline{position:absolute; left:0; top:0; border:2px dashed var(--red); background:rgba(232,7,52,.07); pointer-events:none;}
+  #hero-cap{min-height:2.6em; font-size:.84rem; text-align:center; color:var(--ink-2); margin-top:2px;}
+  #hero-cap b{color:var(--ink);}
+
+  /* ---------- 02 · Régua de 22 degraus ---------- */
+  #ladder-svg .seg-r{cursor:pointer;}
+  #ladder-svg .seg-r:focus{outline:none;}
+  #ladder-svg .seg-r:focus-visible rect.hit{stroke:var(--ink); stroke-width:1.5;}
+  #ladder-svg .seg-r.on rect.hit{fill:#e2e8f0;}
+  #ladder-panel{min-height:150px; margin-top:12px;}
+  .gradebadge{display:inline-block; font-size:.7rem; font-weight:700; border-radius:6px; padding:2px 8px; color:#fff; margin-left:6px; vertical-align:2px;}
+
+  /* ---------- 03 · Quem usa a nota ---------- */
+  .uses{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px;}
+  @media (max-width:560px){ .uses{grid-template-columns:1fr;} }
+  .use{background:var(--card); border:1px solid var(--border); border-radius:14px; padding:12px 14px; text-align:left; cursor:pointer; font-family:inherit; color:var(--ink-2); border-top:5px solid var(--uc, var(--ink)); box-shadow:var(--shadow);}
+  .use h3{font-size:.95rem; margin:0 0 2px; color:var(--ink);}
+  .use .q{font-size:.8rem; color:var(--muted);}
+  .use .a{display:none; font-size:.82rem; margin-top:8px; line-height:1.45;}
+  .use[aria-expanded="true"] .a{display:block;}
+  .use[aria-expanded="true"] .q{display:none;}
+
+  /* ---------- 04 · A base ---------- */
+  #base-svg{margin-top:12px;}
+  .range-row{display:grid; grid-template-columns:9.5em 1fr; gap:10px; align-items:center; font-size:.8rem; margin-top:8px;}
+  .range-row b{color:var(--ink); font-weight:600;}
+
+  /* ---------- 05 · Apostas ---------- */
+  .bets{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px;}
+  @media (min-width:1100px){ .bets{grid-template-columns:repeat(2, 1fr);} }
+  .bet{display:flex; gap:10px; align-items:flex-start; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:9px 12px; text-align:left; cursor:pointer; font-family:inherit; color:var(--ink-2); font-size:.8rem; line-height:1.35;}
+  .bet .box{flex:none; width:20px; height:20px; border-radius:6px; border:2px solid var(--neutral); display:grid; place-items:center; font-size:.8rem; font-weight:700; color:#fff; margin-top:1px;}
+  .bet b{display:block; color:var(--ink); font-size:.86rem;}
+  .bet[aria-pressed="true"]{border-color:var(--ink);}
+  .bet[aria-pressed="true"] .box{background:var(--ink); border-color:var(--ink);}
+  .bet[aria-pressed="true"] .box::after{content:'✓';}
+  .bet .res{display:none; margin-top:4px; font-size:.74rem; font-weight:600;}
+  .revealed .bet{cursor:default;}
+  .revealed .bet .res{display:block;}
+  .revealed .bet.yes{border-color:var(--hit); background:#fff5f7;}
+  .revealed .bet.yes .res{color:var(--hit);}
+  .revealed .bet.no .res{color:var(--muted);}
+  .revealed .bet.out .res{color:var(--ink-2);}
+  #bet-score{min-height:1.5em; font-size:.92rem; margin-top:10px; color:var(--ink);}
+  .bet-ctrl{display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;}
+
+  /* ---------- 06 · Um a um × juntos ---------- */
+  #corr-svg{margin-top:12px;}
+  #corr-panel{min-height:96px; margin-top:12px;}
+
+  /* ---------- 07 · Simulador ---------- */
+  .sim{display:grid; gap:14px; margin-top:16px;}
+  .sim label{display:block; font-size:.84rem; color:var(--ink-2);}
+  .sim label b{color:var(--ink);}
+  .sim input[type=range]{width:100%; accent-color:var(--red);}
+  .sim .val{float:right; font-family:var(--serif); font-weight:700; color:var(--ink);}
+  .presets{display:flex; gap:8px; flex-wrap:wrap;}
+  #sim-out{font-size:.92rem; margin-top:10px; min-height:3em;}
+  #sim-out b{font-family:var(--serif);}
+
+  /* ---------- 08 · Escore Z ---------- */
+  .zf{display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-family:var(--serif); font-size:1.05rem; margin-top:14px;}
+  .zf button{font-family:var(--sans); border:1px solid var(--border); background:var(--card); border-radius:10px; padding:8px 10px; cursor:pointer; font-size:.84rem; color:var(--ink-2); box-shadow:var(--shadow);}
+  .zf button .w{display:block; font-family:var(--serif); font-weight:900; font-size:1.05rem; color:var(--navy);}
+  .zf button[aria-pressed="true"]{border-color:var(--red); outline:2px solid var(--red);}
+  .zf button.profit .w{color:var(--red);}
+  #z-panel{min-height:120px; margin-top:12px;}
+
+  /* ---------- 09 · Nota como régua ---------- */
+  #p-svg{margin-top:12px;}
+  #p-panel{min-height:110px; margin-top:12px;}
+
+  /* ---------- 10 · Torre da agência ---------- */
+  #tower-scene{perspective:1800px;}
+  #tower-scene .slab .top-label{font-size:13px; font-weight:700; color:#fff; text-align:center; line-height:1.1; padding:2px;}
+  #tower-scene .slab .face-label{font-size:13px; font-weight:700; color:#fff;}
+  #tower-scene .slab.hide > i{opacity:0;}
+  #tower-scene .slab.cur{--oz:10px;}
+  .stepper{display:flex; gap:8px; align-items:center; margin-top:12px; flex-wrap:wrap;}
+  .stepper .pos{font-size:.82rem; color:var(--muted); min-width:5em;}
+  #tower-panel{min-height:150px; margin-top:12px;}
+
+  /* ---------- 11 · Matriz da âncora ---------- */
+  .mx{display:grid; grid-template-columns:7.2em repeat(6, minmax(0, 1fr)); gap:3px; margin-top:12px; font-size:.74rem;}
+  .mx .h{font-weight:600; color:var(--muted); text-align:center; align-self:end; line-height:1.15; padding:2px 0 4px;}
+  .mx .rh{text-align:right; padding-right:6px; align-self:center; line-height:1.15;}
+  .mx button{border:0; border-radius:6px; padding:9px 2px; font-family:inherit; font-size:.76rem; font-weight:600; cursor:pointer; color:#fff; line-height:1.15; min-width:0;}
+  .mx button[aria-pressed="true"]{outline:3px solid var(--ink); outline-offset:1px;}
+  .mx button.az::after{content:'★'; display:block; font-size:.62rem;}
+  @media (max-width:560px){ .mx{grid-template-columns:4.2em repeat(6, minmax(0, 1fr)); font-size:.6rem;} .mx .h .w{display:none;} .mx button{font-size:.62rem; padding:8px 1px;} }
+  #mx-panel{min-height:96px; margin-top:12px;}
+
+  /* ---------- 12 · Créditos ---------- */
+  .cards4{display:grid; grid-template-columns:1fr; gap:10px; margin-top:6px;}
+  @media (min-width:700px){ .cards4{grid-template-columns:1fr 1fr;} }
+  @media (min-width:1100px){ .cards4{grid-template-columns:repeat(4, 1fr);} }
+  .pcard{background:var(--card); border-radius:12px; padding:12px 14px; box-shadow:var(--shadow); border-top:5px solid var(--pc, var(--ink));}
+  .pcard h3{font-size:.92rem; margin-bottom:4px; color:var(--ink);}
+  .pcard p{margin:0; font-size:.76rem; line-height:1.45; color:var(--ink-2);}
+  .end{display:grid; grid-template-columns:1fr; gap:22px; margin-top:18px;}
+  @media (min-width:920px){ .end{grid-template-columns:1.15fr .85fr; gap:40px;} }
+  .end h3{font-size:1.05rem; margin-bottom:4px;}
+  .limits{display:grid; gap:6px; margin:6px 0 0; padding:0; list-style:none;}
+  .limits li{padding:6px 12px; background:var(--card); border:1px solid var(--border); border-radius:10px; font-size:.78rem; color:var(--ink-2); line-height:1.42;}
+  .limits li b{color:var(--ink);}
+  .limits li em{font-style:normal; font-size:.68rem; color:var(--muted); white-space:nowrap;}
+  .cite{font-size:.8rem; color:var(--muted); background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px 14px; line-height:1.55; margin-top:6px;}
+  .cite b{color:var(--ink);}
+</style>
+<!-- Contagem anônima de visitas (GoatCounter, sem cookies) -->
+<script data-goatcounter="https://ppga-interativo.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body data-meta="../../../dissertacoes/2023-oliveira-determinantes-rating-credito/meta.json">
+
+<header class="topbar">
+  <a class="brand" href="../../../"><span class="sq">PPGA</span><span>PPGA<br>Interativo</span></a>
+  <div class="counter">
+    <a class="lang" href="../../../dissertacoes/2023-oliveira-determinantes-rating-credito/" hreflang="pt-BR" lang="pt-BR" title="Ler em português"><img class="lang-flag" src="../../../assets/bandeira-br.svg" width="17" height="12" alt="">PT</a>
+    <span id="count">01 / 12</span>
+    <button class="nav-btn" id="prev" aria-label="Previous screen">↑</button>
+    <button class="nav-btn" id="next" aria-label="Next screen">↓</button>
+  </div>
+</header>
+<div class="progress" id="progress"></div>
+<nav class="dots" id="dots" aria-label="Screen navigation"></nav>
+
+<main>
+
+<!-- 01 · CAPA -->
+<section class="slide" id="capa" data-label="Start">
+  <div class="inner grid2 wide-right">
+    <div>
+      <div class="kicker rv">Master's dissertation · PPGA Mackenzie · 2023</div>
+      <h1 class="rv" style="--d:.1s">What lifts a company's credit rating?</h1>
+      <p class="sub rv" style="--d:.2s">Banks and investors look at the rating that agencies such as S&amp;P give companies before lending to them. The research tested nine suspects in 240 large US companies and also asked whether the rating works as a measure of performance. Explained in 12 screens.</p>
+      <div class="meta rv" style="--d:.3s">
+        <span><b>Author:</b> Nazário Augusto de Oliveira</span>
+        <span><b>Advisor:</b> Prof. Dr. Leonardo Fernando Cruz Basso</span>
+        <span><b>Program:</b> Graduate Program in Business Administration (PPGA) · Mackenzie Presbyterian University</span>
+      </div>
+      <div class="ctas rv" style="--d:.4s">
+        <a class="btn" href="#nota">Start →</a>
+        <a class="btn ghost" href="#apostas">Skip to the result</a>
+      </div>
+    </div>
+    <div class="rv" style="--d:.3s">
+      <div class="fit-wrap"><div class="scene draggable" id="hero-scene" data-fit="560x330" role="img" aria-label="Nine columns, one per factor tested; only two, interest coverage and the Z-score, rise above the dashed red line"></div></div>
+      <p id="hero-cap" aria-live="polite"></p>
+      <p class="cap-legend">Each column is one factor tested; its height is the strength of the statistical signal in the model (z statistic from Table 2.9). Above the dashed line, the signal passes the usual 5% test.</p>
+      <div class="ods-wrap rv" style="--d:.45s">
+        <span class="ods-h">Closest UN Sustainable Development Goals</span>
+        <ul class="ods">
+          <li class="ods-8"><a href="https://sdgs.un.org/goals/goal8" target="_blank" rel="noopener" title="SDG 8 · Decent Work and Economic Growth: Shows which company figures go along with the credit rating, useful information for lenders and borrowers."><b>8</b>Decent Work and Economic Growth</a></li>
+          <li class="ods-10"><a href="https://sdgs.un.org/goals/goal10" target="_blank" rel="noopener" title="SDG 10 · Reduced Inequalities: Opens up, step by step, the method a rating agency uses to assign a rating, helping people understand a central piece of the financial market."><b>10</b>Reduced Inequalities</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-cue">scroll<span></span></div>
+</section>
+
+<!-- 02 · A RÉGUA -->
+<section class="slide" id="nota" data-label="The credit rating">
+  <div class="inner grid2 wide-right">
+    <div>
+      <div class="kicker rv"><span class="n">02</span> What the rating is</div>
+      <h2 class="rv" style="--d:.1s">The rating is an opinion on how likely the company is to pay what it owes</h2>
+      <p class="lede rv" style="--d:.15s">The S&amp;P scale runs from AAA, an "extremely strong" capacity to pay, down to D, a company already in default. There are 22 steps. From BBB− up it is "investment grade"; below, "speculative grade". Tap a step.</p>
+      <div class="panel rv" id="ladder-panel" style="--d:.2s" aria-live="polite"></div>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <div class="seg" id="ladder-seg" role="group" aria-label="Chart scale">
+        <button data-m="0" aria-pressed="true">Full scale</button>
+        <button data-m="1" aria-pressed="false">Zoom to 3.5%</button>
+      </div>
+      <svg id="ladder-svg" class="svgbox" viewBox="0 0 560 330" style="margin-top:10px" role="img" aria-label="Bars with the long-term average default rate of each step of the rating scale, from AAA to D"></svg>
+      <p class="note">Bar height: the long-term average default rate the dissertation used to weight each step (S&amp;P's 2022 annual study, Table 2.3). The scale and descriptions come from S&amp;P (Table 2.1).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 03 · QUEM USA -->
+<section class="slide" id="importa" data-label="Why it matters">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">03</span> Why it matters</div>
+      <h2 class="rv" style="--d:.1s">A letter that changes the price of money</h2>
+      <p class="lede rv" style="--d:.15s">When the rating falls, borrowing becomes more expensive for the company. That is why the rating matters to borrowers, lenders and regulators. The dissertation gathers what the literature says about each of them, including the criticism of the agencies.</p>
+      <p class="note rv" style="--d:.2s">Rating agencies emerged in the US in the early twentieth century, with the first bond issues; Moody's and Standard &amp; Poor's were among the first.</p>
+    </div>
+    <div class="uses rv" style="--d:.2s">
+      <button class="use" style="--uc:var(--red)" aria-expanded="false"><h3>The company</h3><span class="q">What changes for it? Tap.</span><span class="a">The rating affects the cost of debt, how the company finances itself and even its ability to keep operating. A worse rating means higher interest on new loans.</span></button>
+      <button class="use" style="--uc:var(--navy)" aria-expanded="false"><h3>Lenders and investors</h3><span class="q">Why do they trust it? Tap.</span><span class="a">The rating is the main source of information on the quality of a bond: the agency sees confidential data the market does not, which reduces the information gap between lender and borrower.</span></button>
+      <button class="use" style="--uc:var(--ink-2)" aria-expanded="false"><h3>Regulators</h3><span class="q">Where does the rating enter the rules? Tap.</span><span class="a">Some public institutions may only hold investment-grade bonds, from the BBB band up. The rating becomes a cut-off line in regulation.</span></button>
+      <button class="use" style="--uc:#94a3b8" aria-expanded="false"><h3>The criticism</h3><span class="q">What is pointed out? Tap.</span><span class="a">The agencies have been accused of giving high ratings to high-risk debt, and the issuer itself pays for the rating: a possible conflict of interest that calls for transparency.</span></button>
+    </div>
+  </div>
+</section>
+
+<!-- 04 · A BASE -->
+<section class="slide" id="base" data-label="The data">
+  <div class="inner grid2 wide-right">
+    <div>
+      <div class="kicker rv"><span class="n">04</span> How the research looked</div>
+      <h2 class="rv" style="--d:.1s">240 S&amp;P 500 companies, nine years of ratings</h2>
+      <p class="lede rv" style="--d:.15s">The author gathered from Capital IQ Pro the ratings and figures of 240 listed US companies rated by S&amp;P, from 2013 to 2021: 2,398 observations. To make the rating usable in equations, each step became a number, from 1 (D) to 22 (AAA), with a small add-on for that step's default rate.</p>
+      <div class="stats rv" style="--d:.2s">
+        <div class="stat"><b>15.09</b><span>average rating, between BBB+ and A− (our reading of Table 2.3)</span></div>
+        <div class="stat"><b>16×</b><span>operating profit (EBITDA) covers interest, on average</span></div>
+        <div class="stat"><b>11.2%</b><span>average return on assets (ROA)</span></div>
+      </div>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <svg id="base-svg" class="svgbox" viewBox="0 0 560 150" role="img" aria-label="Ruler from 1 to 22 with the band covered by the data, from B− to AAA, and the average near BBB+"></svg>
+      <div class="seg" id="base-seg" role="group" aria-label="Choose the indicator" style="margin-top:12px">
+        <button data-k="0" aria-pressed="true">Interest coverage</button>
+        <button data-k="1" aria-pressed="false">Profit (ROA)</button>
+        <button data-k="2" aria-pressed="false">Stock return</button>
+        <button data-k="3" aria-pressed="false">Z-score</button>
+      </div>
+      <div class="panel" id="base-panel" style="margin-top:10px" aria-live="polite"></div>
+      <p class="note">Table 2.5 (2,142 observations with complete data). The lowest rating in the data is 7.21, the value of B−: no company was below that (our count).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 05 · APOSTAS -->
+<section class="slide" id="apostas" data-label="The suspects">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">05</span> Place your bet</div>
+      <h2 class="rv" style="--d:.1s">Ten figures, nine hypotheses. Which ones move the rating?</h2>
+      <p class="lede rv" style="--d:.15s">The dissertation tested at once figures from the company itself, from the stock market and from the US economy, in a panel model (system GMM) that deals with two-way influence between variables. Tick the ones you think make the rating rise and reveal.</p>
+      <div class="bet-ctrl rv" style="--d:.2s">
+        <button class="btn" id="bet-go">Reveal</button>
+        <button class="btn ghost" id="bet-reset">Bet again</button>
+      </div>
+      <p id="bet-score" aria-live="polite"></p>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <div class="bets" id="bets"></div>
+      <p class="note">Hypotheses H1 to H9 and model result (Table 2.9): "mattered" when p &lt; 0.05. Debt was dropped before the test because it moved almost exactly like another measure in the data (next screen).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 06 · UM A UM × JUNTOS -->
+<section class="slide" id="juntos" data-label="One by one and together">
+  <div class="inner grid2 wide-right">
+    <div>
+      <div class="kicker rv"><span class="n">06</span> What it found</div>
+      <h2 class="rv" style="--d:.1s">Taken one by one, several seem to move with the rating. Together, two remain</h2>
+      <p class="lede rv" style="--d:.15s">Correlation measures whether two numbers rise and fall together. The model asks something else: with everything else in the equation, which still explains the rating? Switch the view.</p>
+      <div class="seg rv" id="corr-seg" style="--d:.2s" role="group" aria-label="Choose the view">
+        <button data-m="0" aria-pressed="true">One by one</button>
+        <button data-m="1" aria-pressed="false">All together</button>
+      </div>
+      <div class="panel rv" id="corr-panel" style="--d:.25s" aria-live="polite"></div>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <svg id="corr-svg" class="svgbox" viewBox="0 0 560 384" role="img" aria-label="Bars of each factor's correlation with the rating; in the joint view, only interest coverage and the Z-score stay highlighted"></svg>
+      <p class="note">Correlations: Table 2.6. Model: Table 2.9 (1,904 observations from 238 companies). Debt and the measure called Tobin's Q had a 0.99 correlation with each other; the author removed debt from the model.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 07 · SIMULADOR -->
+<section class="slide" id="simulador" data-label="Simulator">
+  <div class="inner grid2 wide-right">
+    <div>
+      <div class="kicker rv"><span class="n">07</span> The two that mattered</div>
+      <h2 class="rv" style="--d:.1s">Paying interest comfortably and staying far from bankruptcy lift the rating</h2>
+      <p class="lede rv" style="--d:.15s">Interest coverage is operating profit (EBITDA) divided by interest: 16 means it pays the interest 16 times. Altman's Z-score sums up five balance-sheet ratios into a health score: the higher, the further from bankruptcy. Move both and see how much the rating changes, on average.</p>
+      <div class="sim rv" style="--d:.2s">
+        <label for="sim-cov"><b>Interest coverage</b> <span class="val" id="sim-cov-v"></span></label>
+        <input type="range" id="sim-cov" min="0" max="60" step="1" value="16">
+        <label for="sim-z"><b>Altman's Z-score</b> <span class="val" id="sim-z-v"></span></label>
+        <input type="range" id="sim-z" min="0" max="8" step="0.1" value="3.4">
+        <div class="presets">
+          <button class="chipbtn" data-c="16" data-z="3.4">Average company</button>
+          <button class="chipbtn" data-c="32" data-z="3.4">Coverage doubles</button>
+          <button class="chipbtn" data-c="16" data-z="4.4">Z up by 1</button>
+          <button class="chipbtn" data-c="46" data-z="6.4">Both much higher</button>
+        </div>
+      </div>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <svg id="sim-svg" class="svgbox" viewBox="0 0 560 190" role="img" aria-label="Rating ruler from 7 to 22 with the average company's position and the simulated one"></svg>
+      <p id="sim-out" aria-live="polite"></p>
+      <p class="note"><span class="ilus">our calculation</span> Coefficients from Table 2.9: +0.032 on the scale per point of coverage (p 0.008) and +0.313 per point of Z (p 0.002), starting from the average company (15.09). It is an average change across companies, not a forecast of any company's rating.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 08 · ESCORE Z -->
+<section class="slide" id="lucro" data-label="The unexpected">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">08</span> The unexpected</div>
+      <h2 class="rv" style="--d:.1s">High profit, on its own, did not lift the rating</h2>
+      <p class="lede rv" style="--d:.15s">One by one, more profitable companies had better ratings (correlation 0.21). In the model, return on assets lost its effect (p 0.737) and hypothesis H2 was rejected. A clue lies inside the Z-score: open the five pieces of the formula.</p>
+      <div class="zf rv" id="zf" style="--d:.2s" role="group" aria-label="Pieces of the Z-score"></div>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <div class="panel" id="z-panel" aria-live="polite"></div>
+      <div class="stats">
+        <div class="stat"><b>0.50</b><span>correlation between the Z-score and return on assets (Table 2.6)</span></div>
+        <div class="stat"><b>0.21</b><span>correlation of profit with the rating, one by one</span></div>
+        <div class="stat"><b>p 0.737</b><span>profit in the model with all factors</span></div>
+      </div>
+      <p class="note"><span class="ilus">our reading</span> Z already carries operating profit over assets, with the largest weight in the formula (3.3), and interest coverage also starts from profit (EBITDA). With both in the model, little is left for profit to explain on its own. The dissertation does not run this breakdown.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 09 · NOTA COMO RÉGUA DE DESEMPENHO -->
+<section class="slide" id="desempenho" data-label="Does the rating measure performance?">
+  <div class="inner grid2 wide-right">
+    <div>
+      <div class="kicker rv"><span class="n">09</span> The second question</div>
+      <h2 class="rv" style="--d:.1s">A better rating did not come with more profit or more value</h2>
+      <p class="lede rv" style="--d:.15s">The review found only two studies that suggest or use the rating as a performance measure. The author tested the idea with the same data: does the rating explain return on assets (ROA) or market value (Tobin's Q)? Each dot is one factor; the further left, the stronger the evidence.</p>
+      <div class="seg rv" id="p-seg" style="--d:.2s" role="group" aria-label="Choose the outcome">
+        <button data-m="0" aria-pressed="true">Profit (ROA)</button>
+        <button data-m="1" aria-pressed="false">Value (Tobin's Q)</button>
+      </div>
+      <div class="panel rv" id="p-panel" style="--d:.25s" aria-live="polite"></div>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <svg id="p-svg" class="svgbox" viewBox="0 0 560 340" role="img" aria-label="p-value of each factor in the chosen model, with the 5% and 10% bands; the credit rating falls outside both"></svg>
+      <p class="note">Table 3.7. Blue dot: positive coefficient; red: negative. The author himself asks for caution with the ROA model, which has second-order autocorrelation (p 0.002, Table 3.6).</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 · TORRE DA AGÊNCIA -->
+<section class="slide" id="agencia" data-label="Inside the agency">
+  <div class="inner grid2 wide-right">
+    <div>
+      <div class="kicker rv"><span class="n">10</span> How the agency decides</div>
+      <h2 class="rv" style="--d:.1s">Inside S&amp;P: AutoZone's rating built in layers</h2>
+      <p class="lede rv" style="--d:.15s">The dissertation describes S&amp;P's corporate method and applies it to AutoZone, the largest US auto-parts retailer (6,226 stores in the US, 707 in Mexico and 81 in Brazil in February 2023). Step through the layers.</p>
+      <div class="stepper rv" style="--d:.2s">
+        <button class="btn ghost" id="tw-prev" aria-label="Previous layer">←</button>
+        <button class="btn" id="tw-next">Next layer →</button>
+        <span class="pos" id="tw-pos"></span>
+      </div>
+      <div class="panel rv" id="tower-panel" style="--d:.25s" aria-live="polite"></div>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <div class="fit-wrap"><div class="scene draggable" id="tower-scene" data-fit="500x380" role="img" aria-label="Layered tower: on the left, in red, country, industry, competitive position and profitability; on the right, in blue, cash flow and debt; on top, the anchor, the modifiers and the final BBB rating"></div></div>
+      <p class="note">Chapter 4 (S&amp;P's 2013 criteria) and Figures 4.2 to 4.9, made by the author. Red: business risk; blue: financial risk. Drag to rotate.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 11 · MATRIZ -->
+<section class="slide" id="matriz" data-label="The anchor matrix">
+  <div class="inner grid2">
+    <div>
+      <div class="kicker rv"><span class="n">11</span> Try it</div>
+      <h2 class="rv" style="--d:.1s">A strong business offsets tight cash, up to a point</h2>
+      <p class="lede rv" style="--d:.15s">The starting point of the rating, the "anchor", comes from crossing two assessments from 1 to 6: business risk and financial risk. Pick a cell. The star marks AutoZone.</p>
+      <div class="panel rv" id="mx-panel" style="--d:.2s" aria-live="polite"></div>
+      <p class="note rv" style="--d:.25s">For financial risk, S&amp;P looks forward more than backward: it weights the two previous years at 10% and 15% and the current year and each of the two projected years at 25%.</p>
+    </div>
+    <div class="rv" style="--d:.2s">
+      <div class="mx" id="mx" role="group" aria-label="Business risk × financial risk matrix"></div>
+      <p class="note">Table 4.11 (S&amp;P Global, 2013). Rows: business risk, from 1 (excellent) to 6 (vulnerable). Columns: financial risk, from 1 (minimal) to 6 (highly leveraged). Blue: investment grade; red: speculative. Lower-case letters because the anchor still goes through the modifiers.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 12 · NA PRÁTICA, LIMITES E CRÉDITOS -->
+<section class="slide" id="creditos" data-label="In practice and limits">
+  <div class="inner">
+    <div class="kicker rv"><span class="n">12</span> In practice · limits · credits</div>
+    <h2 class="rv" style="--d:.1s">What changes for lenders, borrowers and researchers</h2>
+    <div class="cards4">
+      <div class="pcard rv" style="--d:.15s; --pc:var(--red)"><h3>Finance directors</h3><p>For the rating, room to pay interest and balance-sheet strength counted more than profit alone. That is where the average company in this group would have the most to show the agency (our reading).</p></div>
+      <div class="pcard rv" style="--d:.2s; --pc:var(--navy)"><h3>Banks and investors</h3><p>Interest coverage and the Z-score are simple ratios from public data that moved with the S&amp;P rating. They work as a first filter, not as a replacement for the full analysis.</p></div>
+      <div class="pcard rv" style="--d:.25s; --pc:var(--ink-2)"><h3>Those who measure performance</h3><p>The credit rating did not track profit or market value in these data. Replacing a performance measure with the rating needs more evidence.</p></div>
+      <div class="pcard rv" style="--d:.3s; --pc:#5b6f96"><h3>Researchers</h3><p>The author suggests adding market share, industry and country risk, financial policy and cost structure, and testing other markets.</p></div>
+    </div>
+    <div class="end">
+      <div class="rv" style="--d:.3s">
+        <h3>What this research does not say</h3>
+        <ul class="limits">
+          <li><b>Only large US companies.</b> 240 S&amp;P 500 companies rated by S&amp;P, none below B−. Smaller companies, from other countries or with lower ratings may behave differently. <em>· per the author and our note</em></li>
+          <li><b>Association, not a recipe.</b> The model shows what moves with the rating on average; it does not say that raising coverage guarantees a step, nor does it forecast any company's rating. <em>· our note</em></li>
+          <li><b>Debt left out of the test.</b> It was removed because it moved almost exactly like the measure called Tobin's Q (correlation 0.99, same averages, 0.33). That coincidence suggests caution with the Tobin's Q results. <em>· our note</em></li>
+          <li><b>Models with warnings.</b> In all of them, one test of instrument validity (Sargan) failed and another (Hansen) passed; the ROA model has second-order autocorrelation. <em>· per the author</em></li>
+        </ul>
+      </div>
+      <div class="rv" style="--d:.35s">
+        <h3>Credits</h3>
+        <div class="cite">
+          <b>How to cite</b><br>
+          OLIVEIRA, Nazario Augusto. <em>Determinants of credit ratings and their impact as a measure of financial performance.</em> Master's dissertation (Business Administration), Mackenzie Presbyterian University, São Paulo, 2023. Advisor: Prof. Dr. Leonardo Fernando Cruz Basso.
+        </div>
+        <p style="margin-top:10px; font-size:.8rem">Dissertation written in English; this version simplifies the work for the general public. Data from S&amp;P Capital IQ Pro; rating method from S&amp;P Global's criteria (2013). <b>Not investment or credit advice.</b></p>
+        <div class="ctas" style="margin-top:12px">
+          <a class="btn" id="full-text" href="#" target="_blank" rel="noopener" style="display:none">Read the full dissertation</a>
+          <a class="btn ghost" href="#capa">↑ Back to the start</a>
+          <a class="btn ghost" href="../../../">Other research</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script src="../../../assets/motor.js"></script>
+<script>
+(function(){
+  "use strict";
+  var M = Motor, reduce = M.reduce, $ = M.$, each = M.each, fmt = M.fmt;
+  var box = M.box, makeStage = M.makeStage, flatLabel = M.flatLabel, rotatable = M.rotatable;
+  var EN = M.lang === 'en';
+  function L(pt, en){ return EN ? en : pt; }
+  function sg(v, d){ return (v < 0 ? '−' : '') + fmt(Math.abs(v), d); }
+  var NS = 'http://www.w3.org/2000/svg';
+  function el(tag, attrs, parent, text){
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function seg(id, fn){
+    var bs = $(id).querySelectorAll('button');
+    each(bs, function(b){ b.addEventListener('click', function(){ each(bs, function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); fn(b); }); });
+  }
+
+  /* ================= DADOS DA DISSERTAÇÃO ================= */
+  // Tabela 2.3: [degrau, classe S&P (1–22), taxa média de calote de longo prazo (WLTA), CRWLTA]
+  var SCALE = [
+    ['AAA',22,0,22],['AA+',21,0.0002,21.0042],['AA',20,0.0002,20.004],['AA−',19,0.0002,19.0038],
+    ['A+',18,0.0005,18.009],['A',17,0.0005,17.0085],['A−',16,0.0005,16.008],
+    ['BBB+',15,0.0014,15.021],['BBB',14,0.0014,14.0196],['BBB−',13,0.0014,13.0182],
+    ['BB+',12,0.0059,12.0708],['BB',11,0.0059,11.0649],['BB−',10,0.0059,10.059],
+    ['B+',9,0.0307,9.2763],['B',8,0.0307,8.2456],['B−',7,0.0307,7.2149],
+    ['CCC+',6,0.257,7.542],['CCC',5,0.257,6.285],['CCC−',4,0.257,5.028],['CC',3,0.257,3.771],['C',2,0.257,2.514],['D/SD',1,0,1]
+  ];
+  // Tabela 2.1 (S&P): descrição de cada faixa
+  var DESC = {
+    AAA:L('Capacidade de honrar os compromissos financeiros extremamente forte.','Extremely strong capacity to meet its financial commitments.'),
+    AA:L('Capacidade de honrar os compromissos muito forte.','Very strong capacity to meet its financial commitments.'),
+    A:L('Capacidade de honrar os compromissos forte.','Strong capacity to meet its financial commitments.'),
+    BBB:L('Proteção adequada, mas condições econômicas ruins tendem a enfraquecer a capacidade de pagar.','Adequate protection, but adverse economic conditions are more likely to weaken the capacity to pay.'),
+    BB:L('Menos vulnerável ao calote que outros especulativos, mas exposta a grandes incertezas que podem tornar a capacidade de pagar inadequada.','Less vulnerable to non-payment than other speculative issues, but facing major uncertainties that could make the capacity to pay inadequate.'),
+    B:L('Hoje consegue pagar, mas condições adversas provavelmente prejudicam a capacidade ou a disposição de pagar.','Can pay today, but adverse conditions will likely impair the capacity or willingness to pay.'),
+    CCC:L('Vulnerável ao calote agora; depende de condições favoráveis para pagar.','Currently vulnerable to non-payment; depends on favourable conditions to pay.'),
+    CC:L('Muito vulnerável: o calote ainda não ocorreu, mas é praticamente esperado.','Highly vulnerable: default has not yet occurred but is virtually expected.'),
+    C:L('Muito vulnerável, com expectativa de recuperar menos do que os credores de dívidas mais bem colocadas.','Highly vulnerable, with lower expected recovery than more senior obligations.'),
+    D:L('Em calote, ou com pedido de falência e calote praticamente certo.','In default, or with a bankruptcy filing and default virtually certain.')
+  };
+  function fam(r){ return r === 'D/SD' ? 'D' : r.replace(/[+−]/g, ''); }
+
+  // Tabela 2.9: fatores do modelo dos determinantes [chave, rótulo PT, rótulo EN, coef, z, p]
+  var DET = [
+    ['qr', 'Liquidez', 'Liquidity', -0.129, -0.49, 0.622],
+    ['cov', 'Cobertura de juros', 'Interest coverage', 0.032, 2.65, 0.008],
+    ['roa', 'Lucro (ROA)', 'Profit (ROA)', -0.009, -0.34, 0.737],
+    ['tsr', 'Retorno na bolsa', 'Stock return', 0.002, 1.10, 0.273],
+    ['tq', 'Q de Tobin', "Tobin's Q", -0.124, -0.12, 0.907],
+    ['azs', 'Escore Z', 'Z-score', 0.313, 3.12, 0.002],
+    ['gdp', 'PIB', 'GDP', -0.013, -1.59, 0.113],
+    ['cpi', 'Inflação', 'Inflation', -0.006, -0.26, 0.796],
+    ['fdri', 'Juros do Fed', 'Fed rate', 0.031, 0.95, 0.342]
+  ];
+  // Tabela 2.6: correlação com a nota (CRWLTA)
+  var CORR = {tdta:-0.33, qr:0.10, cov:0.37, roa:0.21, tq:-0.32, tsr:0.02, azs:0.37, gdp:0.01, cpi:-0.02, fdri:0.01};
+  // Tabela 2.5: [média, dp, mín, máx]
+  var DESCR = {cov:[16.12, 14.81, -22.05, 100.11], roa:[11.16, 7.40, -12.91, 59.44], tsr:[14.93, 27.54, -89.22, 109.86], azs:[3.43, 1.89, 0, 10.77]};
+  // Tabela 3.7: [chave, PT, EN, coef Q, p Q, coef ROA, p ROA]
+  var PERF = [
+    ['cr', 'Nota de crédito', 'Credit rating', -0.005, 0.615, -0.694, 0.108],
+    ['qr', 'Liquidez', 'Liquidity', 0.017, 0.431, 0.005, 0.997],
+    ['cov', 'Cobertura de juros', 'Interest coverage', -0.004, 0.000, 0.184, 0.000],
+    ['tsr', 'Retorno na bolsa', 'Stock return', 0.000, 0.335, 0.012, 0.242],
+    ['azs', 'Escore Z', 'Z-score', -0.014, 0.130, 0.996, 0.052],
+    ['gdp', 'Crescimento do PIB', 'GDP growth', -0.002, 0.025, 0.136, 0.001],
+    ['cpi', 'Inflação', 'Inflation', 0.008, 0.001, -0.108, 0.300],
+    ['fdri', 'Juros do Fed', 'Fed rate', 0.006, 0.105, 0.436, 0.004]
+  ];
+  // Tabela 4.11: âncora (linhas: risco do negócio 1–6; colunas: risco financeiro 1–6)
+  var ANCHOR = [
+    ['aaa/aa+','aa','a+/a','a−','bbb','bbb−/bb+'],
+    ['aa/aa−','a+/a','a−/bbb+','bbb','bb+','bb'],
+    ['a/a−','bbb+','bbb/bbb−','bbb−/bb+','bb','b+'],
+    ['bbb/bbb−','bbb−','bb+','bb','bb−','b'],
+    ['bb+','bb+','bb','bb−','b+','b/b−'],
+    ['bb−','bb−','bb−/b+','b+','b','b−']
+  ];
+  var BIZ = EN ? ['excellent','strong','satisfactory','fair','weak','vulnerable'] : ['excelente','forte','satisfatório','razoável','fraco','vulnerável'];
+  var FIN = EN ? ['minimal','modest','intermediate','significant','aggressive','highly leveraged'] : ['mínimo','modesto','intermediário','significativo','agressivo','altamente alavancado'];
+
+  /* ================= 01 · CAPA ================= */
+  (function(){
+    var sc = $('hero-scene'), bw = 44, gap = 16, n = DET.length, W = n * (bw + gap) + 30, D = 96, K = 54;
+    var st = makeStage(sc, W, D, {ay:'66%', rx:'58deg'});
+    rotatable(sc, st, -6, 6);
+    var x0 = 20, boxes = [];
+    var SHORT = EN ? ['Liquidity','Coverage','Profit','Stocks','Tobin Q','Z-score','GDP','Inflation','Fed rate'] : ['Liquidez','Cobertura','Lucro','Bolsa','Q Tobin','Escore Z','PIB','Inflação','Juros Fed'];
+    DET.forEach(function(f, i){
+      var hit = f[5] < 0.05;
+      var b = box({w:bw, d:40, x:x0 + i * (bw + gap), y:16, h:Math.max(6, Math.abs(f[4]) * K), c:hit ? 'var(--hit)' : 'var(--miss)'});
+      b.dataset.i = i; st.appendChild(b); boxes.push(b);
+      flatLabel(st, SHORT[i], x0 + i * (bw + gap) - 7, 62, bw + 14);
+    });
+    var z = document.createElement('div');
+    z.className = 'zline';
+    z.style.width = (W - 10) + 'px'; z.style.height = '56px'; z.style.left = '5px'; z.style.top = '8px';
+    z.style.transform = 'translateZ(' + (1.96 * K) + 'px)';
+    st.appendChild(z);
+    var cap = $('hero-cap'), cur = -1, manual = false;
+    function show(i){
+      if (i === cur) return; cur = i;
+      boxes.forEach(function(b, j){ b.classList.toggle('active', j === i); });
+      var f = DET[i], hit = f[5] < 0.05;
+      cap.innerHTML = '<b>' + L(f[1], f[2]) + '</b> · z ' + sg(f[4], 2) + ' · p ' + fmt(f[5], 3) + ' · ' +
+        (hit ? L('<b style="color:var(--red)">passou da linha</b>', '<b style="color:var(--red)">above the line</b>') : L('abaixo da linha', 'below the line'));
+    }
+    sc.addEventListener('click', function(e){
+      if (M.wasDrag(sc)) return;
+      var b = e.target.closest('.slab'); if (!b) return;
+      manual = true; show(+b.dataset.i);
+    });
+    show(1);
+    if (!reduce) M.onTick(function(t){ if (!manual) show(Math.floor(t / 1.8) % n); });
+  })();
+
+  /* ================= 02 · RÉGUA DE 22 DEGRAUS ================= */
+  (function(){
+    var svg = $('ladder-svg'), mode = 0, sel = 7, X0 = 48, X1 = 548, Y0 = 268, H = 220, bw = (X1 - X0) / SCALE.length;
+    function draw(){
+      svg.innerHTML = '';
+      var max = mode ? 0.035 : 0.26;
+      // grade
+      var ticks = mode ? [0, 0.01, 0.02, 0.03] : [0, 0.05, 0.10, 0.15, 0.20, 0.25];
+      ticks.forEach(function(t){
+        var y = Y0 - t / max * H;
+        el('line', {x1:X0, x2:X1, y1:y, y2:y, stroke:'#e2e8f0'}, svg);
+        el('text', {x:X0 - 6, y:y + 4, 'text-anchor':'end', 'font-size':11, fill:'#64748b'}, svg, fmt(t * 100, mode ? 0 : 0) + '%');
+      });
+      // faixa de investimento / especulativo
+      var xs = X0 + 10 * bw;
+      el('line', {x1:xs, x2:xs, y1:30, y2:Y0 + 4, stroke:'#0f172a', 'stroke-dasharray':'4 4'}, svg);
+      el('text', {x:xs - 6, y:42, 'text-anchor':'end', 'font-size':12, 'font-weight':700, fill:'var(--inv)'}, svg, L('← grau de investimento', '← investment grade'));
+      el('text', {x:xs + 6, y:42, 'font-size':12, 'font-weight':700, fill:'var(--spec)'}, svg, L('especulativo →', 'speculative →'));
+      SCALE.forEach(function(r, i){
+        var x = X0 + i * bw, v = Math.min(r[2], max), h = v / max * H, inv = i < 10;
+        var g = el('g', {'class':'seg-r' + (i === sel ? ' on' : ''), tabindex:0, role:'button', 'aria-label':r[0]}, svg);
+        el('rect', {'class':'hit', x:x + 1, y:52, width:bw - 2, height:Y0 - 52 + 50, fill:i === sel ? '#f1f5f9' : 'transparent', rx:4, stroke:'none'}, g);
+        el('rect', {'class':'bar', x:x + 3, y:Y0 - Math.max(h, 1.5), width:bw - 6, height:Math.max(h, 1.5), fill:r[0] === 'D/SD' ? '#0f172a' : (inv ? 'var(--inv)' : 'var(--spec)'), rx:2}, g);
+        if (r[2] > max) el('text', {x:x + bw / 2, y:Y0 - H - 6, 'text-anchor':'middle', 'font-size':10, fill:'var(--spec)', 'font-weight':700}, g, '↑');
+        var t = el('text', {x:x + bw / 2, y:Y0 + 14, 'text-anchor':'end', 'font-size':11, 'font-weight':i === sel ? 700 : 500, fill:'#0f172a', transform:'rotate(-60 ' + (x + bw / 2) + ' ' + (Y0 + 14) + ')'}, g, r[0]);
+        g.addEventListener('click', function(){ sel = i; draw(); panel(); });
+        g.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); sel = i; draw(); panel(); } });
+      });
+      if (!mode) el('text', {x:X0 + 18.5 * bw, y:Y0 - H - 8 + 0, 'text-anchor':'middle', 'font-size':12, 'font-weight':700, fill:'var(--spec)'}, svg, fmt(25.7, 1) + '%');
+    }
+    function panel(){
+      var r = SCALE[sel], f = fam(r[0]), inv = sel < 10, d = r[0] === 'D/SD';
+      $('ladder-panel').innerHTML = '<div class="tag">' + L('Degrau', 'Step') + ' ' + r[1] + L(' de 22', ' of 22') + '</div>' +
+        '<h3>' + r[0] + '<span class="gradebadge" style="background:' + (d ? '#0f172a' : inv ? 'var(--inv)' : 'var(--spec)') + '">' + (d ? L('calote', 'default') : inv ? L('investimento', 'investment') : L('especulativo', 'speculative')) + '</span></h3>' +
+        '<p>' + DESC[f] + '</p>' +
+        '<p style="font-size:.8rem; color:var(--muted)">' + (d ? L('Já está em calote: a dissertação deu peso 0 e valor 1 na escala.', 'Already in default: the dissertation gave it weight 0 and value 1 on the scale.') :
+          L('Taxa média de calote de longo prazo: ', 'Long-term average default rate: ') + '<b>' + fmt(r[2] * 100, 2) + '%</b>' + L(' ao ano · valor na escala da dissertação: ', ' a year · value on the dissertation\'s scale: ') + '<b>' + fmt(r[3], 2) + '</b>') + '</p>';
+    }
+    seg('ladder-seg', function(b){ mode = +b.dataset.m; draw(); });
+    draw(); panel();
+  })();
+
+  /* ================= 03 · QUEM USA ================= */
+  each(document.querySelectorAll('.use'), function(b){
+    b.addEventListener('click', function(){ b.setAttribute('aria-expanded', b.getAttribute('aria-expanded') === 'true' ? 'false' : 'true'); });
+  });
+
+  /* ================= 04 · A BASE ================= */
+  (function(){
+    var svg = $('base-svg'), X0 = 30, X1 = 530, x = function(v){ return X0 + (v - 1) / 21 * (X1 - X0); };
+    el('line', {x1:X0, x2:X1, y1:70, y2:70, stroke:'#cbd5e1', 'stroke-width':10, 'stroke-linecap':'round'}, svg);
+    el('rect', {x:x(7.21), y:62, width:x(22) - x(7.21), height:16, rx:8, fill:'color-mix(in srgb, var(--navy) 30%, white)'}, svg);
+    [1, 7, 10, 13, 16, 19, 22].forEach(function(v){
+      var lab = SCALE[22 - v][0];
+      el('line', {x1:x(v), x2:x(v), y1:82, y2:90, stroke:'#64748b'}, svg);
+      el('text', {x:x(v), y:104, 'text-anchor':'middle', 'font-size':12, fill:'#334155'}, svg, lab);
+      el('text', {x:x(v), y:118, 'text-anchor':'middle', 'font-size':10, fill:'#94a3b8'}, svg, v);
+    });
+    el('circle', {cx:x(15.09), cy:70, r:9, fill:'var(--red)', stroke:'#fff', 'stroke-width':2}, svg);
+    el('text', {x:x(15.09), y:44, 'text-anchor':'middle', 'font-size':13, 'font-weight':700, fill:'var(--red)'}, svg, L('média 15,09', 'average 15.09'));
+    el('text', {x:x(7.21), y:44, 'text-anchor':'middle', 'font-size':11, fill:'var(--navy)'}, svg, L('menor: B−', 'lowest: B−'));
+    el('text', {x:x(22) - 4, y:44, 'text-anchor':'end', 'font-size':11, fill:'var(--navy)'}, svg, L('maior: AAA', 'highest: AAA'));
+    var INFO = [
+      ['cov', L('Cobertura de juros (vezes)', 'Interest coverage (times)'), '×', L('A maioria paga os juros com folga, mas há quem tenha lucro operacional negativo: o mínimo é −22. O desvio-padrão (14,8) é quase do tamanho da média.', 'Most pay their interest comfortably, but some have negative operating profit: the minimum is −22. The standard deviation (14.8) is almost the size of the average.')],
+      ['roa', L('Lucro sobre os ativos (%)', 'Return on assets (%)'), '%', L('Em média, 11,2% de retorno sobre os ativos; algumas empresas tiveram prejuízo (mínimo −12,9%).', 'On average, an 11.2% return on assets; some companies had losses (minimum −12.9%).')],
+      ['tsr', L('Retorno total ao acionista (%)', 'Total shareholder return (%)'), '%', L('Na bolsa a dispersão é enorme: de −89% a +110% no ano, com média de 14,9%.', 'In the stock market the spread is huge: from −89% to +110% in a year, averaging 14.9%.')],
+      ['azs', L('Escore Z de Altman', "Altman's Z-score"), '', L('Média 3,43; o autor lê que muitas empresas estão fora da zona de risco de falência, mas algumas ficam na zona cinzenta ou de risco.', 'Average 3.43; the author reads that many companies sit outside the bankruptcy risk zone, but some fall in the grey or risky zone.')]
+    ];
+    function show(k){
+      var it = INFO[k], d = DESCR[it[0]], u = it[2];
+      $('base-panel').innerHTML = '<div class="tag">' + it[1] + '</div>' +
+        '<p style="font-size:1.05rem"><b>' + L('Média ', 'Average ') + fmt(d[0], 2) + u + '</b> · ' + L('de ', 'from ') + sg(d[2], 2) + u + L(' a ', ' to ') + fmt(d[3], 2) + u + '</p><p>' + it[3] + '</p>';
+    }
+    seg('base-seg', function(b){ show(+b.dataset.k); });
+    show(0);
+  })();
+
+  /* ================= 05 · APOSTAS ================= */
+  (function(){
+    var BETS = [
+      ['tdta', 'H1', L('Endividamento', 'Debt'), L('dívida total ÷ ativos', 'total debt ÷ assets'), 'out', L('Saiu do modelo antes do teste', 'Dropped before the test')],
+      ['roa', 'H2', L('Lucro (ROA)', 'Profit (ROA)'), L('lucro líquido ÷ ativos', 'net income ÷ assets'), 'no', 'p 0,737'],
+      ['cov', 'H3', L('Cobertura de juros', 'Interest coverage'), L('EBITDA ÷ despesa de juros', 'EBITDA ÷ interest expense'), 'yes', 'p 0,008'],
+      ['qr', 'H4', L('Liquidez', 'Liquidity'), L('ativo de curto prazo sem estoques ÷ dívidas de curto prazo', 'short-term assets minus inventory ÷ short-term liabilities'), 'no', 'p 0,622'],
+      ['tsr', 'H5', L('Retorno na bolsa', 'Stock return'), L('variação da ação + dividendos', 'share price change + dividends'), 'no', 'p 0,273'],
+      ['tq', 'H5', L('Q de Tobin', "Tobin's Q"), L('valor da empresa ÷ custo de repor os ativos', 'firm value ÷ asset replacement cost'), 'no', 'p 0,907'],
+      ['azs', 'H6', L('Escore Z de Altman', "Altman's Z-score"), L('nota de saúde contra a falência', 'health score against bankruptcy'), 'yes', 'p 0,002'],
+      ['gdp', 'H7', L('Crescimento do PIB', 'GDP growth'), L('economia dos EUA', 'US economy'), 'no', 'p 0,113'],
+      ['cpi', 'H8', L('Inflação', 'Inflation'), L('índice de preços ao consumidor', 'consumer price index'), 'no', 'p 0,796'],
+      ['fdri', 'H9', L('Juros do Fed', 'Fed rate'), L('taxa básica do banco central dos EUA', 'US central bank policy rate'), 'no', 'p 0,342']
+    ];
+    var wrap = $('bets'), btns = [];
+    BETS.forEach(function(b){
+      var e = document.createElement('button');
+      e.className = 'bet ' + b[4]; e.setAttribute('aria-pressed', 'false');
+      var res = b[4] === 'yes' ? L('Pesou, nota sobe · ', 'Mattered, rating rises · ') + (EN ? b[5].replace(',', '.') : b[5]) :
+                b[4] === 'out' ? b[5] : L('Sem efeito claro · ', 'No clear effect · ') + (EN ? b[5].replace(',', '.') : b[5]);
+      e.innerHTML = '<span class="box"></span><span><b>' + b[2] + ' <span style="font-weight:500; color:var(--muted); font-size:.74rem">' + b[1] + '</span></b>' + b[3] + '<span class="res">' + res + '</span></span>';
+      e.addEventListener('click', function(){ if (wrap.classList.contains('revealed')) return; e.setAttribute('aria-pressed', e.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); });
+      wrap.appendChild(e); btns.push([e, b]);
+    });
+    $('bet-go').addEventListener('click', function(){
+      wrap.classList.add('revealed');
+      var ok = 0, tot = 0;
+      btns.forEach(function(x){ if (x[1][4] === 'out') return; tot++; var on = x[0].getAttribute('aria-pressed') === 'true'; if (on === (x[1][4] === 'yes')) ok++; });
+      $('bet-score').innerHTML = L('Você acertou <b>' + ok + ' de ' + tot + '</b> dos fatores testados. Só dois pesaram: a cobertura de juros e o escore Z. Hipóteses H3 e H6 aceitas; as outras, rejeitadas.', 'You got <b>' + ok + ' of ' + tot + '</b> tested factors right. Only two mattered: interest coverage and the Z-score. Hypotheses H3 and H6 accepted; the others rejected.');
+    });
+    $('bet-reset').addEventListener('click', function(){
+      wrap.classList.remove('revealed'); $('bet-score').textContent = '';
+      btns.forEach(function(x){ x[0].setAttribute('aria-pressed', 'false'); });
+    });
+  })();
+
+  /* ================= 06 · UM A UM × JUNTOS ================= */
+  (function(){
+    var svg = $('corr-svg'), mode = 0;
+    var ROWS = [
+      ['cov', L('Cobertura de juros', 'Interest coverage')], ['azs', L('Escore Z', 'Z-score')], ['roa', L('Lucro (ROA)', 'Profit (ROA)')],
+      ['qr', L('Liquidez', 'Liquidity')], ['tsr', L('Retorno na bolsa', 'Stock return')], ['gdp', L('PIB', 'GDP')], ['fdri', L('Juros do Fed', 'Fed rate')],
+      ['cpi', L('Inflação', 'Inflation')], ['tq', L('Q de Tobin', "Tobin's Q")], ['tdta', L('Endividamento', 'Debt')]
+    ];
+    var P = {}; DET.forEach(function(d){ P[d[0]] = d[5]; });
+    var X0 = 150, XC = 340, X1 = 500, S = (X1 - XC) / 0.4, rh = 30, Y0 = 38;
+    function draw(){
+      svg.innerHTML = '';
+      [-0.4, -0.2, 0, 0.2, 0.4].forEach(function(t){
+        var x = XC + t * S;
+        el('line', {x1:x, x2:x, y1:Y0 - 10, y2:Y0 + ROWS.length * rh, stroke:t === 0 ? '#64748b' : '#e2e8f0'}, svg);
+        el('text', {x:x, y:Y0 - 16, 'text-anchor':'middle', 'font-size':11, fill:'#64748b'}, svg, sg(t, 1));
+      });
+      ROWS.forEach(function(r, i){
+        var c = CORR[r[0]], y = Y0 + i * rh + 6, p = P[r[0]], hit = p !== undefined && p < 0.05, out = r[0] === 'tdta';
+        var col = mode ? (hit ? 'var(--hit)' : out ? '#94a3b8' : '#e2e8f0') : (c >= 0 ? 'var(--navy)' : 'var(--red)');
+        el('text', {x:X0 - 8, y:y + 13, 'text-anchor':'end', 'font-size':13, fill:'#0f172a', 'font-weight':mode && hit ? 700 : 500}, svg, r[1]);
+        var x = Math.min(XC, XC + c * S), w = Math.max(2, Math.abs(c) * S);
+        el('rect', {x:x, y:y, width:w, height:18, rx:3, fill:col, 'fill-opacity':mode && !hit ? (out ? .5 : 1) : 1, stroke:mode && out ? '#94a3b8' : 'none', 'stroke-dasharray':'3 3'}, svg);
+        var lab = mode ? (out ? L('fora do modelo', 'not in the model') : 'p ' + fmt(p, 3)) : sg(c, 2);
+        var lx = c >= 0 ? XC + c * S + 6 : XC - Math.abs(c) * S - 6;
+        if (mode && out) lx = XC + 6;
+        el('text', {x:lx, y:y + 13, 'text-anchor':(c >= 0 || (mode && out)) ? 'start' : 'end', 'font-size':12, fill:mode && hit ? 'var(--red)' : '#334155', 'font-weight':mode && hit ? 700 : 400}, svg, lab);
+      });
+      el('text', {x:XC, y:Y0 + ROWS.length * rh + 22, 'text-anchor':'middle', 'font-size':12, fill:'#64748b'}, svg,
+        mode ? L('em destaque: p < 0,05 no modelo; barras: correlação', 'highlighted: p < 0.05 in the model; bars: correlation') : L('correlação com a nota (−1 a 1)', 'correlation with the rating (−1 to 1)'));
+      $('corr-panel').innerHTML = mode ?
+        L('<p><b>Todos juntos.</b> Com os fatores no mesmo modelo, só a <b>cobertura de juros</b> (p 0,008) e o <b>escore Z</b> (p 0,002) seguem explicando a nota, os dois para cima. Lucro, liquidez, bolsa, Q de Tobin, PIB, inflação e juros do Fed ficam sem efeito claro.</p>',
+          '<p><b>All together.</b> With the factors in the same model, only <b>interest coverage</b> (p 0.008) and the <b>Z-score</b> (p 0.002) still explain the rating, both upward. Profit, liquidity, stock return, Tobin\'s Q, GDP, inflation and the Fed rate show no clear effect.</p>') :
+        L('<p><b>Um a um.</b> Cobertura de juros e escore Z (0,37) e lucro (0,21) sobem com a nota; endividamento (−0,33) desce. Bolsa e economia quase não se mexem com ela (de −0,02 a 0,02).</p>',
+          '<p><b>One by one.</b> Interest coverage and the Z-score (0.37) and profit (0.21) rise with the rating; debt (−0.33) falls. The stock market and the economy barely move with it (−0.02 to 0.02).</p>');
+    }
+    seg('corr-seg', function(b){ mode = +b.dataset.m; draw(); });
+    draw();
+  })();
+
+  /* ================= 07 · SIMULADOR ================= */
+  (function(){
+    var svg = $('sim-svg'), cov = $('sim-cov'), zz = $('sim-z');
+    var B_COV = 0.032, B_Z = 0.313, MEAN = 15.09, C0 = 16, Z0 = 3.4; // médias da Tabela 2.5 (16,12 e 3,43) arredondadas ao passo dos controles
+    var X0 = 30, X1 = 530, x = function(v){ return X0 + (v - 7) / 15 * (X1 - X0); };
+    function nearest(v){ var best = SCALE[0], d = 99; SCALE.forEach(function(r){ if (r[0] === 'D/SD' || r[1] < 7) return; var dd = Math.abs(r[3] - v); if (dd < d){ d = dd; best = r; } }); return best[0]; }
+    function draw(){
+      var c = +cov.value, z = +zz.value, dv = B_COV * (c - C0) + B_Z * (z - Z0), v = Math.max(7, Math.min(22, MEAN + dv));
+      $('sim-cov-v').textContent = c + '×'; $('sim-z-v').textContent = fmt(z, 1);
+      svg.innerHTML = '';
+      el('line', {x1:X0, x2:X1, y1:110, y2:110, stroke:'#e2e8f0', 'stroke-width':14, 'stroke-linecap':'round'}, svg);
+      el('rect', {x:x(13) - 7, y:103, width:x(22) - x(13) + 7, height:14, rx:7, fill:'color-mix(in srgb, var(--navy) 22%, white)'}, svg);
+      for (var k = 7; k <= 22; k++){
+        var lab = SCALE[22 - k][0];
+        el('line', {x1:x(k), x2:x(k), y1:122, y2:128, stroke:'#94a3b8'}, svg);
+        if (k % 3 === 1 || k === 22) el('text', {x:x(k), y:144, 'text-anchor':'middle', 'font-size':11, fill:'#334155'}, svg, lab);
+      }
+      el('text', {x:x(13) - 4, y:170, 'font-size':11, fill:'var(--navy)'}, svg, L('grau de investimento →', 'investment grade →'));
+      el('circle', {cx:x(MEAN), cy:110, r:8, fill:'#fff', stroke:'#64748b', 'stroke-width':2}, svg);
+      el('text', {x:x(MEAN), y:88, 'text-anchor':'middle', 'font-size':11, fill:'#64748b'}, svg, L('média', 'average'));
+      el('line', {x1:x(MEAN), x2:x(v), y1:110, y2:110, stroke:'var(--red)', 'stroke-width':4}, svg);
+      el('circle', {cx:x(v), cy:110, r:11, fill:'var(--red)', stroke:'#fff', 'stroke-width':2}, svg);
+      el('text', {x:x(v), y:56, 'text-anchor':'middle', 'font-size':14, 'font-weight':700, fill:'var(--red)'}, svg, fmt(v, 2) + ' · ' + L('perto de ', 'near ') + nearest(v));
+      $('sim-out').innerHTML = L('Mudança na nota: <b>' + (dv >= 0 ? '+' : '') + sg(dv, 2) + '</b> na escala, cerca de <b>' + fmt(Math.abs(dv), 1) + ' degrau' + (Math.abs(dv) >= 1.95 ? 's' : '') + '</b> ' + (dv >= 0 ? 'acima' : 'abaixo') + ' da empresa média.',
+        'Change in the rating: <b>' + (dv >= 0 ? '+' : '') + sg(dv, 2) + '</b> on the scale, about <b>' + fmt(Math.abs(dv), 1) + ' step' + (fmt(Math.abs(dv), 1) === '1.0' ? '' : 's') + '</b> ' + (dv >= 0 ? 'above' : 'below') + ' the average company.');
+    }
+    cov.addEventListener('input', draw); zz.addEventListener('input', draw);
+    each(document.querySelectorAll('.presets button'), function(b){ b.addEventListener('click', function(){ cov.value = b.dataset.c; zz.value = b.dataset.z; draw(); }); });
+    draw();
+  })();
+
+  /* ================= 08 · ESCORE Z ================= */
+  (function(){
+    var Z = [
+      ['1,2', 'x1', L('Capital de giro ÷ ativos', 'Working capital ÷ assets'), L('Quanto sobra de dinheiro de curto prazo depois de pagar as contas de curto prazo, em relação ao tamanho da empresa.', 'How much short-term money is left after short-term bills, relative to the size of the company.')],
+      ['1,4', 'x2', L('Lucros retidos ÷ ativos', 'Retained earnings ÷ assets'), L('Quanto do lucro acumulado ao longo dos anos ficou na empresa.', 'How much of the profit built up over the years stayed in the company.')],
+      ['3,3', 'x3', L('Lucro operacional (EBIT) ÷ ativos', 'Operating profit (EBIT) ÷ assets'), L('O lucro da operação, antes de juros e impostos, sobre os ativos: é a peça de maior peso, e é lucro.', 'Operating profit, before interest and taxes, over assets: it is the piece with the largest weight, and it is profit.'), 1],
+      ['0,6', 'x4', L('Valor de mercado das ações ÷ dívidas', 'Market value of equity ÷ liabilities'), L('Quanto a bolsa diz que a empresa vale, comparado ao que ela deve.', 'What the market says the company is worth, compared with what it owes.')],
+      ['1,0', 'x5', L('Vendas ÷ ativos', 'Sales ÷ assets'), L('Quanto a empresa vende para cada real de ativos.', 'How much the company sells for each dollar of assets.')]
+    ];
+    var zf = $('zf'), bs = [];
+    zf.insertAdjacentHTML('beforeend', '<span>Z =</span>');
+    Z.forEach(function(p, i){
+      if (i) zf.insertAdjacentHTML('beforeend', '<span>+</span>');
+      var b = document.createElement('button');
+      b.className = p[4] ? 'profit' : ''; b.setAttribute('aria-pressed', 'false');
+      b.innerHTML = '<span class="w">' + (EN ? p[0].replace(',', '.') : p[0]) + '·' + p[1] + '</span>' + p[2];
+      b.addEventListener('click', function(){ show(i); });
+      zf.appendChild(b); bs.push(b);
+    });
+    function show(i){
+      bs.forEach(function(b, j){ b.setAttribute('aria-pressed', j === i ? 'true' : 'false'); });
+      var p = Z[i];
+      $('z-panel').innerHTML = '<div class="tag">' + L('Peça ', 'Piece ') + (i + 1) + L(' de 5 · peso ', ' of 5 · weight ') + (EN ? p[0].replace(',', '.') : p[0]) + '</div><h3>' + p[2] + '</h3><p>' + p[3] + '</p>' +
+        (p[4] ? '<p style="color:var(--red); font-weight:600">' + L('Por isso, quando o Z entra no modelo, boa parte do lucro já está na conta.', 'That is why, when Z enters the model, much of the profit is already counted.') + '</p>' : '');
+    }
+    show(2);
+  })();
+
+  /* ================= 09 · NOTA COMO RÉGUA ================= */
+  (function(){
+    var svg = $('p-svg'), mode = 0, X0 = 160, X1 = 540, rh = 34, Y0 = 46, x = function(p){ return X0 + p * (X1 - X0); };
+    function draw(){
+      svg.innerHTML = '';
+      el('rect', {x:x(0), y:Y0 - 14, width:x(0.05) - x(0), height:PERF.length * rh + 8, fill:'rgba(232,7,52,.12)'}, svg);
+      el('rect', {x:x(0.05), y:Y0 - 14, width:x(0.10) - x(0.05), height:PERF.length * rh + 8, fill:'rgba(232,7,52,.05)'}, svg);
+      [0, 0.05, 0.1, 0.25, 0.5, 0.75, 1].forEach(function(t){
+        el('line', {x1:x(t), x2:x(t), y1:Y0 - 14, y2:Y0 + PERF.length * rh - 6, stroke:'#e2e8f0'}, svg);
+        el('text', {x:x(t), y:Y0 - 20, 'text-anchor':t === 0.05 ? 'end' : t === 0.1 ? 'start' : 'middle', 'font-size':11, fill:'#64748b'}, svg, fmt(t, t < 0.2 && t > 0 ? 2 : (t === 0 || t === 1 ? 0 : 2)));
+      });
+      PERF.forEach(function(r, i){
+        var c = mode ? r[3] : r[5], p = mode ? r[4] : r[6], y = Y0 + i * rh + 6, main = r[0] === 'cr';
+        if (main) el('rect', {x:4, y:y - 13, width:552, height:28, rx:6, fill:'#f1f5f9'}, svg);
+        el('text', {x:X0 - 10, y:y + 5, 'text-anchor':'end', 'font-size':13, 'font-weight':main ? 700 : 500, fill:'#0f172a'}, svg, L(r[1], r[2]));
+        el('line', {x1:x(0), x2:x(p), y1:y, y2:y, stroke:'#cbd5e1', 'stroke-width':2}, svg);
+        el('circle', {cx:x(p), cy:y, r:main ? 9 : 7, fill:c > 0 ? 'var(--navy)' : c < 0 ? 'var(--red)' : '#94a3b8', stroke:'#fff', 'stroke-width':2}, svg);
+        el('text', {x:x(p) + (p > 0.8 ? -14 : 14), y:y + 4, 'text-anchor':p > 0.8 ? 'end' : 'start', 'font-size':12, fill:'#334155', 'font-weight':main ? 700 : 400}, svg, 'p ' + fmt(p, 3));
+      });
+      el('text', {x:x(0.025), y:Y0 + PERF.length * rh + 14, 'text-anchor':'start', 'font-size':11, fill:'var(--red)'}, svg, L('← evidência forte (p < 0,05) · fraca (até 0,10)', '← strong evidence (p < 0.05) · weak (up to 0.10)'));
+      $('p-panel').innerHTML = mode ?
+        L('<p><b>Valor de mercado (Q de Tobin).</b> A nota quase não mexe com ele: coeficiente −0,005, p 0,615. Moveram o Q a cobertura de juros (para baixo), o crescimento do PIB (para baixo) e a inflação (para cima). <span style="color:var(--muted)">Na base, essa medida anda quase igual ao endividamento (correlação 0,998); leia com cautela.</span></p>',
+          '<p><b>Market value (Tobin\'s Q).</b> The rating barely moves it: coefficient −0.005, p 0.615. Interest coverage (downward), GDP growth (downward) and inflation (upward) moved Q. <span style="color:var(--muted)">In the data, this measure moves almost exactly like debt (correlation 0.998); read with caution.</span></p>') :
+        L('<p><b>Lucro sobre os ativos (ROA).</b> Nota melhor veio com ROA um pouco <b>menor</b> (−0,694 por ponto da escala), mas sem passar nem no teste de 10% (p 0,108): o autor diz que "se aproxima" da significância. O ROA subiu com a cobertura de juros, com o crescimento do PIB e com os juros do Fed; o escore Z ficou perto (p 0,052).</p>',
+          '<p><b>Return on assets (ROA).</b> A better rating came with slightly <b>lower</b> ROA (−0.694 per point on the scale), but it does not pass even the 10% test (p 0.108): the author says it "approaches" significance. ROA rose with interest coverage, GDP growth and the Fed rate; the Z-score came close (p 0.052).</p>');
+    }
+    seg('p-seg', function(b){ mode = +b.dataset.m; draw(); });
+    draw();
+  })();
+
+  /* ================= 10 · TORRE DA AGÊNCIA ================= */
+  (function(){
+    var sc = $('tower-scene'), st = makeStage(sc, 380, 180, {ay:'74%', rx:'62deg'});
+    rotatable(sc, st, -28, 8);
+    var hL = 32, parts = [];
+    function add(o, step){ var b = box(o); b.dataset.s = step; st.appendChild(b); parts.push(b); return b; }
+    add({w:150, d:120, x:30, y:30, z:0, h:hL, c:'color-mix(in srgb, var(--biz) 100%, white)', label:L('País', 'Country')}, 1);
+    add({w:150, d:120, x:30, y:30, z:hL, h:hL, c:'color-mix(in srgb, var(--biz) 86%, white)', label:L('Setor', 'Industry')}, 2);
+    add({w:150, d:120, x:30, y:30, z:hL * 2, h:hL, c:'color-mix(in srgb, var(--biz) 74%, white)', label:L('Posição competitiva', 'Competitive position')}, 3);
+    add({w:150, d:120, x:30, y:30, z:hL * 3, h:hL, c:'color-mix(in srgb, var(--biz) 62%, white)', label:L('Rentabilidade', 'Profitability')}, 4);
+    add({w:150, d:120, x:200, y:30, z:0, h:hL * 4, c:'var(--fin)', label:L('Caixa e dívida', 'Cash flow and debt')}, 6);
+    add({w:320, d:120, x:30, y:30, z:hL * 4, h:18, c:'#334155', top:L('Âncora: bbb', 'Anchor: bbb')}, 7);
+    add({w:320, d:120, x:30, y:30, z:hL * 4 + 18, h:10, c:'#94a3b8', top:L('6 modificadores', '6 modifiers')}, 8);
+    add({w:110, d:70, x:135, y:55, z:hL * 4 + 28, h:34, c:'var(--red)', top:'BBB'}, 9);
+    var STEPS = [
+      [L('O ponto de partida', 'The starting point'), L('A S&amp;P avalia de um lado o risco do negócio (país, setor, posição competitiva) e de outro o risco financeiro (fluxo de caixa e dívida). Os dois se cruzam numa âncora, ajustada por seis modificadores e, se for o caso, pelo apoio de um grupo ou do governo.', 'S&amp;P assesses business risk on one side (country, industry, competitive position) and financial risk on the other (cash flow and debt). The two are crossed into an anchor, adjusted by six modifiers and, where relevant, by group or government support.')],
+      [L('País', 'Country'), L('A AutoZone foi tratada como empresa só dos EUA: risco-país <b>muito baixo</b>.', 'AutoZone was treated as a US-only company: <b>very low</b> country risk.')],
+      [L('Setor', 'Industry'), L('Setor classificado como de risco <b>baixo</b>. País e setor juntos formam a avaliação combinada (CICRA), que saiu <b>intermediária</b>.', 'Industry rated as <b>low</b> risk. Country and industry together form the combined assessment (CICRA), which came out <b>intermediate</b>.')],
+      [L('Posição competitiva', 'Competitive position'), L('Vantagem competitiva <b>forte</b> (maior varejista de autopeças, US$ 17 bilhões em vendas nos últimos 12 meses), escala <b>forte</b> (rede crescente de lojas centrais) e eficiência <b>adequada</b>: posição preliminar <b>forte</b>.', '<b>Strong</b> competitive advantage (leading auto-parts retailer, US$ 17 billion in sales over the last 12 months), <b>strong</b> scale (growing fleet of hub stores) and <b>adequate</b> efficiency: preliminary position <b>strong</b>.')],
+      [L('Rentabilidade', 'Profitability'), L('Rentabilidade <b>acima da média</b> (margem EBITDA na faixa de 9% a 15% do setor) e pouco instável: <b>excelente</b>. Com tudo isso, o perfil de risco do negócio ficou <b>forte</b> (2 de 6).', '<b>Above-average</b> profitability (EBITDA margin in the industry\'s 9% to 15% range) with low volatility: <b>excellent</b>. With all that, the business risk profile came out <b>strong</b> (2 of 6).')],
+      [L('Perfil do negócio', 'Business profile'), L('Perfil de risco do negócio: <b>forte</b>. É a coluna vermelha inteira.', 'Business risk profile: <b>strong</b>. That is the whole red column.')],
+      [L('Caixa e dívida', 'Cash flow and debt'), L('Dívida de 3 a 4 vezes o EBITDA e geração de caixa (FFO) de 20% a 30% da dívida: risco financeiro <b>significativo</b> (4 de 6).', 'Debt of 3 to 4 times EBITDA and cash generation (FFO) of 20% to 30% of debt: <b>significant</b> financial risk (4 of 6).')],
+      [L('Âncora', 'Anchor'), L('Negócio forte + financeiro significativo = âncora <b>bbb</b> (veja a matriz na próxima tela).', 'Strong business + significant financial risk = anchor <b>bbb</b> (see the matrix on the next screen).')],
+      [L('Modificadores', 'Modifiers'), L('Diversificação, estrutura de capital, liquidez (forte), política financeira (neutra), gestão e governança (satisfatória) e comparação com pares (neutra): <b>nenhum mexeu</b> na âncora.', 'Diversification, capital structure, liquidity (strong), financial policy (neutral), management and governance (satisfactory) and peer comparison (neutral): <b>none moved</b> the anchor.')],
+      [L('Nota final', 'Final rating'), L('Sem modificadores e sem apoio de grupo ou de governo, a nota da AutoZone ficou em <b>BBB</b>: grau de investimento, três degraus acima da linha do especulativo.', 'With no modifiers and no group or government support, AutoZone\'s rating came out at <b>BBB</b>: investment grade, three steps above the speculative line.')]
+    ];
+    var k = 0;
+    function show(){
+      parts.forEach(function(b){
+        var s = +b.dataset.s, vis = k === 0 || s <= k;
+        b.classList.toggle('hide', !vis);
+        b.classList.toggle('cur', k > 0 && (s === k || (k === 5 && s <= 4)));
+      });
+      $('tw-pos').textContent = k === 0 ? L('visão geral', 'overview') : k + ' / ' + (STEPS.length - 1);
+      $('tower-panel').innerHTML = '<div class="tag">' + (k === 0 ? L('Visão geral', 'Overview') : L('Camada ', 'Layer ') + k) + '</div><h3>' + STEPS[k][0] + '</h3><p>' + STEPS[k][1] + '</p>';
+      $('tw-next').textContent = k === STEPS.length - 1 ? L('Recomeçar', 'Start over') : L('Próxima camada →', 'Next layer →');
+    }
+    $('tw-next').addEventListener('click', function(){ k = (k + 1) % STEPS.length; show(); });
+    $('tw-prev').addEventListener('click', function(){ k = (k + STEPS.length - 1) % STEPS.length; show(); });
+    show();
+  })();
+
+  /* ================= 11 · MATRIZ ================= */
+  (function(){
+    var mx = $('mx'), sel = [1, 3], bs = [];
+    function grade(a){ var f = a.split('/')[0].replace(/[+−]/g, ''); return ['aaa', 'aa', 'a', 'bbb'].indexOf(f) >= 0 ? 'inv' : 'spec'; }
+    function tone(a){
+      var order = ['aaa', 'aa', 'a', 'bbb', 'bb', 'b'], f = a.split('/')[0].replace(/[+−]/g, ''), i = order.indexOf(f);
+      return i < 4 ? 'color-mix(in srgb, var(--inv) ' + (100 - i * 18) + '%, white)' : 'color-mix(in srgb, var(--spec) ' + (70 + (i - 4) * 30) + '%, white)';
+    }
+    mx.insertAdjacentHTML('beforeend', '<div class="h" style="text-align:right; padding-right:6px">' + L('negócio ↓<br>financeiro →', 'business ↓<br>financial →') + '</div>');
+    FIN.forEach(function(f, j){ mx.insertAdjacentHTML('beforeend', '<div class="h">' + (j + 1) + '<span class="w"><br>' + f + '</span></div>'); });
+    ANCHOR.forEach(function(row, i){
+      mx.insertAdjacentHTML('beforeend', '<div class="h rh">' + (i + 1) + '<span class="w"> ' + BIZ[i] + '</span></div>');
+      row.forEach(function(a, j){
+        var b = document.createElement('button');
+        b.innerHTML = a.replace('/', '/<wbr>'); b.style.background = tone(a);
+        if (i === 1 && j === 3) b.className = 'az';
+        b.setAttribute('aria-label', L('Negócio ', 'Business ') + BIZ[i] + ', ' + L('financeiro ', 'financial ') + FIN[j] + ': ' + a);
+        b.addEventListener('click', function(){ sel = [i, j]; show(); });
+        mx.appendChild(b); bs.push([b, i, j]);
+      });
+    });
+    function show(){
+      bs.forEach(function(x){ x[0].setAttribute('aria-pressed', x[1] === sel[0] && x[2] === sel[1] ? 'true' : 'false'); });
+      var a = ANCHOR[sel[0]][sel[1]], az = sel[0] === 1 && sel[1] === 3;
+      $('mx-panel').innerHTML = '<div class="tag">' + (az ? L('★ O caso AutoZone', '★ The AutoZone case') : L('Sua escolha', 'Your choice')) + '</div>' +
+        '<p>' + L('Negócio ', 'Business ') + '<b>' + BIZ[sel[0]] + '</b> (' + (sel[0] + 1) + ') + ' + L('financeiro ', 'financial ') + '<b>' + FIN[sel[1]] + '</b> (' + (sel[1] + 1) + ') = ' + L('âncora ', 'anchor ') + '<b style="font-family:var(--serif); font-size:1.15rem">' + a + '</b> · ' +
+        (grade(a) === 'inv' ? L('grau de investimento', 'investment grade') : L('grau especulativo', 'speculative grade')) + '</p>' +
+        '<p style="font-size:.8rem; color:var(--muted)">' + L('Repare: um negócio excelente com dívida altíssima ainda fica perto da linha (bbb−/bb+); um negócio vulnerável nunca passa de bb−, mesmo sem dívida.', 'Notice: an excellent business with very high debt still sits near the line (bbb−/bb+); a vulnerable business never gets above bb−, even with no debt.') + '</p>';
+    }
+    show();
+  })();
+
+  M.init();
+})();
+</script>
+</body>
+</html>
