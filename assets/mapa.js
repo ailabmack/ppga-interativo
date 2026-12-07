@@ -44,10 +44,10 @@ const T = {
 }[LANG];
 
 const COR_ODS = {1:'#E5243B',2:'#DDA63A',3:'#4C9F38',4:'#C5192D',5:'#FF3A21',6:'#26BDE2',7:'#FCC30B',8:'#A21942',9:'#FD6925',10:'#DD1367',11:'#FD9D24',12:'#BF8B2E',13:'#3F7E44',14:'#0A97D9',15:'#56C02B',16:'#00689D',17:'#19486A'};
-const COR_LINHA = {FE:'#1f3b73', GHSO:'#e80734', CEI:'#0f9488'};
-const COR_NIVEL = {doutorado:'#e80734', mestrado:'#1f3b73'};
-const COR_TEMA = ['#1f3b73','#e80734','#0f9488','#d97706','#7c3aed','#0284c7','#be185d','#4d7c0f','#b45309','#475569','#c2410c','#0e7490','#9333ea','#15803d'];
-const COR_FUNDO = new THREE.Color('#f8fafc');
+const COR_LINHA = {FE:'#1f3b73', GHSO:'#EA0029', CEI:'#0f9488'};
+const COR_NIVEL = {doutorado:'#EA0029', mestrado:'#1f3b73'};
+const COR_TEMA = ['#1f3b73','#EA0029','#0f9488','#d97706','#7c3aed','#0284c7','#be185d','#4d7c0f','#b45309','#475569','#c2410c','#0e7490','#9333ea','#15803d'];
+const COR_FUNDO = new THREE.Color('#F4F3F1');
 const COR_ARESTA = new THREE.Color('#94a3b8');
 
 const $ = (s) => document.querySelector(s);
@@ -95,7 +95,7 @@ const esferas = NOS.map((n) => {
   cena.add(m);
   return m;
 });
-const anel = new THREE.Mesh(new THREE.RingGeometry(4.2, 5.2, 40), new THREE.MeshBasicMaterial({color:'#e80734', side:THREE.DoubleSide, transparent:true, opacity:.9}));
+const anel = new THREE.Mesh(new THREE.RingGeometry(4.2, 5.2, 40), new THREE.MeshBasicMaterial({color:'#EA0029', side:THREE.DoubleSide, transparent:true, opacity:.9}));
 anel.visible = false;
 cena.add(anel);
 
@@ -111,7 +111,7 @@ cena.add(arestas);
 /* destaque das ligações do trabalho selecionado */
 const destGeo = new THREE.BufferGeometry();
 destGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(16 * 6), 3));
-const destaque = new THREE.LineSegments(destGeo, new THREE.LineBasicMaterial({color:'#e80734', transparent:true, opacity:.85}));
+const destaque = new THREE.LineSegments(destGeo, new THREE.LineBasicMaterial({color:'#EA0029', transparent:true, opacity:.85}));
 destaque.visible = false;
 cena.add(destaque);
 
@@ -235,7 +235,7 @@ async function carregaPalavras() {
   cena.add(nuvem);
   const gm = new THREE.BufferGeometry();
   gm.setAttribute('position', new THREE.BufferAttribute(new Float32Array(600 * 3), 3));
-  marcas = new THREE.Points(gm, new THREE.PointsMaterial({size:3.6, color:'#e80734', map:tex, alphaTest:.4, transparent:true}));
+  marcas = new THREE.Points(gm, new THREE.PointsMaterial({size:3.6, color:'#EA0029', map:tex, alphaTest:.4, transparent:true}));
   marcas.renderOrder = 2;
   cena.add(marcas);
 }
