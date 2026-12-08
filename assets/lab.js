@@ -4,7 +4,7 @@
   if (!hdr) return;
   const hero = document.querySelector('.hero, .page-hero');
   if (!hdr.classList.contains('bar')) {
-    const onScroll = () => hdr.classList.toggle('solid', scrollY > (hero ? hero.offsetHeight - 90 : -1));
+    const onScroll = () => hdr.classList.toggle('solid', scrollY > (hero ? 10 : -1));
     addEventListener('scroll', onScroll, {passive: true}); onScroll();
   }
   const en = document.documentElement.lang === 'en';
