@@ -207,6 +207,61 @@
     }).catch(function(){});
   }
 
+
+  /* ---------- Aviso de resumo gerado por IA ----------
+     Abre uma janela na primeira visita a cada apresentação (lembrada no navegador)
+     e deixa um selo fixo no canto que reabre o aviso. Links: página Sobre e
+     e-mail de pedido de remoção para o autor ou a autora. */
+  var ROOT = (function(){
+    var sc = document.currentScript || document.querySelector('script[src*="assets/motor.js"]');
+    try { return new URL('../', sc.src).href; } catch(e){ return '/'; }
+  })();
+  var EMAIL = 'ailabmack@gmail.com';
+  function aiNotice(){
+    var en = lang === 'en';
+    var about = ROOT + (en ? 'en/sobre/' : 'sobre/') + '#base-legal';
+    var title = (document.querySelector('#capa .orig-title cite') || document.querySelector('h1') || {}).textContent || document.title;
+    var subj = (en ? 'Removal request: ' : 'Pedido de remoção: ') + title;
+    var body = en
+      ? 'Hello,\n\nI am the author of the work below and I ask for its immediate removal from PPGA Interativo.\n\nPage: ' + location.href + '\nWork: ' + title + '\nMy name: \n'
+      : 'Olá,\n\nSou o autor (ou a autora) do trabalho abaixo e peço sua remoção imediata do PPGA Interativo.\n\nPágina: ' + location.href + '\nTrabalho: ' + title + '\nMeu nome: \n';
+    var mail = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent(subj) + '&body=' + encodeURIComponent(body);
+    var T = en ? {
+      eb:'Notice', h:'AI-generated summary',
+      p1:'This is an automatic, AI-generated summary of a public dissertation or thesis, made in accordance with Brazilian law. See the <a href="' + about + '">About page</a> for more information.',
+      p2:'If you are the author and do not want your work published here, <a class="rm" href="' + mail + '">click here to send us an email</a> and request its immediate deletion from our database.',
+      ok:'Got it', more:'About the project', rm:'Request removal', badge:'AI summary'
+    } : {
+      eb:'Aviso', h:'Resumo gerado por inteligência artificial',
+      p1:'Esta é uma síntese automática, gerada por inteligência artificial, de uma dissertação ou tese pública, feita de acordo com a legislação brasileira. Veja a <a href="' + about + '">página Sobre</a> para mais informações.',
+      p2:'Se você é o autor ou a autora e não quer seu trabalho publicado aqui, <a class="rm" href="' + mail + '">clique aqui para nos enviar um e-mail</a> e pedir a exclusão imediata desta apresentação da nossa base.',
+      ok:'Entendi', more:'Sobre o projeto', rm:'Pedir remoção', badge:'Resumo por IA'
+    };
+    var d = document.createElement('dialog');
+    d.className = 'ai-notice';
+    d.setAttribute('aria-labelledby', 'ai-notice-h');
+    d.innerHTML = '<div class="in"><p class="eb">' + T.eb + '</p><h2 id="ai-notice-h">' + T.h + '</h2><p>' + T.p1 + '</p><p>' + T.p2 + '</p>' +
+      '<div class="acts"><button type="button" class="ok">' + T.ok + '</button><a href="' + about + '">' + T.more + '</a><a class="rm" href="' + mail + '">' + T.rm + '</a></div></div>';
+    document.body.appendChild(d);
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'ai-badge'; b.textContent = T.badge;
+    b.setAttribute('aria-haspopup', 'dialog');
+    b.setAttribute('aria-label', T.h + ' · ' + T.eb);
+    b.innerHTML = '<i aria-hidden="true">i</i><span>' + T.badge + '</span>';
+    var bar = document.querySelector('.topbar .counter');
+    if (bar){ b.classList.add('in-bar'); bar.insertBefore(b, bar.firstChild); } else document.body.appendChild(b);
+    var key = 'ppga-aviso-ia:' + location.pathname.replace(/\/(index\.html)?$/, '/').replace(/^.*?\/(en\/)?(teses|dissertacoes)\//, '$2/');
+    function open(){ if (d.showModal){ if (!d.open) d.showModal(); } else d.setAttribute('open', ''); }
+    function close(){ if (d.close) d.close(); else d.removeAttribute('open'); try { localStorage.setItem(key, '1'); } catch(e){} }
+    d.querySelector('.ok').addEventListener('click', close);
+    d.addEventListener('close', function(){ try { localStorage.setItem(key, '1'); } catch(e){} });
+    d.addEventListener('click', function(e){ if (e.target === d) close(); });
+    each(d.querySelectorAll('a.rm'), function(a){ a.addEventListener('click', function(){ track('pedido-remocao', 'Abriu o e-mail de pedido de remoção'); }); });
+    b.addEventListener('click', open);
+    var seen = false; try { seen = localStorage.getItem(key) === '1'; } catch(e){}
+    if (!seen) setTimeout(open, 700);
+  }
+
   function init(){
     fit();
     window.addEventListener('resize', fit);
@@ -214,6 +269,7 @@
     navigation();
     requestAnimationFrame(tick);
     fullText();
+    aiNotice();
   }
 
   window.Motor = {
