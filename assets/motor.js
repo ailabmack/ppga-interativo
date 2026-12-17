@@ -3,7 +3,7 @@
    Carregue antes do script da página:  <script src="../../assets/motor.js"></script>
    A página monta seus componentes com Motor.box, Motor.makeStage etc.
    e termina com Motor.init(), que liga escala responsiva, navegação,
-   animação e o botão do texto completo (lido do meta.json).
+   animação e o botão do texto completo (repositório oficial, lido do meta.json).
    ===================================================================== */
 (function(){
   "use strict";
@@ -198,11 +198,12 @@
     if (!a || !window.fetch) return;
     var metaUrl = document.body.dataset.meta || 'meta.json';
     fetch(metaUrl).then(function(r){ return r.json(); }).then(function(m){
-      var url = m.pdf || m.link;
-      /* pdf é relativo à pasta do meta.json (na versão em inglês, a pasta original) */
+      /* O botão leva ao repositório oficial da universidade (campo link). O PDF guardado
+         aqui (campo pdf) só entra se o trabalho ainda não tiver endereço no repositório. */
+      var url = m.link || m.pdf;
       if (url){
         a.href = new URL(url, new URL(metaUrl, location.href)).href; a.style.display = '';
-        a.addEventListener('click', function(){ track(m.pdf ? 'pdf' : 'link-texto', m.pdf ? 'Abriu o PDF' : 'Abriu o texto completo'); });
+        a.addEventListener('click', function(){ track(m.link ? 'link-texto' : 'pdf', m.link ? 'Abriu o texto completo no repositório' : 'Abriu o PDF'); });
       }
     }).catch(function(){});
   }
