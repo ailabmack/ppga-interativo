@@ -76,4 +76,4 @@ Abra `index.html` no navegador ou sirva a pasta com `python3 -m http.server`.
 
 ## Licença
 
-Código aberto. Código sob a [Licença MIT](LICENSE); conteúdo próprio (textos, visualizações, desenhos e dados) sob [CC BY 4.0](LICENSE-CONTEUDO.md), com crédito visível e link para o projeto. As teses e dissertações originais, as fotos do campus e as marcas da Universidade e do Laboratório não estão incluídas.
+A infraestrutura é de código aberto, sob a [Licença MIT](LICENSE): motor das apresentações, estilos, mapa 3D e scripts, para quem quer fazer um projeto parecido. O conteúdo (textos, resumos, visualizações, desenhos e dados), as teses originais, as fotos do campus e as marcas não estão incluídos: todos os direitos reservados. Detalhes em [LICENCA.md](LICENCA.md).
